@@ -1,0 +1,1 @@
+Local offline preview rendered; explode, top view, and elevon controls passed.

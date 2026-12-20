@@ -1,0 +1,17 @@
+horn neutral intersection 0
+Testing -25 through +25 degrees by 0.5
+101 angles clear
+horn neutral intersection 0
+Testing -25 through +25 degrees by 0.5
+101 angles clear
+hatch overlap 0
+01_center former tube path intersects solid
+left_panel former tube path intersects solid
+right_panel former tube path intersects solid
+left_dowel_1 2 mm gauge clears both parts
+left_dowel_2 2 mm gauge clears both parts
+left_dowel_3 2 mm gauge clears both parts
+right_dowel_1 2 mm gauge clears both parts
+right_dowel_2 2 mm gauge clears both parts
+right_dowel_3 2 mm gauge clears both parts
+Clear: all six 2 mm toothpick gauges, cable, pack, and servo envelopes.
