@@ -77,6 +77,27 @@ This is a defensible compromise, **not a proven optimum**. The printed
 surface, trim and actual cruise weight need measurements before making
 that claim. Wind-tunnel context: [UIUC Low-Speed Airfoil Tests](https://m-selig.ae.illinois.edu/uiuc_lsat.html).
 
+## Budget electronics
+
+**Start with manual RC and reuse a transmitter and balance charger.** Budget **€70–75 for the onboard manual setup**, before shipping. This is a parts estimate, not a confirmed basket: prices and availability vary, and fit is based on the R3 geometry and published dimensions, not a physical installation. The spar-free prototype is not flight-qualified.
+
+| Qty | Part | Budget | R3 fit and selection notes |
+| ---: | --- | ---: | --- |
+| 2 | [Turnigy TGY-0025 nano servo](https://hobbyking.com/de_de/turnigy-tgy-0025-digital-nano-servo-20t-0-8kg-0-07sec-2-5g.html) | €12/pair | 19.6 × 8.2 × 16.3 mm published envelope; nominal pocket opening is 24 × 12 mm. Close to the checked 22 × 10 × 16 mm body, with the output and horn exposed. Check the tabs, lead exit and linkage in an actual pocket before buying a pair. 5 V regulated, not raw 2S. |
+| 1 | [EMAX ECO Micro 1404 3700 KV](https://www.hobbydrone.cz/de/eco1404-3700kv/) | €15.70 | [EMAX drawing/specs](https://shop.emax-usa.com/products/eco-micro-series-1404-3700kv) list 9 × 9 mm mounting and a 1.5 mm prop adapter. Confirm screw length, mounting revision, and current on the exact 2S/prop combination; the maker's 3S guidance isn't a thrust test on this airframe. |
+| 1 set | [Gemfan Hurricane 3018 two-blade, 1.5 mm T-mount](https://www.drone-fpv-racer.com/en/gemfan-3018-2-blade-15mm-shaft-4pairs-5507.html) | €3–4 | Check screw spacing against the actual motor. The 3-inch prop is a conservative starting point for current and physical clearance, not a guarantee of adequate thrust; verify both before flight. |
+| 1 | [Hobbywing Skywalker 12A, 2–3S, 5 V/2 A BEC](https://www.modellbau-albl.com/de/product_info.php?info=p6136_hobbywing-skywalker-12a-regler-2-3s--2a-bec.html) | €18.99 | About 38 × 18 × 7 mm without wires. The onboard regulator can feed the manual receiver/servos if the loaded setup stays within its limits. Verify current and allow room for connectors and ventilation. |
+| 1 | [GNB 850 mAh 2S 80C, XT30](https://www.rotorama.de/product/gnb-850mah-2s-80c) | €10.29 | 62 × 30 × 15 mm: close to the checked 65 × 34 × 15 mm pack envelope, oriented across the bay. Check connector bend, restraint, and balance with the real pack. |
+| 1 | [FS2A PWM receiver](https://www.hpxgrc.com/en-de/products/fs2a-4ch-afhds-2a-mini-compatible-receiver-pwm-output-for-flysky-i6-i6x-i6s-fs-i6-fs-i6x-fs-i6s-transmitter) | €4.95 | Only if you already have FlySky AFHDS 2A. Otherwise choose a compact PWM receiver matching your existing radio. The transmitter must provide elevon mixing for the manual build. |
+| — | XT30 lead, servo adapters, linkage wire and hinge tape | €5–10 | Check connector family and pinout; don't assume a micro servo plugs straight into a standard receiver. |
+
+### Optional add-ons
+
+- **Flight computer:** [SpeedyBee F405 WING MINI](https://shop.rc-hangar15.de/SpeedyBee-F405-WING-APP-MINI-Fixed-Wing-Flight-Controller), about **€50**. The [manufacturer manual](https://www.rotorama.cz/cms/assets/docs/521eb76323cdcf5e969672da8f4094e4/18175-1/speedybee-f405-wing-mini-en.pdf) gives 37 × 26 × 14 mm and 2–6S input. It fits on paper within the intended 44 × 29 mm electronics footprint; check headers and harness routing with the pack installed. Use a receiver interface the board supports, such as a matching CRSF or SBUS receiver; the manual PWM receiver above is not a drop-in for that setup. Follow the board manual for power distribution rather than tying two BEC outputs together. Budget **€120+** for the onboard build with a new controller, before any GPS, camera or video link.
+- **FPV camera:** [BETAFPV C03](https://betafpv.com/products/c03-fpv-micro-camera), around **€14** ([FPV24 price reference](https://www.fpv24.com/en/fpv-camera-goggles)). The 11 × 15 × 14 mm camera needs a small separate mount. It provides analog video only: it doesn't record, transmit, or provide positioning. A matching VTX, antenna and an existing compatible display or goggles are additional costs.
+
+The manual estimate excludes filament, glue, shipping, radio, charger and video equipment. No new all-in bundle with controller and camera was verified under €100. A small or cheap battery is not evidence for the modeled endurance.
+
 ## Handoff and regeneration
 
 Keep this folder together. The preview has no CDN or network dependency.
