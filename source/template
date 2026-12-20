@@ -1,8 +1,8 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kestrel • 524 / R3</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kestrel • 568 / R4</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:3%;font:15px system-ui;color:#172e37;background:#f5f6f4}small{font:600 11px ui-monospace,monospace;letter-spacing:.13em;color:#52686c}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.055em;font-weight:550;margin:.1em 0 .35em}h1 span{color:#889b9b}canvas{width:100%;background:radial-gradient(ellipse at 50% 40%,#edf3f4,#b7c8ce);border-radius:20px;touch-action:none;cursor:grab}nav,header,article,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding:10px 0}button,input,select{font:inherit;border:1px solid #d2dddd;padding:8px 12px;border-radius:10px;background:white;color:inherit}button{cursor:pointer}button:hover,button.active{background:#183c46;color:white}input{width:76px;padding:6px}input[type=range]{width:170px;accent-color:#07817f;vertical-align:middle}p{line-height:1.55;color:#42575d}article{align-items:flex-start;gap:36px;margin-top:24px;border-top:1px solid #c5d0d2}section{flex:1;min-width:290px}table{width:100%;text-align:left}td,th{border-bottom:1px solid #d5deda;padding:4px}output{display:block;background:#153642;color:white;padding:18px;border-radius:14px;font-size:19px;margin:18px 0}label{display:inline-block;margin:4px 0}strong{color:#0a7677}h2{font-weight:550;letter-spacing:-.035em}
 </style>
-<header><div><small>REVISION R3 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>524</span></h1></div><small>524 MM &nbsp; • &nbsp; 5.63 DM² &nbsp; • &nbsp; PLA</small></header>
+<header><div><small>REVISION R4 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>568</span></h1></div><small>568 MM &nbsp; • &nbsp; 6.14 DM² &nbsp; • &nbsp; PLA</small></header>
 <canvas id="cv" width=1700 height=820></canvas>
 <nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button></div><div><button onclick="lid=!lid;this.classList.toggle('active');draw()">Lift hatch</button> <button onclick="exp=!exp;this.classList.toggle('active');draw()">Explode</button></div></nav>
 <footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ROTATE &nbsp; / &nbsp; SCROLL TO ZOOM</small></footer>
@@ -17,6 +17,7 @@
 <path d="M-6 1.1 L-.475 .17 L0 .13" fill="none" stroke="#e39524" stroke-width=".34"/><path id="bridge" stroke-width=".34" stroke="#e39524"/><circle r=".32" fill="#153642"/></g>
 <g fill="#173340" font-size="12" font-weight="550"><text x="146" y="84">Fixed panel</text><text x="246" y="19">Flexible tape</text><path d="M286 23 L318 51" stroke="#99640a"/><text x="598" y="27">Elevon</text><text x="394" y="131">Clearance bevel</text><path d="M389 127 L364 105" stroke="#173340"/></g></svg>
 <p>Section schematic, enlarged for clarity. Apply flexible hinge tape across the upper seam. Bond the control horn to the moving surface only. A pushrod connects the horn to the servo. The printed pieces have no captive pin.</p></details><script>
+const geom=DESIGN_DATA; const [origin,endpoint]=geom.hinge;
 const parts=MESH_DATA,ctx=cv.getContext('2d'),W=cv.width,H=cv.height,buf=ctx.createImageData(W,H),pix=buf.data,zbuf=new Float32Array(W*H);
 let az=.45,el=.82,lid=false,exp=false,zoom=1,detail=false;
 function view(a,e,k=1){az=a;el=e;zoom=k;detail=k>1;draw()}
@@ -27,14 +28,14 @@ let X=y*w-z*v,Y=z*u-x*w,len=Math.sqrt(X*X+Y*Y+d*d),l=.59+.43*Math.max(0,(-X*.32-
 let i0=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0]))),i1=Math.min(W-1,Math.floor(Math.max(a[0],b[0],c[0]))),j0=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1]))),j1=Math.min(H-1,Math.floor(Math.max(a[1],b[1],c[1])));
 for(let j=j0;j<=j1;j++){let dy=j-a[1];for(let i=i0;i<=i1;i++){let dx=i-a[0],p=dx*v-dy*u,q=dy*x-dx*y;if(p<-.00001||q<-.00001||p+q>d+.00001)continue;let Z=a[2]+(p*z+q*w)/d,k=j*W+i;if(Z<=zbuf[k])continue;zbuf[k]=Z;k*=4;pix[k]=col[0]*l;pix[k+1]=col[1]*l;pix[k+2]=col[2]*l;pix[k+3]=255}}}
 function draw(){
-zbuf.fill(-1e9);pix.fill(0);let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),s=zoom*(exp?2.1:2.73);val.textContent=ang.value+'°';foil.setAttribute('transform','rotate('+ang.value+')');let phi=ang.value*Math.PI/180;bridge.setAttribute('d','M0 .13 L'+(.475*Math.cos(phi)-.07*Math.sin(phi))+' '+(.475*Math.sin(phi)+.07*Math.cos(phi)));
+zbuf.fill(-1e9);pix.fill(0);let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),s=zoom*(exp?1.95:2.52);val.textContent=ang.value+'°';foil.setAttribute('transform','rotate('+ang.value+')');let phi=ang.value*Math.PI/180;bridge.setAttribute('d','M0 .13 L'+(.475*Math.cos(phi)-.07*Math.sin(phi))+' '+(.475*Math.sin(phi)+.07*Math.cos(phi)));
 for(let [n,[verts,faces]] of Object.entries(parts)){
 let side=n.startsWith('left')?1:n.startsWith('right')?-1:0;
 const dowel=n.includes('_dowel_');if(dowel&&!exp)continue;
 let moving=/elevon|horn/.test(n),col=dowel?[233,165,73]:/elevon/.test(n)?[39,169,160]:/horn|motor/.test(n)?[244,170,58]:/hatch/.test(n)?[187,210,215]:[251,252,254];
-let angle=-ang.value*Math.PI/180*(mode.selectedIndex?side:1),C=Math.cos(angle),T=Math.sin(angle),r=41.328,h=123,g=6.12313161,N=Math.hypot(r,h,g);r/=N;h/=N;g/=N;
+let angle=-ang.value*Math.PI/180*(mode.selectedIndex?side:1),C=Math.cos(angle),T=Math.sin(angle),r=endpoint[0]-origin[0],h=endpoint[1]-origin[1],g=endpoint[2]-origin[2],N=Math.hypot(r,h,g);r/=N;h/=N;g/=N;
 let pts=verts.map(([x,y,z])=>{
-if(moving){let A=x-146.43455,B=y*side-93,D=z-4.28861063,K=(A*r+B*h+D*g)*(1-C);x=146.43455+A*C+(h*D-g*B)*T+r*K;y=side*(93+B*C+(g*A-r*D)*T+h*K);z=4.28861063+D*C+(r*B-h*A)*T+g*K}
+if(moving){let A=x-origin[0],B=y*side-origin[1],D=z-origin[2],K=(A*r+B*h+D*g)*(1-C);x=origin[0]+A*C+(h*D-g*B)*T+r*K;y=side*(origin[1]+B*C+(g*A-r*D)*T+h*K);z=origin[2]+D*C+(r*B-h*A)*T+g*K}
 if(exp){y+=side*47;if(moving)x+=28;if(n.includes('horn'))z+=26;if(n.includes('motor'))x+=32;if(n.includes('grip'))z-=30}
 if(n.includes('hatch')&&(exp||lid))z+=63;
 x-=detail?151:119;y-=detail?105:0;z-=detail?6:5;

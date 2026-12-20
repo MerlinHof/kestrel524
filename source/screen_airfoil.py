@@ -13,13 +13,13 @@ def coordinates(reflex, thickness):
 def main():
     Path('evidence').mkdir(exist_ok=True)
     with open('evidence/section-screen.csv','w',newline='') as f:
-        out=csv.writer(f)
+        out=csv.writer(f,lineterminator='\n')
         out.writerow(['thickness_law','reflex','Re','Ncrit','target_cl','CD','CM','confidence'])
         alphas=np.linspace(-4,12,65)
         for thickness in (.105,.115,.125,.135):
             for reflex in (.006,.009,.012,.015):
                 p=coordinates(reflex,thickness)
-                for re in (60000,80000,100000):
+                for re in (50000,65000,80000,100000):
                     for ncrit in (3,7):
                         r=nf.get_aero_from_coordinates(p,alpha=alphas,Re=re,n_crit=ncrit,model_size='large')
                         for cl in (.3,.45,.6):

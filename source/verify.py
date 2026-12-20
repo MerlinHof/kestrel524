@@ -1,3 +1,7 @@
+import json
+from design import current_wing
+J=current_wing().join
+hinge=json.load(open("viewer-geometry.json"))["hinge"]
 import numpy as np,trimesh as tr,vtk
 from vtk.util.numpy_support import numpy_to_vtk,numpy_to_vtkIdTypeArray
 S=tr.load('layout.glb').geometry
@@ -15,15 +19,15 @@ for name,side in [('left',1),('right',-1)]:
  panel=S[name+'_panel'];center=S['01_center']
  # Outer root profile is unchanged. Check all four mating socket centers
  # for solid clearance below, where they cross the same y=87 face.
- assert abs(center.bounds[1 if side==1 else 0,1]-87*side)<1e-5
- assert abs(panel.bounds[0 if side==1 else 1,1]-87*side)<1e-5
- a=np.array([146.43455,93*side,4.28861063]);b=np.array([187.76255,216*side,10.41174224]);e=S[name+'_elevon'];horn=S[name+'_horn']
+ assert abs(center.bounds[1 if side==1 else 0,1]-J*side)<1e-5
+ assert abs(panel.bounds[0 if side==1 else 1,1]-J*side)<1e-5
+ a,b=(np.array(q)*[1,side,1] for q in hinge);e=S[name+'_elevon'];horn=S[name+'_horn']
  print('horn neutral intersection',collide(e,horn))
  print('Testing -25 through +25 degrees by 0.5')
  for deg in np.arange(-25,25.1,.5):
   r=tr.transformations.rotation_matrix(np.deg2rad(deg*side),b-a,a)
   m=(e+horn).apply_transform(r)
-  assert not collide(panel,m),deg
+  assert not collide(panel,m) and not collide(center,m),deg
  print('101 angles clear')
 print('hatch overlap',collide(S['01_center'],S['02_hatch']))
 # The old full-width cylinder must now intersect the solid airframe.

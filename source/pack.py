@@ -23,4 +23,4 @@ for p in sorted(glob.glob('STL/*')):
 write('Assembly_reference.3mf',S)
 data={n:[m.vertices.round(4).tolist(),m.faces.tolist()] for n,m in tr.load('preview.glb').geometry.items()}
 os.makedirs('docs',exist_ok=True)
-open('docs/index.html','w').write(open('source/template').read().replace('MESH_DATA',json.dumps(data,separators=(',',':'))))
+open('docs/index.html','w').write(open('source/template').read().replace('MESH_DATA',json.dumps(data,separators=(',',':'))).replace('DESIGN_DATA',open('viewer-geometry.json').read()))

@@ -15,6 +15,9 @@ def add(n,s,axis='z'):
  A[n]=m.copy()
  m=m.copy()
  if axis!='z':m.apply_transform(tr.geometry.align_vectors(dict(y=[0,1,0],Y=[0,-1,0],X=[-1,0,0],Z=[0,0,-1])[axis],[0,0,1]))
+ if n.endswith('_panel'):
+  # Tilt in the plate-X / build-Z plane after the standard upright rotation.
+  m.apply_transform(tr.transformations.rotation_matrix(np.deg2rad(41),[0,1,0]))
  m.apply_translation(-m.bounds[0]+np.r_[90-m.extents[:2]/2,0])
  path='STL/'+n+'.stl'
  m.export(path)
@@ -25,8 +28,9 @@ from scipy.interpolate import CubicHermiteSpline as HS
 from shapely import Polygon, constrained_delaunay_triangles
 def sm(t):
  t=min(1,max(0,t));return t*t*(3-2*t)
-from aero import Wing
-wing=Wing(slope=.49,tip=24,ref=.009,wash=2.2)
+from design import current_wing
+wing=current_wing()
+J,B0,E0,E1,T=wing.join,wing.B,wing.e0,wing.e1,wing.tip_start
 le,te=wing.le,wing.te
 def sec(y,u,d):return wing.point(y,u,d)[2]
 def surf(x,y,d=1):
@@ -88,7 +92,7 @@ def row(y,d=1):
    z-=2.7*sm((5-abs(y))/1.5)*(1-sm((x-140)/10))
   a.append((x,y,z))
  return a
-Y=np.unique(np.r_[np.arange(-86,87,2),np.arange(-12,13,.5),np.arange(19,25.1,.5),np.arange(-25,-18.9,.5),[-87,87]])
+Y=np.unique(np.r_[np.arange(-86,87,2),np.arange(-12,13,.5),np.arange(19,25.1,.5),np.arange(-25,-18.9,.5),[-J,J]])
 for y,k,r in [(38,-1,4),(51,1,1.5),(63,-1,1.5)]:
  arr=y+k*r*(1-np.cos(np.linspace(0,pi/2,9)))
  Y=np.unique(np.round(np.r_[Y,arr,-arr],6))
@@ -106,9 +110,9 @@ for y,Y2 in zip(Y,Y[1:]):
    if abs(h) in (38,51,63):F+=tri(rr[i:j+1]+floor(rr)[::-1],[cable] if abs(h)!=63 else [])
  else:F+=strip(a,b)
 for side in [-1,1]:
- y=side*87
+ y=side*J
  F+=tri(row(y)+row(y,-1)[:0:-1],pins)+bore(cable,side*38,side*51)
- for h in pins:F+=bore(h,y,side*(87-PICK_DEPTH),True)
+ for h in pins:F+=bore(h,y,side*(J-PICK_DEPTH),True)
 add('01_center',obj(F))
 # hatch cut-outs for servo leads, camera and motor wiring
 xx=np.unique(np.r_[np.linspace(19.35,99.65,33),31,37,77,85,94])
@@ -154,7 +158,7 @@ def web(y,i):
  if y<=136:
   x0=[80,103.44,127.94,139][i]
   x1=[92,103.44,127.94,144][i]
-  x=x0+(x1-x0)*(y-87)/49
+  x=x0+(x1-x0)*(y-J)/(136-J)
  elif y<=204:
   x1=[92,103.44,127.94,144][i]
   x=x1+(le(204)+uf*(te(204)-le(204))-x1)*(y-136)/68
@@ -164,26 +168,28 @@ def web(y,i):
  return [(x-.18,y,low+gap),(x+.18,y,low+gap),(x+.18,y,high-gap),(x-.18,y,high-gap)]
 def panel():
  f=[]
- for ys in [[87,91],[91,218],np.r_[np.arange(218,259,1),np.arange(259,262.01,.25)]]:
+ for ys in [[J,E0-2],[E0-2,T],np.r_[np.arange(T,B0-3,1),np.arange(B0-3,B0+.001,.25)]]:
   for y,Y2 in zip(ys,ys[1:]):
    a,b=fixed(y),fixed(Y2)
    f+=strip(a[:51],b[:51])+strip(a[51:]+a[:1],b[51:]+b[:1])
-   if y==91:f+=quad(a[50],a[51],b[51],b[50])
+   if y==E0-2:f+=quad(a[50],a[51],b[51],b[50])
    else:f+=strip(aft(y),aft(Y2))
- for y in [91,218]:f+=tri(aft(y))
- for y in [87,262]:f+=tri(fixed(y),pins+[[(x,z) for x,_,z in web(y,i)] for i in range(4)] if y==87 else [])+tri(aft(y))
- for h in pins:f+=bore(h,87,87+PICK_DEPTH,True)
+ for y in [E0-2,T]:f+=tri(aft(y))
+ for y in [J,B0]:f+=tri(fixed(y),pins+[[(x,z) for x,_,z in web(y,i)] for i in range(4)] if y==J else [])+tri(aft(y))
+ for h in pins:f+=bore(h,J,J+PICK_DEPTH,True)
  for i in range(4):
-  ys=np.unique(np.r_[np.arange(87,218,3),136,204,np.arange(218,259)])
+  ys=np.unique(np.r_[np.arange(J,T,3),136,204,np.arange(T,B0-3)])
   for a,b in zip(ys,ys[1:]):f+=strip(web(a,i),web(b,i),True)
   f+=tri(web(ys[-1],i))
  return obj(f)
 P=panel()
-E=loft([aft(y,True) for y in [93,216]])
+E=loft([aft(y,True) for y in [E0,E1]])
 def hinge(y):
  a,b=fixed(y)[50],aft(y,True)[0]
  return (np.array(a)+b)/2
-print('axis',hinge(93),hinge(216))
+print('axis',hinge(E0),hinge(E1))
+import json
+with open('viewer-geometry.json','w') as f:json.dump({'span':2*B0,'area':wing.S/1e4,'hinge':[hinge(E0).tolist(),hinge(E1).tolist()]},f)
 # tapered control horn with glue foot
 hx,hy,hz=hinge(101)
 xx=hx+1.5
@@ -196,5 +202,5 @@ tr.Scene(A).export('layout.glb')
 visual=dict(A)
 for side_name,side in [('left',1),('right',-1)]:
  for i,(x,z) in enumerate(pick_stations,1):
-  visual[f'{side_name}_dowel_{i}']=tr.creation.cylinder(radius=1,segment=[[x,72*side,z],[x,102*side,z]],sections=24)
+  visual[f'{side_name}_dowel_{i}']=tr.creation.cylinder(radius=1,segment=[[x,(J-15)*side,z],[x,(J+15)*side,z]],sections=24)
 tr.Scene(visual).export('preview.glb')
