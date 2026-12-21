@@ -1,4 +1,5 @@
 import trimesh as tr, glob, zipfile, os, json, numpy as np, xml.etree.ElementTree as ET
+from design import PRINT_ENVELOPE_MM
 
 os.makedirs("3MF", exist_ok=True)
 S = tr.load("layout.glb").geometry
@@ -16,16 +17,25 @@ def write(name, d):
             f'<object id="{i}" type="model" name="{n}"><mesh><vertices>{v}</vertices><triangles>{f}</triangles></mesh></object>'
         )
         b.append(f'<item objectid="{i}"/>')
-    with zipfile.ZipFile(name, "w", 8) as z:
-        z.writestr(
+    # Stable archive metadata makes repeat builds byte-comparable on the same
+    # pinned toolchain instead of changing every 3MF on each run.
+    with zipfile.ZipFile(name, "w") as archive:
+        def entry(path, content):
+            info = zipfile.ZipInfo(path, (1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED,
+                             compresslevel=9)
+
+        entry(
             "[Content_Types].xml",
             '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>',
         )
-        z.writestr(
+        entry(
             "_rels/.rels",
             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>',
         )
-        z.writestr(
+        entry(
             "3D/3dmodel.model",
             '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>'
             + "".join(a)
@@ -37,13 +47,21 @@ def write(name, d):
         assert not z.testzip()
         for k in z.namelist():
             ET.fromstring(z.read(k))
-        for o in ET.fromstring(z.read("3D/3dmodel.model"))[0]:
+        resources, build = ET.fromstring(z.read("3D/3dmodel.model"))
+        assert [o.get("id") for o in resources] == [i.get("objectid") for i in build]
+        assert [o.get("name") for o in resources] == list(d)
+        for o in resources:
             v, f = o[0]
-            m = tr.Trimesh(
-                [[float(i) for i in q.attrib.values()] for q in v],
-                [[int(i) for i in q.attrib.values()] for q in f],
-            )
-            assert m.is_volume
+            vertices = np.asarray([[float(q.get(axis)) for axis in "xyz"] for q in v])
+            faces = np.asarray([[int(q.get(i)) for i in ("v1", "v2", "v3")] for q in f])
+            reference = d[o.get("name")]
+            assert np.allclose(vertices, reference.vertices, atol=5.1e-7, rtol=0), name
+            assert np.array_equal(faces, reference.faces), name
+            m = tr.Trimesh(vertices, faces)
+            assert m.is_volume, name
+            if len(d) == 1:  # Assembled reference intentionally exceeds the bed.
+                assert np.all(m.bounds[0] >= -1e-6), (name, m.bounds)
+                assert np.all(m.bounds[1] <= np.asarray(PRINT_ENVELOPE_MM) + 1e-6), (name, m.bounds)
 
 
 import sys
@@ -87,10 +105,20 @@ for name, m in tr.load("preview.glb").geometry.items():
         cut = mesh(s.trim_by_plane((0, 0, -1), -height))
     assert 0 < cut.volume < m.volume and cut.is_volume, name
     data[name + "_section"] = [cut.vertices.round(4).tolist(), cut.faces.tolist()]
+geom = json.load(open("viewer-geometry.json"))
+# Export classified triangle indices for both solid and cutaway. CAD provides
+# the plane; the shading algorithm should not know a part's absolute height.
+geom["separateNormals"] = {}
+for key in ("01_center", "01_center_section"):
+    verts, faces = map(np.asarray, data[key])
+    on_plane = np.abs(verts[:, 2] - geom["bellyPlaneZ"]) <= .003
+    ids = np.flatnonzero(on_plane[faces].all(axis=1))
+    assert len(ids), f"Missing belly surface in {key}"
+    geom["separateNormals"][key] = ids.tolist()
 os.makedirs("docs", exist_ok=True)
 open("docs/index.html", "w").write(
     open("source/template")
     .read()
     .replace("MESH_DATA", json.dumps(data, separators=(",", ":")))
-    .replace("DESIGN_DATA", open("viewer-geometry.json").read())
+    .replace("DESIGN_DATA", json.dumps(geom, separators=(",", ":")))
 )

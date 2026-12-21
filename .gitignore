@@ -6,3 +6,5 @@ layout.glb
 preview.glb
 
 viewer-geometry.json
+
+.airfoil-cache/

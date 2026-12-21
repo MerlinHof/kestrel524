@@ -3,7 +3,9 @@
 from math import sqrt, pi
 import trimesh as tr
 from aero import Wing, study
-from build import wing, CG
+from design import current_wing, TARGET_CG_MM, HARDWARE_BUDGET
+
+wing, CG = current_wing(), TARGET_CG_MM
 
 cl = 0.52
 for label, w in [
@@ -29,15 +31,7 @@ for lift in (0.35, 0.45, 0.52, 0.60):
     )
 frame = tr.util.concatenate(list(tr.load("layout.glb").geometry.values()))
 # grams, mm. Change the measured station of every item after assembly.
-hardware = {
-    "2S": (150, 44.72),
-    "motor and prop": (17, 174),
-    "ESC and BEC": (8, 98),
-    "servo pair": (8.8, 96.5),
-    "camera": (5, 11.5),
-    "receiver": (4, 80),
-    "consumables, retention and wiring": (18, 100),
-}
+hardware = HARDWARE_BUDGET
 print(hardware)
 for density in (1.24, 0.95):
     mass = frame.volume * density / 1000
@@ -51,7 +45,7 @@ for density in (1.24, 0.95):
             frame.center_mass[0],
             total,
             moment / total,
-            44.72 + (CG * total - moment) / 150,
+            hardware["2S"][1] + (CG * total - moment) / hardware["2S"][0],
         )
     )
     weight = total * 0.00981

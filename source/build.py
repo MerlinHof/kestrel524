@@ -6,7 +6,12 @@ from math import *
 import numpy as np
 import trimesh as tr
 import manifold3d as md
-from design import current_wing
+from design import (
+    ARM_BALL as ARM_BALL_MM, ARM_PIVOT, BELLY_Z_MM, HARDWARE_BOXES,
+    PRINT_ENVELOPE_MM, SEAM_CAP_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
+    SERVO_CENTER_X, SERVO_EAR_WIDTH_MM, SERVO_EAR_Y_MM, SERVO_OUTPUT_X,
+    TARGET_CG_MM, current_wing,
+)
 from shapely import Polygon, constrained_delaunay_triangles
 
 M = md.Manifold
@@ -14,7 +19,7 @@ wing = current_wing()
 B = wing.B
 E0, E1 = wing.e0, wing.e1
 le, te = wing.le, wing.te
-CG = 84.5
+CG = TARGET_CG_MM
 A = {}
 hardware = {}
 for folder in ["fit", "STL", "3MF", "evidence"]:
@@ -63,7 +68,8 @@ def add(n, s, axis="y", coupon=False):
             [0, 0, 1],
         )
     )
-    m.apply_translation(-m.bounds[0] + np.r_[90 - m.extents[:2] / 2, 0])
+    bed_center = np.asarray(PRINT_ENVELOPE_MM[:2]) / 2
+    m.apply_translation(-m.bounds[0] + np.r_[bed_center - m.extents[:2] / 2, 0])
     path = ("fit/" if coupon else "STL/") + n + ".stl"
     m.export(path)
     a = tr.load(path)
@@ -79,7 +85,7 @@ def add(n, s, axis="y", coupon=False):
         round(a.volume * 0.00124, 2),
         flush=True,
     )
-    assert a.is_volume and contact > 1 and max(a.extents) < 180, n
+    assert a.is_volume and contact > 1 and np.all(a.extents < PRINT_ENVELOPE_MM), n
     assert sum(i.volume() > 1e-6 for i in s.decompose()) == 1, n
 
 
@@ -264,19 +270,27 @@ def motor_route(radius):
     return union([M.batch_hull([a, b]) for a, b in zip(balls, balls[1:])])
 
 
-CAP = 0.20  # One nominal layer normal to the build direction.
+CAP = SEAM_CAP_MM
 SCREW = 0.95
 # BMS-101DMG drawing: case 18.6 x 7.6 x 15.7. Ear faces 11.95 and
 # 12.95 from base; output 7.7 from ear end, tip 7.1 beyond upper face.
-SX = 96.5 + 26.6 / 2 - 7.7
-SY = 56.2
-ARM_Y = 75.4
-ARM_BALL = np.array([SX, 78.1, 15.0])
+SX, SY = SERVO_OUTPUT_X, SERVO_BASE_Y
+ARM_BALL = np.array(ARM_BALL_MM)
 
 
 def servo():
-    case = box(87.2, 105.8, SY, SY + 15.7, -1.8, 5.8)
-    ears = box(83.2, 109.8, SY + 11.95, SY + 12.95, -1.8, 5.8)
+    case_x, case_y, case_z = SERVO_CASE_MM
+    lo = SERVO_CASE_LOW_Z_MM
+    hi = round(lo + case_z, 2)
+    case = box(
+        round(SERVO_CENTER_X - case_x / 2, 2), round(SERVO_CENTER_X + case_x / 2, 2),
+        SY, SY + case_y, lo, hi,
+    )
+    ears = box(
+        round(SERVO_CENTER_X - SERVO_EAR_WIDTH_MM / 2, 2),
+        round(SERVO_CENTER_X + SERVO_EAR_WIDTH_MM / 2, 2),
+        SY + SERVO_EAR_Y_MM[0], SY + SERVO_EAR_Y_MM[1], lo, hi,
+    )
     for x in (85.2, 107.8):
         ears -= cylinder(68, 70, 1, "y", x, 2)
     boss = cylinder(71.8, 73.30, 3.55, "y", SX, 2)
@@ -559,11 +573,11 @@ if __name__ == "__main__":
         for key, m in zip(("arm", "rod", "stud", "pin"), linkage(end)):
             hardware[name + "_" + key] = handed(m)
     hardware.update(
-        pack=box(21.72, 67.72, -37.5, 37.5, -11, 12),
-        camera=box(4.5, 18.5, -7, 7, -6, 8),
+        pack=box(*HARDWARE_BOXES["pack"]),
+        camera=box(*HARDWARE_BOXES["camera"]),
         lens=cylinder(-1, 4.5, 5.8, "x", 0, 1),
-        receiver=box(72, 87, 9, 35, -11, -3),
-        esc=box(89, 107, -15, 15, -11, -2),
+        receiver=box(*HARDWARE_BOXES["receiver"]),
+        esc=box(*HARDWARE_BOXES["esc"]),
         motor_lead=motor_route(1.95) - cylinder(162, 170, 10.15, "x"),
         lock_pin=cylinder(-14, 6.40, 1, "z", 150, 0),
         motor_can=cylinder(163.2, 181, 10, "x"),
@@ -573,6 +587,8 @@ if __name__ == "__main__":
         json.dumps(
             {
                 "armBall": ARM_BALL.tolist(),
+                "armPivot": ARM_PIVOT,
+                "bellyPlaneZ": BELLY_Z_MM,
                 "hornBall": end.tolist(),
                 "span": 2 * B,
                 "area": wing.S / 1e4,

@@ -3,6 +3,7 @@
 import numpy as np
 from scipy.interpolate import CubicHermiteSpline
 from math import *
+from design import BELLY_Z_MM
 
 
 class Wing:
@@ -122,7 +123,7 @@ class Wing:
             blend = sm((s.J - a) / (s.J - (43 if s.revised else 39)))
             k = sqrt(max(0, 1 - (1 - min(1, (x - s.le(a)) / 8.5)) ** 2))
             top = (14.5 + 2.6 * sin(pi * min(1, x / 105))) * k
-            bot = -13 * k
+            bot = BELLY_Z_MM * k
             z += (
                 ((top + bot + d * (top - bot)) * 0.5 - z)
                 * blend
@@ -169,7 +170,9 @@ def flow(p, a, b):
     ) / (4 * pi)
 
 
-def study(w, cl=0.45, n=26, k=4, cg=None, loads=False):
+def lattice(w, n=26, k=4):
+    if n < 8 or k < 4 or k % 4:
+        raise ValueError("Use n >= 8 and a chord panel count divisible by four")
     ys = np.unique(
         np.r_[
             np.linspace(0, w.e0, round(0.36 * n) + 1),
@@ -208,18 +211,29 @@ def study(w, cl=0.45, n=26, k=4, cg=None, loads=False):
     moment = np.cross(x[:, None, :], force.transpose(0, 2, 1)).sum(axis=0)
     lift = force[:, 2, :].sum(0)
     pitch = moment[:, 1]
-    np0 = -pitch[1] / lift[1]
-    cg = np0 - 0.06 * w.mac if cg is None else cg
-    alpha, delta = np.linalg.solve(
-        [lift[1:3], pitch[1:3]], [cl - lift[0], -cg * cl - pitch[0]]
-    )
-    G = (gamma @ np.array([1, alpha, delta, 0])).reshape(-1, k).sum(1)
-    # Trefftz plane wake, weighted by transverse bound segment
+    # Trefftz influence is geometry-only: factor once per candidate.
     YZ = np.array([w.point(j, 1)[1:] for j in ys])
     r = (YZ[:-1] + YZ[1:])[:, None, :] / 2 - YZ
     V = np.stack([-r[:, :, 1], r[:, :, 0]], axis=-1) / (
         2 * pi * np.sum(r * r, axis=2)[:, :, None]
     )
+    chord = np.array([w.te(i) - w.le(i) for i in y])
+    return ys, y, chord, YZ, V, gamma.reshape(-1, k, 4).sum(1), force, lift, moment
+
+
+def study(w, cl=0.45, n=26, k=4, cg=None, loads=False, prepared=None):
+    if cl <= 0:
+        raise ValueError("Target aircraft CL must be positive")
+    ys, y, chord, YZ, V, gamma, force, lift, moment = (
+        lattice(w, n, k) if prepared is None else prepared
+    )
+    pitch = moment[:, 1]
+    np0 = -pitch[1] / lift[1]
+    cg = np0 - 0.06 * w.mac if cg is None else cg
+    alpha, delta = np.linalg.solve(
+        [lift[1:3], pitch[1:3]], [cl - lift[0], -cg * cl - pitch[0]]
+    )
+    G = gamma @ np.array([1, alpha, delta, 0])
     down = np.einsum("ijk,j->ik", V, -np.diff(np.r_[0, G, 0]))
     cd = (
         -np.sum(G * (down[:, 1] * np.diff(YZ[:, 0]) - down[:, 0] * np.diff(YZ[:, 1])))
@@ -227,7 +241,7 @@ def study(w, cl=0.45, n=26, k=4, cg=None, loads=False):
     )
     f = G * np.diff(ys) * 2 / w.S / cl
     bend = np.dot(f, np.maximum(y - w.join, 0))
-    l = 2 * G / (np.array([w.te(i) for i in y]) - np.array([w.le(k) for k in y]))
+    l = 2 * G / chord
     if loads:
         return y, f, l
     return dict(

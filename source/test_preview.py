@@ -1,6 +1,10 @@
 """Optional offline browser smoke check: pip install playwright; playwright install chromium."""
 
 from pathlib import Path
+from math import atan2, radians
+import numpy as np
+from scipy.spatial.transform import Rotation
+from linkage_reference import crank_intersections
 import os
 from playwright.sync_api import sync_playwright
 
@@ -21,9 +25,12 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Belly").click()
     assert page.evaluate("""() => {
         const [v,f]=parts['01_center'], n=shadeCache.get('01_center').corners;
+        const ids = new Set(geom.separateNormals['01_center']);
         let checked=0;
         for (const [i,face] of f.entries()){
-            if(!face.every(j=>Math.abs(v[j][2]+13)<=.003)) continue;
+            const flat=face.every(j=>Math.abs(v[j][2]-geom.bellyPlaneZ)<=.003);
+            if(flat!==ids.has(i)) return false;
+            if(!flat) continue;
             if(Math.max(...face.map(j=>v[j][0]))-Math.min(...face.map(j=>v[j][0]))<10) continue;
             for(let k=0;k<3;k++) if(n[9*i+3*k+2]>-.9999) return false;
             checked++;
@@ -57,10 +64,12 @@ with sync_playwright() as p:
     page.locator("#surface").select_option("cut")
     page.get_by_role("button", name="Lift lids").click()
     cut = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
-    page.locator("canvas").screenshot(path="docs/grid.png")
+    if os.environ.get("UPDATE_PREVIEW_IMAGES") == "1":
+        page.locator("canvas").screenshot(path="docs/grid.png")
     page.locator("#kit").click()
     assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") != cut
-    page.locator("canvas").screenshot(path="docs/cutaway.png")
+    if os.environ.get("UPDATE_PREVIEW_IMAGES") == "1":
+        page.locator("canvas").screenshot(path="docs/cutaway.png")
     page.locator("#surface").select_option("solid")
     page.get_by_role("button", name="Lift lids").click()
     page.locator("#link").click()
@@ -70,10 +79,37 @@ with sync_playwright() as p:
         return Math.hypot(...minus(k.arm(a),k.rod(a)))<1e-6&&Math.hypot(...minus(k.rotate(b),k.rod(b)))<1e-6}""",
             deg,
         )
-    page.locator("canvas").screenshot(path="docs/linkage.png")
+    # An independent geometric solution checks the actual servo angle,
+    # beyond testing that the two visual transforms agree with one another.
+    for deg in (-25, 0, 25):
+        pose = page.evaluate("""d=>{const [a,b]=geom.hinge;
+            const k=linkage(d*Math.PI/180), {armBall,hornBall,armPivot}=geom;
+            return {a,b,armBall,hornBall,armPivot,arm:k.arm(armBall)};}""", deg)
+        origin, tip, arm, horn, pivot = (
+            np.array(pose[key]) for key in ("a", "b", "armBall", "hornBall", "armPivot")
+        )
+        axis = (tip - origin) / np.linalg.norm(tip - origin)
+        target = origin + Rotation.from_rotvec(axis * radians(deg)).apply(horn - origin)
+        expected = crank_intersections(pivot, arm, target, np.linalg.norm(horn - arm))
+        actual = np.array(pose["arm"]) - pivot
+        theta = atan2(actual[0], actual[2])
+        assert min(abs(theta - value) for value in expected) < 1e-8, (deg, theta, expected)
+
+    if os.environ.get("UPDATE_PREVIEW_IMAGES") == "1":
+        page.locator("canvas").screenshot(path="docs/linkage.png")
+    page.locator("#surface").select_option("cut")
+    page.get_by_role("button", name="Belly").click()
+    assert page.evaluate("""() => {
+        const key='01_center_section', [v,f]=parts[key];
+        const shown=geom.separateNormals[key];
+        if(shown.length === 0) return false;
+        return shown.every(i => f[i].every(j => Math.abs(v[j][2]-geom.bellyPlaneZ)<=.003));
+    }""")
+    page.locator("#surface").select_option("solid")
     page.locator("#mount").click()
     page.get_by_role("button", name="Explode").click()
-    page.locator("canvas").screenshot(path="docs/mount.png")
+    if os.environ.get("UPDATE_PREVIEW_IMAGES") == "1":
+        page.locator("canvas").screenshot(path="docs/mount.png")
     assert not errors, errors
     print(
         "Local offline preview rendered; explode, top view, elevon, cutaway, motor, articulated linkage and hardware controls passed."

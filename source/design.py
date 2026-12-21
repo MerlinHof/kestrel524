@@ -1,15 +1,47 @@
-from aero import Wing
+"""Canonical geometry, print envelope and reference hardware. Lengths are mm."""
+
+TARGET_CG_MM = 84.5
+BELLY_Z_MM = -13.0
+PRINT_ENVELOPE_MM = (180, 180, 180)
+SEAM_CAP_MM = 0.20  # Manufacturing only; never used by the aerodynamic model.
+WING_PARAMETERS = dict(
+    B=264, R=53, slope=0.45, tip=14, ref=0.009, wash=2.2,
+    thickness=0.115, wide=True, revised=True,
+)
+
+SERVO_CASE_MM = (18.6, 15.7, 7.6)  # X, Y, Z in the installed orientation
+SERVO_CENTER_X = 96.5
+SERVO_BASE_Y = 56.2
+SERVO_EAR_WIDTH_MM = 26.6
+SERVO_EAR_Y_MM = (11.95, 12.95)  # from installed base
+SERVO_CASE_LOW_Z_MM = -1.8
+SERVO_OUTPUT_X = SERVO_CENTER_X + SERVO_EAR_WIDTH_MM / 2 - 7.7
+ARM_PIVOT = (SERVO_OUTPUT_X, 78.1, 2.0)
+ARM_RADIUS_MM = 13.0
+ARM_BALL = (*ARM_PIVOT[:2], ARM_PIVOT[2] + ARM_RADIUS_MM)
+
+# Bounds are x/X, y/Y, z/Z, as in the CAD box constructor. These are
+# clearance gauges rather than vendor-certified fit guarantees.
+HARDWARE_BOXES = {
+    "pack": (21.72, 67.72, -37.5, 37.5, -11, 12),
+    "camera": (4.5, 18.5, -7, 7, -6, 8),
+    "receiver": (72, 87, 9, 35, -11, -3),
+    "esc": (89, 107, -15, 15, -11, -2),
+}
+# Modeled masses and explicitly documented CG assumptions, not measurements.
+HARDWARE_BUDGET = {
+    "2S": (150, round(sum(HARDWARE_BOXES["pack"][:2]) / 2, 2)),
+    "motor and prop": (17, 174),
+    "ESC and BEC": (8, 98),
+    "servo pair": (8.8, SERVO_CENTER_X),
+    "camera": (5, sum(HARDWARE_BOXES["camera"][:2]) / 2),
+    "receiver": (4, 80),
+    "consumables, retention and wiring": (18, 100),
+}
 
 
 def current_wing():
-    return Wing(
-        B=264,
-        R=53,
-        slope=0.45,
-        tip=14,
-        ref=0.009,
-        wash=2.2,
-        thickness=0.115,
-        wide=True,
-        revised=True,
-    )
+    # Keep basic mass/geometry configuration importable without scipy.
+    from aero import Wing
+
+    return Wing(**WING_PARAMETERS)

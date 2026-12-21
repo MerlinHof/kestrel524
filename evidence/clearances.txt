@@ -9,6 +9,8 @@ right 2 clear bore and continuous collar verified
 right 3 clear bore and continuous collar verified
 right pack and servo vertical insertion clear
 right 101 angles clear of panel, nominal rod centers 45.49 mm, servo -14.87..14.77 deg
+Verified the exported print envelope and volume for all 10 production STLs.
+Independent crank circle/sphere intersections match both linkage sweeps.
 Plan-view theoretical clear diagonal 29.4060 mm
 Planar grid generator: 1619 closed cells, maximum 29.4060 mm
 01_center 39 enclosed voids, largest projected span 29.4065 mm

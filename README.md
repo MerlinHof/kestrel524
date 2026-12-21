@@ -49,6 +49,16 @@ Compared with R5, projected area increases 2.9% and aspect ratio falls from 4.80
 
 The [lattice study](evidence/aero.txt) gives 118.77 mm mean aerodynamic chord and a neutral point near X = 90.65. At CL 0.52 the fine grid predicts 9.05° incidence to the flow and about 0.34° elevon down. Coarser grids change even the trim sign. Use these numbers to size travel, never as a guaranteed transmitter setting. The solver omits separation, propwash, flexibility and real hinge gaps. [Section sensitivity data](evidence/section-screen.csv) cover idealized 100 mm sections only. At the study speed the mean-chord Reynolds number is about 108,000. A printed leading edge can behave differently.
 
+## Aerodynamic design comparison
+
+The [R10 comparison report](evidence/optimization.md) covers 17 sections and
+1,377 seam-free variations of outside sweep, dihedral, tip rise and washout.
+It ranks complete wings at a common modeled CG using trimmed cruise power,
+not an isolated airfoil's best lift-to-drag point. The report includes the
+refined mesh rankings, an independent wind-tunnel comparison and a
+mass-coupled battery sensitivity sweep. The baseline STL geometry is unchanged
+by the analysis and tooling update.
+
 ## Parts and installation
 
 Dimensions below follow X × Y × Z in the assembled aircraft unless specified. The mass column is a **budget**. Weigh each delivered part, including its leads. The listed reference classes do not certify a particular retail assembly.
@@ -155,13 +165,26 @@ python source/fixtures.py
 python source/verify.py
 python source/pack.py
 python source/wing_study.py
+python source/balance.py evidence/reference-mass.csv
 ```
 
 [Mesh checks](evidence/mesh-checks.txt) · [Fixtures](evidence/fixtures.txt) · [Clearances](evidence/clearances.txt) · [Aerodynamics and balance](evidence/aero.txt) · [Viewer test](evidence/preview-check.txt)
 
-The clearance script checks 37 static solids, pack and servo insertion, a continuous annulus around six bores and 101 linkage positions per side. The static overlap threshold is 0.00001 mm³. Nominal gauges omit manufacturing tolerances, solder joints, moving wire loops, actual retaining clips and detailed clevis shapes. The viewer solves the arm angle at fixed pushrod length as the elevon moves. Explode hides the disconnected rods.
+The clearance script checks 37 static solids, pack and servo insertion, a continuous annulus around six bores and 101 linkage positions per side. It also checks the actual exported STL envelope and an independent circle/sphere linkage calculation. [Shared design inputs](source/design.py) supply the production geometry, reference equipment, print envelope and viewer surface metadata. 3MF ZIP timestamps are fixed so an identical build can produce identical archives. The static overlap threshold is 0.00001 mm³. Nominal gauges omit manufacturing tolerances, solder joints, moving wire loops, actual retaining clips and detailed clevis shapes. The viewer solves the arm angle at fixed pushrod length as the elevon moves. Explode hides the disconnected rods.
 
-For the optional browser check, install Playwright and its Chromium browser, then run `python source/test_preview.py`. Set `CHROMIUM_EXECUTABLE` for a local browser. To regenerate the independent section sweep install `requirements-analysis.txt` and run `python source/screen_airfoil.py`.
+To run the regression suite, install `requirements-analysis.txt` and
+`requirements-validation.txt`, then run:
+
+```sh
+python -m pytest -q source/test_aero.py source/test_balance.py source/test_linkage_reference.py source/test_optimization.py
+python -m playwright install chromium
+python source/test_preview.py
+```
+
+Set `CHROMIUM_EXECUTABLE` for a local browser. The included GitHub Actions
+workflow runs the checks, repeats packaging and runs the offline viewer test.
+Use the [study instructions](evidence/optimization.md) to reproduce the full
+design comparison independently.
 
 ## From digital prototype to proven airframe
 

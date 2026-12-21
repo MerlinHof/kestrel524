@@ -34,12 +34,12 @@ function lighting(key,verts,faces,light) {
    // The flat belly shares vertices with shallow CG dimples. Keep their
    // normals separate even where the rim falls below the crease angle.
    const belly=new Uint8Array(count);
+   for(const f of geom.separateNormals[key]||[])belly[f]=1;
    const corners=new Float32Array(count*9);
    for(let f=0;f<count;f++){
      const face=faces[f],a=verts[face[0]],b=verts[face[1]],c=verts[face[2]];
      const dir=cross(minus(b,a),minus(c,a)),length=Math.hypot(...dir);
      if(!length)continue;
-     belly[f]=key==="01_center" && face.every(i=>Math.abs(verts[i][2]+13)<=.003);
      normal.set(times(dir,1/length),3*f);
      for(let q=0;q<3;q++){
        let v=verts[face[q]];
@@ -96,7 +96,7 @@ function linkage(angle){
  const axis=unit(minus(endpoint,origin)),C=Math.cos(angle),T=Math.sin(angle);
  const rotate=p=>{const v=minus(p,origin);return plus(origin,plus(times(v,C),plus(times(cross(axis,v),T),times(axis,dot(axis,v)*(1-C)))))};
  const start=geom.armBall,end=geom.hornBall,target=rotate(end);
- const pivot=[start[0],start[1],start[2]-13], length=Math.hypot(...minus(end,start));
+ const pivot=geom.armPivot, length=Math.hypot(...minus(end,start));
  const turn=(p,t)=>{const [x,y,z]=minus(p,pivot),c=Math.cos(t),s=Math.sin(t);return plus(pivot,[c*x+s*z,y,c*z-s*x])};
  let lo=-.9,hi=.9;
  for(let i=0;i<32;i++){

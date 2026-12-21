@@ -3,6 +3,7 @@ import argparse
 import csv
 from math import isfinite
 from pathlib import Path
+from design import TARGET_CG_MM
 
 
 def summarize(rows, target):
@@ -25,7 +26,7 @@ def summarize(rows, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ledger", type=Path)
-    parser.add_argument("--target-mm", type=float, default=84.5)
+    parser.add_argument("--target-mm", type=float, default=TARGET_CG_MM)
     parser.add_argument("--battery-range-mm", type=float, nargs=2,
                         metavar=("FORWARD", "AFT"),
                         help="Measure the range with all installed hardware and restraints")

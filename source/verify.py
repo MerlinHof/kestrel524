@@ -1,4 +1,7 @@
 import trimesh as tr, numpy as np, manifold3d as md, itertools
+from pathlib import Path
+from design import ARM_RADIUS_MM, PRINT_ENVELOPE_MM
+from linkage_reference import verify_angle
 
 S = tr.load("preview.glb").geometry
 
@@ -67,10 +70,10 @@ for name, side in [("left", 1), ("right", -1)]:
     hole = np.array(config["hornBall"]) * handed
     # The servo rotates about Y; its ball center does not translate on Y.
     # These are the same neutral centers consumed by the offline viewer.
-    pivot = neutral - [0, 0, 13]
+    pivot = config["armPivot"] * handed
 
     def arm(t):
-        return neutral + [13 * np.sin(t), 0, 13 * (np.cos(t) - 1)]
+        return neutral + [ARM_RADIUS_MM * np.sin(t), 0, ARM_RADIUS_MM * (np.cos(t) - 1)]
 
     assert np.allclose(arm(0), neutral)
     length = np.linalg.norm(hole - neutral)
@@ -88,6 +91,7 @@ for name, side in [("left", 1), ("right", -1)]:
         end = (r @ np.r_[hole, 1])[:3]
         theta = brentq(lambda t: np.linalg.norm(end - arm(t)) - length, -0.9, 0.9)
         assert abs(np.linalg.norm(end - arm(theta)) - length) < 1e-8
+        verify_angle(pivot, neutral, end, length, theta)
         angles.append(np.degrees(theta))
         rot = tr.transformations.rotation_matrix(theta, [0, 1, 0], pivot)
         shaft = V[name + "_arm"].transform(rot[:3])
@@ -121,6 +125,18 @@ for name, side in [("left", 1), ("right", -1)]:
         % (length, min(angles), max(angles)),
     )
 
+# Validate actual exported STL placement, not only the meshes before orientation.
+layout = tr.load("layout.glb").geometry
+for name, original in layout.items():
+    printable = tr.load(Path("STL") / f"{name}.stl")
+    assert printable.is_volume and np.isclose(printable.volume, original.volume, rtol=2e-6), name
+    assert np.all(printable.bounds[0] >= -1e-6), (name, printable.bounds)
+    assert np.all(printable.bounds[1] <= np.asarray(PRINT_ENVELOPE_MM) + 1e-6), (name, printable.bounds)
+    assert abs(printable.bounds[0, 2]) < 1e-6, (name, printable.bounds)
+    assert printable.area_faces[(abs(printable.triangles[:, :, 2]) < .001).all(axis=1)].sum() > 1, name
+print(f"Verified the exported print envelope and volume for all {len(layout)} production STLs.")
+print("Independent crank circle/sphere intersections match both linkage sweeps.")
+
 # Inspect actual negative shells separately from open pockets and seam cells.
 from scipy.spatial.distance import pdist
 from build import bay, mask, lattice, PITCH, WIDTH, Polygon
@@ -138,7 +154,7 @@ assert len(cells) > 500 and max(cells) < 30
 print(
     "Planar grid generator:", len(cells), "closed cells, maximum %.4f mm" % max(cells)
 )
-for n, m in tr.load("layout.glb").geometry.items():
+for n, m in layout.items():
     spans = [pdist(c.vertices[:, :2]).max() for c in m.split() if c.volume < 0]
     if spans:
         assert max(spans) < 30
