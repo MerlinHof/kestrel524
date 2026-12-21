@@ -17,7 +17,8 @@ with sync_playwright() as p:
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.goto(Path("docs/index.html").resolve().as_uri())
-    spin = page.get_by_role("button", name="Pause prop")
+    spin = page.locator("#spin")
+    assert spin.inner_text() == "Pause prop"
     assert spin.is_disabled()
     assert page.evaluate("frameRequest === 0")
     bare = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
@@ -42,6 +43,7 @@ with sync_playwright() as p:
     quiet.close()
     page.locator("#kit").click()
     assert spin.is_disabled()
+    assert spin.inner_text() == "Spin prop"
     assert page.evaluate("frameRequest === 0")
     assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") == bare
 
