@@ -1,12 +1,12 @@
 No static pair overlaps above 1e-5 mm³ among 37 solids including gauges.
-left 1 clear bore and continuous collar verified
-left 2 clear bore and continuous collar verified
-left 3 clear bore and continuous collar verified
+left 1 clear bore, blind ends and continuous collar verified
+left 2 clear bore, blind ends and continuous collar verified
+left 3 clear bore, blind ends and continuous collar verified
 left pack and servo vertical insertion clear
 left 101 angles clear of panel, nominal rod centers 45.49 mm, servo -14.87..14.77 deg
-right 1 clear bore and continuous collar verified
-right 2 clear bore and continuous collar verified
-right 3 clear bore and continuous collar verified
+right 1 clear bore, blind ends and continuous collar verified
+right 2 clear bore, blind ends and continuous collar verified
+right 3 clear bore, blind ends and continuous collar verified
 right pack and servo vertical insertion clear
 right 101 angles clear of panel, nominal rod centers 45.49 mm, servo -14.87..14.77 deg
 Verified the exported print envelope and volume for all 10 production STLs.
@@ -14,7 +14,7 @@ Independent crank circle/sphere intersections match both linkage sweeps.
 Plan-view theoretical clear diagonal 29.4060 mm
 Planar grid generator: 1619 closed cells, maximum 29.4060 mm
 01_center 39 enclosed voids, largest projected span 29.4065 mm
-left_panel 51 enclosed voids, largest projected span 29.4068 mm
+left_panel 51 enclosed voids, largest projected span 29.4067 mm
 right_panel 51 enclosed voids, largest projected span 29.4064 mm
 left_elevon 13 enclosed voids, largest projected span 29.4060 mm
 right_elevon 13 enclosed voids, largest projected span 29.4060 mm
@@ -26,28 +26,28 @@ Station 218 mm. Thickness at 82, 90, 98 and 100 percent chord 5.114 3.403 1.506 
 Motor carrier insertion samples, screw access and cross-pin clear.
 All twelve collar halves have surrounding material beyond their 2.55 mm radius.
 01_center face 0 area 1197.64
-  cross-section mm2 before/after cap 1198.51 217.64
+  cross-section mm2 before/after cap 1199.16 194.08
 01_center face 176.0 area 1197.67
-  cross-section mm2 before/after cap 1198.54 217.65
+  cross-section mm2 before/after cap 1199.19 194.07
 left_panel face 0 area 1197.66
-  cross-section mm2 before/after cap 1196.81 218.13
-right_panel face 0 area 1197.64
-  cross-section mm2 before/after cap 1196.77 218.14
+  cross-section mm2 before/after cap 1196.18 195.01
+right_panel face 0 area 1197.63
+  cross-section mm2 before/after cap 1196.13 195.01
 left_elevon face 0 area 167.79
-  cross-section mm2 before/after cap 167.5 114.55
+  cross-section mm2 before/after cap 167.29 106.67
 left_elevon face 125.0 area 66.12
-  cross-section mm2 before/after cap 66.18 37.57
+  cross-section mm2 before/after cap 66.23 32.24
 right_elevon face 0 area 167.79
-  cross-section mm2 before/after cap 167.5 114.55
+  cross-section mm2 before/after cap 167.29 106.67
 right_elevon face 125.0 area 66.12
-  cross-section mm2 before/after cap 66.18 37.57
-left_panel 91 recess before/after cap mm2 116.65 33.09
-right_panel 91 recess before/after cap mm2 116.65 33.1
-left_panel 220 recess before/after cap mm2 77.12 25.46
-right_panel 220 recess before/after cap mm2 77.12 25.46
+  cross-section mm2 before/after cap 66.23 32.24
+left_panel 91 recess before/after cap mm2 116.34 28.65
+right_panel 91 recess before/after cap mm2 116.34 28.65
+left_panel 220 recess before/after cap mm2 77.36 21.93
+right_panel 220 recess before/after cap mm2 77.36 21.93
 Motor plate bores and fixed elevon recess cheeks verified.
 left 1275 probe paths confirm a closed fixed-wing hinge face
 right 1275 probe paths confirm a closed fixed-wing hinge face
-left_panel 35276 triangles, one apex, no flat terminal face
-right_panel 37912 triangles, one apex, no flat terminal face
-center 79056 triangles
+left_panel 35266 triangles, one apex, no flat terminal face
+right_panel 37928 triangles, one apex, no flat terminal face
+center 79170 triangles

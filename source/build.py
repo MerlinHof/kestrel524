@@ -8,7 +8,8 @@ import trimesh as tr
 import manifold3d as md
 from design import (
     ARM_BALL as ARM_BALL_MM, ARM_PIVOT, BELLY_Z_MM, HARDWARE_BOXES,
-    PRINT_ENVELOPE_MM, SEAM_CAP_MM, HINGE_FACE_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
+    PRINT_ENVELOPE_MM, PRINT_WALL_MM, SEAM_CAP_MM, HINGE_FACE_MM,
+    DOWEL_BORE_DEPTH_MM, DOWEL_COLLAR_DEPTH_MM, DOWEL_COUPON_DEPTH_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
     SERVO_CENTER_X, SERVO_EAR_WIDTH_MM, SERVO_EAR_Y_MM, SERVO_OUTPUT_X,
     SERVO_EAR_HOLE_PITCH_MM, SERVO_SHAFT_TIP_FROM_BASE_MM,
     TARGET_CG_MM, current_wing,
@@ -137,7 +138,7 @@ def section(y, inside=False):
     def point(u, d):
         x, _, z = wing.point(y, u, d)
         if inside:
-            z -= d * (0.52 + 0.22 * max(0, 1 - u / 0.08))
+            z -= d * PRINT_WALL_MM
         return x, y, z
 
     return [point(u, 1) for u in us] + [
@@ -167,7 +168,7 @@ def aft(y):
     ]
 
 
-def web(points, width=0.60):
+def web(points, width):
     return loft(
         [
             [
@@ -186,7 +187,7 @@ def web(points, width=0.60):
 
 # Pitch measured along aircraft X and Y. Both families share one global datum.
 PITCH = 30.0
-WIDTH = 0.42
+WIDTH = PRINT_WALL_MM
 PHASE = 3.23
 
 
@@ -398,12 +399,12 @@ def aircraft():
     cheeks = recess_strip(recess_y - CAP, recess_end + CAP, -WIDTH * hypot(1, slope))
     lined = skin + (outer ^ (grid + both(cheeks + hinge_wall)))
 
-    def cover(poly, depth, lower):
+    def cover(poly, lower):
         cap = mask(poly.buffer(-0.30), lower)
-        return (cap ^ lined) - (outer.translate((0, 0, -depth)))
+        return (cap ^ lined) - (outer.translate((0, 0, -PRINT_WALL_MM)))
 
-    hatch = cover(bay, 1.42, 6) - box(0, 11.55, -50, 50, 0, 25)
-    lid = cover(pocket, 1.05, 3) - box(97, 107.2, 73.96, 78.9, 0, 20)
+    hatch = cover(bay, 6) - box(0, 11.55, -50, 50, 0, 25)
+    lid = cover(pocket, 3) - box(97, 107.2, 73.96, 78.9, 0, 20)
     body = lined + (outer ^ hard)
     body -= mask(bay, -11.55)
     body -= both(mask(pocket, -2.52))
@@ -469,7 +470,7 @@ def aircraft():
     # Elevons share the exact same globally phased lattice.
     def core(y):
         return [
-            (t, y, surf(t, y, d) - d * 0.61)
+            (t, y, surf(t, y, d) - d * PRINT_WALL_MM)
             for d in (1, -1)
             for t in np.linspace(hx(y) + 5.2, te(y) - 3.4, 13)[::d]
         ]
@@ -487,8 +488,8 @@ def split_and_socket(body, outer):
     collars = []
     holes = []
     for x, z in stations:
-        collars.append(cylinder(j - 18, j + 18, 2.55, "y", x, z))
-        holes.append(cylinder(j - 16, j + 16, 1.22, "y", x, z))
+        collars.append(cylinder(j - DOWEL_COLLAR_DEPTH_MM, j + DOWEL_COLLAR_DEPTH_MM, 2.55, "y", x, z))
+        holes.append(cylinder(j - DOWEL_BORE_DEPTH_MM, j + DOWEL_BORE_DEPTH_MM, 1.22, "y", x, z))
     # A full airfoil diaphragm on each side, drilled only after closing the seam.
     collars.append(box(0, 200, j - CAP, j + CAP, -25, 40))
     joined = (body + (outer ^ both(union(collars)))) - both(union(holes))
@@ -507,8 +508,8 @@ def split_and_socket(body, outer):
     add("01_center", center)
     add("left_panel", left)
     add("right_panel", right, "Y")
-    add("left_root_fit", left ^ box(0, 200, j, j + 19, -30, 30), coupon=True)
-    add("center_root_fit", center ^ box(0, 200, j - 19, j, -30, 30), "Y", True)
+    add("left_root_fit", left ^ box(0, 200, j, j + DOWEL_COUPON_DEPTH_MM, -30, 30), coupon=True)
+    add("center_root_fit", center ^ box(0, 200, j - DOWEL_COUPON_DEPTH_MM, j, -30, 30), "Y", True)
     for name, side in [("left", 1), ("right", -1)]:
         for i, (x, z) in enumerate(stations, 1):
             hardware[f"{name}_dowel_{i}"] = cylinder(

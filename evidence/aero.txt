@@ -10,13 +10,13 @@ CL 0.45 alpha, up, peak CL 7.848 -0.958 0.528
 CL 0.52 alpha, up, peak CL 9.053 -0.363 0.608
 CL 0.6 alpha, up, peak CL 10.429 0.318 0.702
 {'2S': (150, 44.72), 'motor and prop': (17, 174), 'ESC and BEC': (8, 98), 'servo pair': (8.2, 97.8), 'camera': (5, 11.5), 'receiver': (4, 80), 'consumables, retention and wiring': (18, 100)}
-density 1.24 frame 132.71 g at 116.27 mm, AUW 342.91 g, CG 84.16 mm, pack x needed 45.49 mm
-g/dm2 57.4, km/h 47.89, Re MAC 105325, 1g seam Nm 0.0683
-clean D 0.289 N, electrical 7.80 W, 221 min, 3h rated 29.3 Wh at fixed mass
-planning D 0.353 N, electrical 10.87 W, 159 min, 3h rated 40.8 Wh at fixed mass
-rough D 0.461 N, electrical 17.61 W, 98 min, 3h rated 66.1 Wh at fixed mass
-density 0.95 frame 101.68 g at 116.27 mm, AUW 311.88 g, CG 80.97 mm, pack x needed 52.07 mm
-g/dm2 52.2, km/h 45.67, Re MAC 100445, 1g seam Nm 0.0621
-clean D 0.263 N, electrical 6.97 W, 248 min, 3h rated 26.1 Wh at fixed mass
-planning D 0.321 N, electrical 9.69 W, 178 min, 3h rated 36.3 Wh at fixed mass
-rough D 0.420 N, electrical 15.68 W, 110 min, 3h rated 58.8 Wh at fixed mass
+density 1.24 frame 118.44 g at 116.11 mm, AUW 328.64 g, CG 82.71 mm, pack x needed 48.65 mm
+g/dm2 55.1, km/h 46.88, Re MAC 103109, 1g seam Nm 0.0654
+clean D 0.277 N, electrical 7.41 W, 233 min, 3h rated 27.8 Wh at fixed mass
+planning D 0.339 N, electrical 10.32 W, 167 min, 3h rated 38.7 Wh at fixed mass
+rough D 0.442 N, electrical 16.71 W, 103 min, 3h rated 62.7 Wh at fixed mass
+density 0.95 frame 90.74 g at 116.11 mm, AUW 300.94 g, CG 79.63 mm, pack x needed 54.48 mm
+g/dm2 50.4, km/h 44.86, Re MAC 98668, 1g seam Nm 0.0599
+clean D 0.254 N, electrical 6.68 W, 259 min, 3h rated 25.1 Wh at fixed mass
+planning D 0.310 N, electrical 9.29 W, 186 min, 3h rated 34.8 Wh at fixed mass
+rough D 0.405 N, electrical 15.01 W, 115 min, 3h rated 56.3 Wh at fixed mass

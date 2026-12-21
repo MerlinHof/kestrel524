@@ -1,6 +1,7 @@
 import trimesh as tr, numpy as np, manifold3d as md, itertools
 from pathlib import Path
-from design import ARM_RADIUS_MM, HINGE_FACE_MM, PRINT_ENVELOPE_MM
+from design import (ARM_RADIUS_MM, DOWEL_BORE_DEPTH_MM, DOWEL_COLLAR_DEPTH_MM,
+                    HINGE_FACE_MM, PRINT_ENVELOPE_MM)
 from linkage_reference import verify_angle
 
 S = tr.load("preview.glb").geometry
@@ -52,11 +53,17 @@ for name, side in [("left", 1), ("right", -1)]:
         x, _, z = S[f"{name}_dowel_{i}"].centroid
 
         def gauge(r):
-            return cylinder(side * J - 15.5, side * J + 15.5, r, "y", x, z)
+            return cylinder(side * J - (DOWEL_BORE_DEPTH_MM - .02), side * J + (DOWEL_BORE_DEPTH_MM - .02), r, "y", x, z)
 
         assert (gauge(1.15) ^ pair).volume() < 1e-5
         assert ((gauge(2.40) - gauge(1.30)) - pair).volume() < 1e-5
-        print(name, i, "clear bore and continuous collar verified")
+        # A blind end must remain in both the panel and center.
+        for direction in (-1, 1):
+            y = side * J + direction * DOWEL_BORE_DEPTH_MM
+            lo, hi = sorted((y + direction * .02, y + direction * 1.95))
+            stop = cylinder(lo, hi, 1.15, "y", x, z)
+            assert (stop - pair).volume() < 1e-5, (name, i, direction)
+        print(name, i, "clear bore, blind ends and continuous collar verified")
     print_insertion = name + " pack and servo vertical insertion clear"
     # Sliding insertion of the pack and servo, before straps or adhesive.
     for key in ("pack", name + "_servo"):
@@ -201,7 +208,7 @@ for name, side in [("left", 1), ("right", -1)]:
     for i in range(1, 4):
         x, _, z = S[f"{name}_dowel_{i}"].centroid
         for part, d in [("01_center", -1), (name + "_panel", 1)]:
-            lo, hi = sorted((side * (J + 0.3 * d), side * (J + 17.9 * d)))
+            lo, hi = sorted((side * (J + 0.3 * d), side * (J + (DOWEL_COLLAR_DEPTH_MM - .1) * d)))
             ring = cylinder(lo, hi, 3.2, "y", x, z) - cylinder(lo, hi, 2.60, "y", x, z)
             assert (ring ^ V[part]).volume() > 0.2, (part, i)
 print("All twelve collar halves have surrounding material beyond their 2.55 mm radius.")

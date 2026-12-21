@@ -3,8 +3,13 @@
 TARGET_CG_MM = 84.5
 BELLY_Z_MM = -13.0
 PRINT_ENVELOPE_MM = (180, 180, 180)
-SEAM_CAP_MM = 0.25  # Manufacturing only; never used by the aerodynamic model.
-HINGE_FACE_MM = 0.60  # Minimum wall normal to the fixed-wing hinge recess.
+# Manufacturing only; never used by the aerodynamic model.
+PRINT_WALL_MM = 0.42
+SEAM_CAP_MM = PRINT_WALL_MM
+HINGE_FACE_MM = PRINT_WALL_MM  # Normal to the fixed-wing hinge recess.
+DOWEL_BORE_DEPTH_MM = 18.0  # Per side of each seam.
+DOWEL_COLLAR_DEPTH_MM = DOWEL_BORE_DEPTH_MM + 2.0
+DOWEL_COUPON_DEPTH_MM = DOWEL_COLLAR_DEPTH_MM + 1.0
 WING_PARAMETERS = dict(
     B=264, R=53, slope=0.45, tip=14, ref=0.009, wash=2.2,
     thickness=0.115, wide=True, revised=True,
