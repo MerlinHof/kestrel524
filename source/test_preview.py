@@ -16,5 +16,12 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Top').click()
     page.locator('#ang').evaluate("(el)=>{el.value=12;el.dispatchEvent(new Event('input'))}")
     assert page.locator('#val').inner_text()=='12°'
+    page.locator('#surface').select_option('solid')
+    solid=page.locator('canvas').evaluate('(c)=>c.toDataURL()')
+    page.locator('#surface').select_option('xray')
+    xray=page.locator('canvas').evaluate('(c)=>c.toDataURL()')
+    assert xray!=solid
+    page.locator('#surface').select_option('wire')
+    assert page.locator('canvas').evaluate('(c)=>c.toDataURL()') not in [solid,xray]
     assert not errors, errors
     print('Local offline preview rendered; explode, top view, and elevon controls passed.')

@@ -1,33 +1,26 @@
-# Kestrel568 R4 · extended-span prototype
+# Kestrel528 R5 · flat-face prototype
 
-**[Open the interactive 3D viewer](https://merlinhof.github.io/kestrel524/)** · [Download the standalone HTML](docs/index.html) for offline inspection. The live preview publishes from `main:/docs`. After changing the model, regenerate the viewer with `python source/pack.py` and commit the updated HTML with the geometry. Use
-**Explode** to see three gold toothpick gauges per wing. The files are a
-geometrically checked prototype, not a flight release.
+**[Open the interactive 3D viewer](https://merlinhof.github.io/kestrel524/)** · [Standalone HTML](docs/index.html) for offline inspection. Surface → **X-ray** or **Wireframe** reveals the modeled details; Lift hatch exposes the center bay. Neither mode depicts slicer-generated infill. R4 was 568 mm and the panels fit only when tilted, not on their root faces. R5 is 528 mm and needs no tilt.
 
-## What to print
+## A1 Mini geometry check
 
-| Main piece | Supplied build orientation (X × Y × Z, mm) |
+| Parts | Supplied build orientation X × Y × Z (mm) |
 | --- | ---: |
-| 01_center | 169.90 × 176.00 × 30.10 |
-| left_panel | 116.84 × 159.31 × 169.93 |
-| right_panel | 116.84 × 159.31 × 169.93 |
+| Center, flat belly down | 169.90 × 176.00 × 30.10 |
+| Both wing panels, flat root down | 32.80 × 153.48 × 176.00 |
+| Both elevons | 13.18 × 60.76 × 125.00 |
+| Hatch | 4.12 × 80.30 × 75.30 |
+| Motor mount | 22.79 × 22.80 × 5.80 |
+| Rounded grip | 38.00 × 12.00 × 13.68 |
+| Both horns | 12.12 × 15.10 × 2.00 |
 
-Import the individual files from **3MF/** or **STL/** (not both). The 3MFs
-contain geometry, not slicer settings. Small parts are separate; the
-**Assembly_reference.3mf** is for inspection only. The three main pieces
-fit the A1 Mini's nominal 180 × 180 × 180 mm volume. Confirm the brim,
-purge line and support footprints in Bambu Studio: the center only has
-2 mm per side along its widest bed dimension, and the wings only have
-10 mm of Z headroom. Don't scale parts to get around a slicer warning.
+All ten individual print files fit the nominal 180 mm cube with planar contact in their supplied orientation. The center has just 2 mm on either side along its widest bed dimension, and the wings have 4 mm of vertical clearance. Bambu Studio and a physical print were not tested. Check the brim, exclusion zones, first-layer adhesion, and supports. The assembly file is not a print layout.
 
-Print **fit/left_root_fit.stl** first to check socket fit and perimeter paths.
-R4 wing exports are tilted 41° in the plate-X/build-Z plane. The fit coupon is upright and only checks local geometry. The actual wing requires suitable supports and an adhesion strategy; mesh envelope alone does not establish slicer fit. Inspect the rounded tip and the
-first layers around the dowel sockets. For this structural prototype, don't
-drop to single-bead webs or zero infill by default. Keep the paired web
-paths and the previous 2.5% aligned rectilinear wing-infill profile as a
-slicing starting point, not a strength rating. Inspect the socket walls
-and material linking them to the skin; a visually good short coupon
-does not exercise the whole joint.
+The center shell has an open bay, solid load paths around the root sockets and two modeled rails joined to the bay floor. The rails are not equivalent to four independent wing spars. The wings have four modeled relief slots intended to guide the slicer’s walls. Inspect the sliced toolpaths rather than assuming either part is hollow or solid. The CAD solid volume is not a realistic print mass with sparse infill. The battery and servo envelopes still clear in the geometry checks; use the actual hardware measurements before printing. The grip preserves its mounting footprint and has a rounded profile and filleted edges.
+
+### Balancing marks
+
+The pair of belly dimples at 86 mm aft of the nose represents one provisional fore-aft balance station; support those two points symmetrically with the completed, battery-installed aircraft. The left/right balance target is the centerline, not another fore-aft CG. A separate forward dimple is a centerline reference, so there is no need to add a second pair of CG notches. The position is a modeled starting point, not a flight-tested setting.
 
 ## Root joint
 
@@ -54,28 +47,20 @@ bond to the moving surfaces only. Confirm attachment and clearance with the
 actual hardware; the preview slider checks geometry, not usable travel.
 Mount and retain the battery independently of the hatch.
 
-## Why this airfoil
+## Geometry, stability and endurance
 
-R4 is not a scale-up: the bay, pockets, and motor rail geometry are retained. The center is 176 mm wide (+2 mm); each panel is 196 mm long in span (+21 mm). The swept and tapered outboard shape was re-lofted, with a shallower 17 mm tip rise and separate longer elevons. The seam lies at ±88 mm; the elevon begins at ±93 mm to allow one uninterrupted tape hinge and avoid cutting through the center. The bonded outline remains continuous.
+The shorter span is an explicit tradeoff for flat-root printing. The same swept, tapered, reflexed family is re-lofted at 528 mm, with 5.80 dm² projected area and aspect ratio 4.80. The electronics bay stays the same size, rather than assuming a larger battery will fit a smaller compartment. The wings already rise: 2.5° of basic dihedral plus a smooth 17 mm tip-rise contribution, giving about 25 mm of upward displacement from seam to tip before section twist and thickness. Compare the front view. Dihedral helps roll response to sideslip; it does not ensure pitch, yaw or gust stability. A linear vortex-lattice calculation gives a neutral point near 93 mm and a modeled static margin of about 6% MAC at the 86 mm mark. It does not predict dynamic modes, stall or gust response. Compared with R4 at equal lift and mass, the R5 calculation shows about 9% greater induced drag and 15% lower root bending moment per unit lift.
 
-| Quantity | R3 | R4 |
-| --- | ---: | ---: |
-| Span | 524 mm | 568 mm |
-| Projected area | 5.626 dm² | 6.140 dm² |
-| Aspect ratio | 4.88 | 5.25 |
-| Induced drag coefficient at CL 0.45 | 0.01301 | 0.01214 |
-| Modeled speed at CL 0.45, 240 g, sea level | 44.4 km/h | 42.5 km/h |
-| Modeled seam bending moment per unit aircraft lift at CL 0.45 | 19.86 mm | 23.65 mm |
+The retained family transitions from 12.5% thickness at the root to 11.5% outboard, with 0.9% aft reflex and nominal washout. The R4 section sensitivity data in **evidence/** is still useful as background, not validation of the R5 complete wing or rough 3D-printed surfaces.
 
-At equal mass and lift coefficient, the new seam sees **about 19% more bending moment**. The unchanged toothpick-and-bond joint has no demonstrated margin for that load. Do not treat this geometry as flight-qualified.
+At an assumed 320 g all-up, sea-level density and CL 0.55, a back-of-envelope power calculation puts cruise near 46 km/h and draws roughly 8–10 W under two assumed profile/parasitic drag cases, with illustrative 55% propulsive efficiency and 1.5 W overhead. Using 80% of pack energy, 1 h would require roughly 10–13 Wh rated and 2 h roughly 20–25 Wh. These are sensitivity estimates, not measured endurance or a battery recommendation; a heavier battery invalidates the 320 g assumption. Prove actual print mass, joint strength, CG, trim, power draw and pack fit before relying on any endurance figure. This small print and untested toothpick joint are not a credible basis to promise one to two hours or wind stability.
 
-The root retains the 12.5% thickness law around the sockets, blending into an 11.5% outer section with 0.9% aft reflex.
+## Rebuild and verify
 
-**evidence/section-screen.csv** compares 16 reflex/thickness combinations
-at representative section Reynolds numbers of 50k, 65k, 80k and 100k;
-three lift coefficients (0.30, 0.45, 0.60) and two transition assumptions
-(Ncrit 3 and 7) for 384 operating points. This is a NeuralFoil prediction
-with a representative 100 mm chord, not a textured printed surface or a
-complete-wing simulation. The 11.5% / 0.9% outer section averaged CD
-0.01930 versus 0.01971 for 12.5% / 0.9%. The thinner setting was adopted
-outboard only to preserve the geometry near the sockets.
+Install **requirements.txt**, then run from the project root:
+```sh
+python source/build.py
+python source/root_test.py
+python source/pack.py
+```
+With VTK installed, run **source/verify.py** for geometry checks. With Playwright and Chromium, run **source/test_preview.py** for the offline viewer. Neither test qualifies the aircraft for flight.

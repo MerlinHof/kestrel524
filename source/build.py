@@ -15,14 +15,11 @@ def add(n,s,axis='z'):
  A[n]=m.copy()
  m=m.copy()
  if axis!='z':m.apply_transform(tr.geometry.align_vectors(dict(y=[0,1,0],Y=[0,-1,0],X=[-1,0,0],Z=[0,0,-1])[axis],[0,0,1]))
- if n.endswith('_panel'):
-  # Tilt in the plate-X / build-Z plane after the standard upright rotation.
-  m.apply_transform(tr.transformations.rotation_matrix(np.deg2rad(41),[0,1,0]))
  m.apply_translation(-m.bounds[0]+np.r_[90-m.extents[:2]/2,0])
  path='STL/'+n+'.stl'
  m.export(path)
  a=tr.load(path)
- print(n,a.extents.round(2),a.is_volume,a.body_count,round(a.area*.00046,1),round(a.volume*.00124,1),flush=True)
+ print(n,a.extents.round(2),round(a.area_faces[(a.triangles[:,:,2]<.001).all(1)].sum(),2),a.is_volume,a.body_count,round(a.area*.00046,1),round(a.volume*.00124,1),flush=True)
  assert a.is_volume and a.body_count==1 and max(a.extents)<180
 from scipy.interpolate import CubicHermiteSpline as HS
 from shapely import Polygon, constrained_delaunay_triangles
@@ -79,14 +76,14 @@ def xs(y):
  w=a+(b-a)*np.r_[.77*(1-np.cos(np.linspace(0,pi/2,51))),np.linspace(.77,1,13)[1:]]
  v=v+(w-v)*sm((y-64)/23)
  if y<27:
-  v[16:19]=[28,31,34];v[32:35]=[84.5,87,89.5]
+  v[16:19]=[28,31,34];v[32:35]=[83.5,86,88.5]
  return v
 def row(y,d=1):
  a=[]
  for x in xs(y):
   z=surf(x,y,d)
   if d<0:
-   for u,v in [(87,22),(87,-22),(31,0)]:
+   for u,v in [(86,22),(86,-22),(31,0)]:
     z+=.58*max(0,1-((x-u)/2.45)**2-((y-v)/2.5)**2)
   if d>0 and x>=100:
    z-=2.7*sm((5-abs(y))/1.5)*(1-sm((x-140)/10))
@@ -113,7 +110,15 @@ for side in [-1,1]:
  y=side*J
  F+=tri(row(y)+row(y,-1)[:0:-1],pins)+bore(cable,side*38,side*51)
  for h in pins:F+=bore(h,y,side*(J-PICK_DEPTH),True)
-add('01_center',obj(F))
+# Two spanwise rails below the existing minimum hardware envelope (z=-10).
+# Their sloped shoulders tie into the bay floor without making sharp steps.
+center=obj(F)
+rails=[]
+for x in (45,71):
+ section=[(x-2,-11.65),(x+2,-11.65),(x+1.15,-10.65),(x-1.15,-10.65)]
+ rails.append(mesh(prism(section,-32,32)))
+center=tr.boolean.union([center,*rails],engine='manifold')
+add('01_center',center)
 # hatch cut-outs for servo leads, camera and motor wiring
 xx=np.unique(np.r_[np.linspace(19.35,99.65,33),31,37,77,85,94])
 yy=np.unique(np.r_[np.linspace(-37.65,37.65,31),np.linspace(34,37.65,10),np.linspace(-37.65,-34,10),-5,5,14,20])
@@ -139,7 +144,14 @@ plate=cyl(157,11.4,5.8).cut(cyl(157,9.25,3.4)).cut(cyl(157,3.1,7))
 for y in [-4.5,4.5]:
  for z in [-4.5,4.5]:plate=plate.cut(cyl(157,1.15,7).translate((0,y,z)))
 add('03_motor',plate,'X')
-add('04_grip',prism([(42,-13),(80,-13),(78,-17),(73,-26),(53,-26),(46,-21)],-2.3,2.3).fuse(box(42,80,-6,6,-14.2,-13)).clean(),'Z')
+# Round the profile without moving the mounting footprint.
+outline=np.array([(43,-13),(79,-13),(78,-18),(72,-25.5),(55,-26),(47,-21)])
+for _ in range(3):
+ following=np.roll(outline,-1,axis=0)
+ outline=np.stack((.75*outline+.25*following,.25*outline+.75*following),axis=1).reshape(-1,2)
+grip=prism(outline,-2.8,2.8)
+grip=grip.fillet(.72,[edge for edge in grip.Edges() if abs(edge.Center().y)>2.79])
+add('04_grip',grip.fuse(box(42,80,-6,6,-14.2,-12.1)).clean(),'Z')
 # panel is split at hinge and closed with two solid end cheeks
 U=.77
 def line(y,u,d):return (le(y)+(te(y)-le(y))*u,y,sec(y,u,d))
@@ -189,7 +201,7 @@ def hinge(y):
  return (np.array(a)+b)/2
 print('axis',hinge(E0),hinge(E1))
 import json
-with open('viewer-geometry.json','w') as f:json.dump({'span':2*B0,'area':wing.S/1e4,'hinge':[hinge(E0).tolist(),hinge(E1).tolist()]},f)
+with open('viewer-geometry.json','w') as f:json.dump({'span':2*B0,'area':wing.S/1e4,'cg':86,'join':J,'hinge':[hinge(E0).tolist(),hinge(E1).tolist()]},f)
 # tapered control horn with glue foot
 hx,hy,hz=hinge(101)
 xx=hx+1.5
