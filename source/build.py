@@ -1,4 +1,4 @@
-"""Kestrel R9. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R10. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -26,7 +26,7 @@ def box(x, X, y, Y, z, Z):
 
 
 def cylinder(a, b, r, axis="y", u=0, v=0):
-    rod = M.cylinder(b - a, r, quality=32)
+    rod = M.cylinder(b - a, r, quality=48)
     if axis == "x":
         return rod.rotate((0, 90, 0)).translate((a, u, v))
     if axis == "y":
@@ -49,7 +49,7 @@ def mesh(s):
 
 def add(n, s, axis="y", coupon=False):
     assert s.status() == md.Error.NoError, n
-    s = s.simplify(0.006)
+    s = s.simplify(0.003)
     m = mesh(s)
     for y in [-B / 3, B / 3]:
         m.vertices[abs(m.vertices[:, 1] - y) < 0.012, 1] = y
@@ -83,7 +83,7 @@ def add(n, s, axis="y", coupon=False):
     assert sum(i.volume() > 1e-6 for i in s.decompose()) == 1, n
 
 
-def loft(rows):
+def loft(rows, poles=None):
     # Identical vertex order in each XZ section. Triangulate concave ends.
     rows = np.array(rows)
     n = len(rows[0])
@@ -93,14 +93,21 @@ def loft(rows):
             a = i * n + j
             b = i * n + (j + 1) % n
             faces.extend([(a, b, b + n), (a, b + n, a + n)])
-    for k in [0, len(rows) - 1]:
+    vertices = rows.reshape(-1, 3)
+    for end, k in enumerate([0, len(rows) - 1]):
+        if poles is not None:
+            # One fan per extremum, without a zero-area cap or coincident ring.
+            apex = len(vertices)
+            vertices = np.vstack([vertices, poles[end]])
+            faces.extend((k * n + i, k * n + (i + 1) % n, apex) for i in range(n))
+            continue
         p = rows[k][:, [0, 2]]
         index = {tuple(q): k * n + j for j, q in enumerate(p)}
         poly = Polygon(p)
         assert poly.is_valid, rows[k][0]
         for t in constrained_delaunay_triangles(poly).geoms:
             faces.append([index[q] for q in list(t.exterior.coords)[:3]])
-    m = tr.Trimesh(rows.reshape(-1, 3), faces, process=False)
+    m = tr.Trimesh(vertices, faces, process=False)
     m.fix_normals()
     assert m.is_volume
     return M(md.Mesh64(np.array(m.vertices), np.array(m.faces, dtype=np.uint64)))
@@ -116,7 +123,7 @@ def surf(x, y, d=1):
 
 def section(y, inside=False):
     c = te(y) - le(y)
-    us = 0.5 - 0.5 * np.cos(np.linspace(0, pi, 49))
+    us = 0.5 - 0.5 * np.cos(np.linspace(0, pi, 81))
     if inside:
         us = (1.15 + us * (c - 3.8)) / c
 
@@ -146,9 +153,9 @@ def aft(y):
         wing.point(y, u, d)
         for d in (1, -1)
         for u in (
-            np.linspace(0.77 + 0.95 / c, 1, 15)
+            np.linspace(0.77 + 0.95 / c, 1, 23)
             if d == 1
-            else np.linspace(1, 0.77 + 4 / c, 15)
+            else np.linspace(1, 0.77 + 4 / c, 23)
         )
     ]
 
@@ -257,7 +264,7 @@ def motor_route(radius):
     return union([M.batch_hull([a, b]) for a, b in zip(balls, balls[1:])])
 
 
-CAP = 0.8
+CAP = 0.20  # One nominal layer normal to the build direction.
 SCREW = 0.95
 # BMS-101DMG drawing: case 18.6 x 7.6 x 15.7. Ear faces 11.95 and
 # 12.95 from base; output 7.7 from ear end, tip 7.1 beyond upper face.
@@ -316,14 +323,26 @@ def linkage(end):
 
 def aircraft():
     # One nose-to-tip skin loft across BOTH wings, no seam datum or root condition.
+    # Resolve the nose, motor blend and rapidly changing tip curvature.
+    # Quadratic spacing keeps the rounded extremum free of a visible facet.
     ys = np.unique(
         np.r_[
-            0:13:1, 14:86:3, 87, 91, 110, 135, 170, 200, 220, 224:258:2, 258:264:0.5, B
+            0:12:0.5,
+            12:87:1.5,
+            87,
+            91,
+            110,
+            132,
+            165,
+            200,
+            220,
+            224:258:1,
+            B - 6 * (np.arange(1, 21) / 20) ** 2,
         ]
     )
     ys = np.r_[-ys[:0:-1], ys]
-    outer = loft([section(y) for y in ys])
-    hollow = loft([section(y, True) for y in ys if abs(y) <= 261])
+    outer = loft([section(y) for y in ys], poles=[wing.point(y, 0.5) for y in (-B, B)])
+    hollow = loft([section(y, True) for y in ys if abs(y) <= 261.1])
     grid = lattice()
     # Hardpoints are local bearing surfaces. The only internal frame is the lattice.
     # Integral side stops and two end towers form each servo cradle.
@@ -352,7 +371,8 @@ def aircraft():
     def recess(y, Y, shift):
         return web([(y, hx(y) + 60 + shift), (Y, hx(Y) + 60 + shift)], 120)
 
-    cheek = recess(91 - CAP, 220 + CAP, -CAP)
+    # The long hinge wall prints upright. Offset one bead normal to its sweep.
+    cheek = recess(91 - CAP, 220 + CAP, -WIDTH * hypot(1, (hx(220)-hx(91))/129))
     lined = skin + (outer ^ (grid + both(cheek)))
 
     def cover(poly, depth, lower):

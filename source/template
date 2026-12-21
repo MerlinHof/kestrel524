@@ -1,10 +1,10 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kestrel • 528 / R9</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kestrel • 528 / R10</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:3%;font:15px system-ui;color:#172e37;background:#f5f6f4}small{font:600 11px ui-monospace,monospace;letter-spacing:.13em;color:#52686c}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.055em;font-weight:550;margin:.1em 0 .35em}h1 span{color:#889b9b}canvas{width:100%;background:radial-gradient(ellipse at 50% 40%,#edf3f4,#b7c8ce);border-radius:20px;touch-action:none;cursor:grab}nav,header,article,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding:10px 0}button,input,select{font:inherit;border:1px solid #d2dddd;padding:8px 12px;border-radius:10px;background:white;color:inherit}button{cursor:pointer}button:hover,button.active{background:#183c46;color:white}input{width:76px;padding:6px}input[type=range]{width:170px;accent-color:#07817f;vertical-align:middle}p{line-height:1.55;color:#42575d}article{align-items:flex-start;gap:36px;margin-top:24px;border-top:1px solid #c5d0d2}section{flex:1;min-width:290px}table{width:100%;text-align:left}td,th{border-bottom:1px solid #d5deda;padding:4px}output{display:block;background:#153642;color:white;padding:18px;border-radius:14px;font-size:19px;margin:18px 0}label{display:inline-block;margin:4px 0}strong{color:#0a7677}h2{font-weight:550;letter-spacing:-.035em}
 nav>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 @media(max-width:720px){body{font-size:13px}button,select{padding:7px 9px}input[type=range]{width:105px}footer{gap:12px}small{font-size:10px}}
 </style>
-<header><div><small>REVISION R9 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>528</span></h1></div><small>528 MM &nbsp; • &nbsp; 5.98 DM² &nbsp; • &nbsp; 3 × 176 MM</small></header>
+<header><div><small>REVISION R10 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>528</span></h1></div><small>528 MM &nbsp; • &nbsp; 5.97 DM² &nbsp; • &nbsp; 3 × 176 MM</small></header>
 <canvas id="cv" width=1700 height=820></canvas>
 <nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;document.getElementById('kit').classList.add('active');document.getElementById('explode').classList.remove('active');view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;kitOn=true;document.getElementById('kit').classList.add('active');draw()">Motor</button></div><div><button id="kit" onclick="kitOn=!kitOn;this.classList.toggle('active');draw()">Hardware</button> <button onclick="lid=!lid;this.classList.toggle('active');draw()">Lift lids</button> <button id="explode" onclick="exp=!exp;this.classList.toggle('active');draw()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div></nav>
 <footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ROTATE &nbsp; / &nbsp; SCROLL TO ZOOM</small></footer>
@@ -23,12 +23,51 @@ const geom=DESIGN_DATA; const [origin,endpoint]=geom.hinge;
 const parts=MESH_DATA,ctx=cv.getContext('2d'),W=cv.width,H=cv.height,buf=ctx.createImageData(W,H),pix=buf.data,zbuf=new Float32Array(W*H);
 let mountView=false,kitOn=false,az=.45,el=.82,lid=false,exp=false,zoom=1,detail=false;
 function view(a,e,k=1){mountView=false;az=a;el=e;zoom=k;detail=k>1;draw()}
-function raster(a,b,c,col){
+// Cache angle-weighted normals per triangle corner. Exclude adjacent
+// faces beyond 32 degrees to preserve cut edges, bores and mating planes.
+const shadeCache=new Map();
+function lighting(key,verts,faces,light) {
+ let cache=shadeCache.get(key);
+ if(!cache){
+   const incident=verts.map(()=>[]),count=faces.length;
+   const normal=new Float32Array(count*3),weight=new Float32Array(count*3);
+   const corners=new Float32Array(count*9);
+   for(let f=0;f<count;f++){
+     const face=faces[f],a=verts[face[0]],b=verts[face[1]],c=verts[face[2]];
+     const dir=cross(minus(b,a),minus(c,a)),length=Math.hypot(...dir);
+     if(!length)continue;
+     normal.set(times(dir,1/length),3*f);
+     for(let q=0;q<3;q++){
+       let v=verts[face[q]];
+       weight[3*f+q]=Math.atan2(length,dot(minus(verts[face[(q+1)%3]],v),minus(verts[face[(q+2)%3]],v)));
+       incident[face[q]].push(3*f+q);
+     }
+   }
+   for(const list of incident)for(const i of list){
+     let x=0,y=0,z=0,a=i-i%3;
+     for(const j of list){
+       const b=j-j%3;
+       if(normal[a]*normal[b]+normal[a+1]*normal[b+1]+normal[a+2]*normal[b+2]<.848)continue;
+       x+=weight[j]*normal[b];y+=weight[j]*normal[b+1];z+=weight[j]*normal[b+2];
+     }
+     const scale=1/(Math.hypot(x,y,z)||1);
+     corners[i*3]=x*scale;corners[i*3+1]=y*scale;corners[i*3+2]=z*scale;
+   }
+   cache={corners,values:new Float32Array(count*3)};
+   shadeCache.set(key,cache);
+ }
+ const {corners,values}=cache;
+ for(let i=0;i<values.length;i++)values[i]=.59+.43*Math.max(0,corners[3*i]*light[0]+corners[3*i+1]*light[1]+corners[3*i+2]*light[2]);
+ return values;
+}
+function raster(a,b,c,col,sh,index){
 let x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=c[0]-a[0],v=c[1]-a[1],w=c[2]-a[2],d=x*v-y*u;
 if(d<=0.00001)return;
 let X=y*w-z*v,Y=z*u-x*w,len=Math.sqrt(X*X+Y*Y+d*d),l=.59+.43*Math.max(0,(-X*.32-Y*.53+d*.79)/len);
+let dl=0,dm=0;
+if(sh){l=sh[index];dl=(sh[index+1]-l)/d;dm=(sh[index+2]-l)/d}
 let i0=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0]))),i1=Math.min(W-1,Math.floor(Math.max(a[0],b[0],c[0]))),j0=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1]))),j1=Math.min(H-1,Math.floor(Math.max(a[1],b[1],c[1])));
-for(let j=j0;j<=j1;j++){let dy=j-a[1];for(let i=i0;i<=i1;i++){let dx=i-a[0],p=dx*v-dy*u,q=dy*x-dx*y;if(p<-.00001||q<-.00001||p+q>d+.00001)continue;let Z=a[2]+(p*z+q*w)/d,k=j*W+i;if(Z<=zbuf[k])continue;zbuf[k]=Z;k*=4;pix[k]=col[0]*l;pix[k+1]=col[1]*l;pix[k+2]=col[2]*l;pix[k+3]=255}}}
+for(let j=j0;j<=j1;j++){let dy=j-a[1];for(let i=i0;i<=i1;i++){let dx=i-a[0],p=dx*v-dy*u,q=dy*x-dx*y;if(p<-.00001||q<-.00001||p+q>d+.00001)continue;let Z=a[2]+(p*z+q*w)/d,k=j*W+i;if(Z<=zbuf[k])continue;zbuf[k]=Z;k*=4;const shade=l+dl*p+dm*q;pix[k]=col[0]*shade;pix[k+1]=col[1]*shade;pix[k+2]=col[2]*shade;pix[k+3]=255}}}
 const surface=document.getElementById('surface');
 const meshEdges=new Map();
 function edgesFor(name,faces){
@@ -95,7 +134,15 @@ let a=x*ca+y*sa,b=x*sa-y*ca;return [W/2+s*b,H/2+s*(a*se-z*ce),s*(a*ce+z*se)]});
 const slope=n.startsWith('01')?0:.044;
 const onPlane=([x,y,z])=>Math.abs(z+11.55)<.008||Math.abs(z-1-slope*(Math.abs(y)-88)-14*(Math.max(0,Math.abs(y)-224)/40)**2)<.005;
 const cutFace=[12,121,125];
-for(let [i,j,k] of faces)raster(pts[i],pts[j],pts[k],sliced&&/panel|center/.test(n)&&onPlane(verts[i])&&onPlane(verts[j])&&onPlane(verts[k])?cutFace:col);
+let light=[-.32*sa-.53*ca*se+.79*ca*ce,.32*ca-.53*sa*se+.79*sa*ce,.53*ce+.79*se];
+if(moving){
+ const inv=linkage(-angle).rotate;
+ light[1]*=side;
+ light=minus(inv(light),inv([0,0,0]));light[1]*=side;
+}
+const sh=display==='solid'&&!accessory&&!dowel?lighting(key,verts,faces,light):null;
+let idx=0;
+for(let [i,j,k] of faces){raster(pts[i],pts[j],pts[k],sliced&&/panel|center/.test(n)&&onPlane(verts[i])&&onPlane(verts[j])&&onPlane(verts[k])?cutFace:col,sh,idx);idx+=3;}
 }
 if(display==='xray')overlay.push({pts,edges:edgesFor(key,faces),dowel,col});}
 if(display==='xray')for(let i=3;i<pix.length;i+=4)if(pix[i])pix[i]=85;

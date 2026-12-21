@@ -58,9 +58,9 @@ class Wing:
             if s.B > s.tip_start
             else 0
         )
-        # Tangent to the original outline at blend-in; a small finite cap
-        # avoids numerically singular noses and less-than-one-bead toolpaths.
-        return sqrt(1 - (0.94 if s.revised else 0.99) * t * t * t * t)
+        # Close the revised outline to one rounded extremum. Retain the
+        # historical finite end section only for the R5 comparison.
+        return sqrt(max(0, 1 - (1 if s.revised else 0.99) * t**4))
 
     def nominal_te(s, y):
         y = abs(y)
@@ -115,7 +115,7 @@ class Wing:
                     if s.old
                     else 0.125 + (s.thickness - 0.125) * sm((a - 87) / 45)
                 )
-                + 0.5 * u
+                + 0.5 * u * (sm(s.tip_factor(a) / 0.38) if s.revised else 1)
             )
         )
         if a < s.J:

@@ -11,9 +11,9 @@ right pack and servo vertical insertion clear
 right 101 angles clear of panel, nominal rod centers 45.49 mm, servo -14.87..14.77 deg
 Plan-view theoretical clear diagonal 29.4060 mm
 Planar grid generator: 1619 closed cells, maximum 29.4060 mm
-01_center 39 enclosed voids, largest projected span 29.4066 mm
-left_panel 50 enclosed voids, largest projected span 29.4069 mm
-right_panel 50 enclosed voids, largest projected span 29.4066 mm
+01_center 39 enclosed voids, largest projected span 29.4065 mm
+left_panel 51 enclosed voids, largest projected span 29.4068 mm
+right_panel 51 enclosed voids, largest projected span 29.4064 mm
 left_elevon 13 enclosed voids, largest projected span 29.4060 mm
 right_elevon 13 enclosed voids, largest projected span 29.4060 mm
 Bay projection 8017.88 mm2, missing floor 0.000000 mm2
@@ -23,12 +23,27 @@ Station 155.5 mm. Thickness at 82, 90, 98 and 100 percent chord 5.563 3.664 1.56
 Station 218 mm. Thickness at 82, 90, 98 and 100 percent chord 5.114 3.403 1.506 1.0
 Motor carrier insertion samples, screw access and cross-pin clear.
 All twelve collar halves have surrounding material beyond their 2.55 mm radius.
-01_center face 0 area 1197.13
-01_center face 176.0 area 1197.2
-left_panel face 0 area 1197.2
-right_panel face 0 area 1197.12
+01_center face 0 area 1197.64
+  cross-section mm2 before/after cap 1198.32 217.76
+01_center face 176.0 area 1197.67
+  cross-section mm2 before/after cap 1198.35 217.75
+left_panel face 0 area 1197.66
+  cross-section mm2 before/after cap 1196.99 218.14
+right_panel face 0 area 1197.64
+  cross-section mm2 before/after cap 1196.96 218.15
 left_elevon face 0 area 167.79
+  cross-section mm2 before/after cap 167.57 114.96
 left_elevon face 125.0 area 66.12
+  cross-section mm2 before/after cap 66.17 37.69
 right_elevon face 0 area 167.79
+  cross-section mm2 before/after cap 167.57 114.96
 right_elevon face 125.0 area 66.12
+  cross-section mm2 before/after cap 66.17 37.69
+left_panel 91 recess before/after cap mm2 116.74 33.1
+right_panel 91 recess before/after cap mm2 116.74 33.09
+left_panel 220 recess before/after cap mm2 77.05 25.46
+right_panel 220 recess before/after cap mm2 77.05 25.46
 Motor plate bores and fixed elevon recess cheeks verified.
+left_panel 35292 triangles, one apex, no flat terminal face
+right_panel 37946 triangles, one apex, no flat terminal face
+center 79036 triangles

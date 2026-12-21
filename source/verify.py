@@ -25,6 +25,7 @@ print(
 import json
 from scipy.optimize import brentq
 from build import (
+    CAP,
     cylinder,
     box,
     HATCH_POSTS,
@@ -197,14 +198,31 @@ for n in ["01_center", "left_panel", "right_panel", "left_elevon", "right_elevon
         area = m.area_faces[(abs(m.triangles[:, :, 2] - h) < 0.01).all(axis=1)].sum()
         print(n, "face", round(h, 2), "area", round(area, 2))
         assert area > (50 if "elevon" in n else 1150)
+        # Compare actual material immediately inside/outside the end diaphragm.
+        direction = 1 if h == 0 else -1
+        face, core = [solid(m).slice(h + direction * offset).area()
+                      for offset in (CAP - .02, CAP + .02)]
+        print("  cross-section mm2 before/after cap", round(face,2), round(core,2))
+        assert face > core + 8
 for y in [-4.5, 4.5]:
     for z in [-4.5, 4.5]:
         assert (cylinder(160, 164, 0.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-6
 for y in (91, 220):
-    x = hx(y)
     d = -1 if y == 91 else 1
-    zone = box(
-        x + 0.5, te(y) - 0.5, min(y, y + d * 0.79), max(y, y + d * 0.79), -10, 15
-    )
-    assert (zone ^ V["left_panel"]).volume() > 40
+    for name in ("left_panel","right_panel"):
+        cheek = V[name] ^ box(hx(y)+.5,te(y)-.5,-230,230,-10,15)
+        cross = cheek.rotate((90,0,0))
+        side = 1 if name=="left_panel" else -1
+        face,core=[cross.slice(side*(y+d*offset)).area() for offset in (CAP-.02,CAP+.02)]
+        print(name,y,"recess before/after cap mm2", round(face,2), round(core,2))
+        assert face>core+8
 print("Motor plate bores and fixed elevon recess cheeks verified.")
+
+# Compare the real end sections, not a shaded silhouette.
+for part in ("left_panel", "right_panel"):
+    tip = tr.load(f"STL/{part}.stl")
+    top = tip.vertices[:, 2].max()
+    ring = tip.vertices[tip.vertices[:, 2] > top - 0.001]
+    assert len(ring) == 1 and abs(top - 176) < 0.005
+    print(part, len(tip.faces), "triangles, one apex, no flat terminal face")
+print("center", len(center.to_mesh().tri_verts), "triangles")
