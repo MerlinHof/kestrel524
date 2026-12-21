@@ -1,9 +1,9 @@
 component,mass_g,x_mm
-printed R10 frame,131.44,116.23
+printed R11 frame,132.10,116.16
 battery,150,44.72
 motor and prop,17,174
 ESC and BEC,8,98
-servo pair,8.8,96.5
+servo pair,8.2,97.8
 camera,5,11.5
 receiver,4,80
-retention wiring and consumables,18,100
+"consumables, retention and wiring",18,100

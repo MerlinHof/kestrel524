@@ -9,13 +9,18 @@ WING_PARAMETERS = dict(
     thickness=0.115, wide=True, revised=True,
 )
 
-SERVO_CASE_MM = (18.6, 15.7, 7.6)  # X, Y, Z in the installed orientation
-SERVO_CENTER_X = 96.5
-SERVO_BASE_Y = 56.2
-SERVO_EAR_WIDTH_MM = 26.6
-SERVO_EAR_Y_MM = (11.95, 12.95)  # from installed base
-SERVO_CASE_LOW_Z_MM = -1.8
-SERVO_OUTPUT_X = SERVO_CENTER_X + SERVO_EAR_WIDTH_MM / 2 - 7.7
+# EMAX ES9051 digital manufacturer drawing (EMX-SV-0272-DES-1).
+# The drawing dimensions body, flange and axial height. Spline position
+# and diameter are approximate visual estimates; fit the physical coupon.
+SERVO_CASE_MM = (19.76, 19.70, 8.34)  # X, Y, Z in installed orientation
+SERVO_CENTER_X = 97.8
+SERVO_BASE_Y = 53.40
+SERVO_EAR_WIDTH_MM = 28.0
+SERVO_EAR_HOLE_PITCH_MM = 23.50
+SERVO_EAR_Y_MM = (14.70, 16.0)  # drawing lower face, conservative upper relief
+SERVO_CASE_LOW_Z_MM = -2.17
+SERVO_OUTPUT_X = SERVO_CENTER_X + 4.3  # visually scaled reference; measure sample
+SERVO_SHAFT_TIP_FROM_BASE_MM = 22.85
 ARM_PIVOT = (SERVO_OUTPUT_X, 78.1, 2.0)
 ARM_RADIUS_MM = 13.0
 ARM_BALL = (*ARM_PIVOT[:2], ARM_PIVOT[2] + ARM_RADIUS_MM)
@@ -33,7 +38,7 @@ HARDWARE_BUDGET = {
     "2S": (150, round(sum(HARDWARE_BOXES["pack"][:2]) / 2, 2)),
     "motor and prop": (17, 174),
     "ESC and BEC": (8, 98),
-    "servo pair": (8.8, SERVO_CENTER_X),
+    "servo pair": (8.2, SERVO_CENTER_X),
     "camera": (5, sum(HARDWARE_BOXES["camera"][:2]) / 2),
     "receiver": (4, 80),
     "consumables, retention and wiring": (18, 100),

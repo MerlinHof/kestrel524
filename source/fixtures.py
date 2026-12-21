@@ -11,7 +11,7 @@ def load(name):
 
 
 center = load("01_center")
-add("servo_fit", center ^ box(79.5, 111.7, 46.6, 83.8, -20, 20), coupon=True)
+add("servo_fit", center ^ box(79.5, 116, 46.6, 83.8, -20, 20), coupon=True)
 add("motor_socket_fit", center ^ box(141.4, 156.9, -11.8, 11.8, -20, 20), "X", True)
 
 # Compare real screw fit and layer splitting before touching a flight part.

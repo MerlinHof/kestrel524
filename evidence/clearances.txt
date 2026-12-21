@@ -48,4 +48,4 @@ right_panel 220 recess before/after cap mm2 77.05 25.46
 Motor plate bores and fixed elevon recess cheeks verified.
 left_panel 35292 triangles, one apex, no flat terminal face
 right_panel 37946 triangles, one apex, no flat terminal face
-center 79036 triangles
+center 79050 triangles

@@ -1,22 +1,22 @@
 R5 26 4 {'S': 5.80237, 'AR': 4.80465, 'MAC': 116.20232, 'NP': 93.12025, 'CG': 86.0, 'alpha': 9.24762, 'up': 1.12115, 'CDi': 0.01775, 'e': 1.00947, 'Clbeta': -0.05696, 'Cnbeta': 0.00408, 'cl_peak': 0.62514, 'root_mm': 19.88878}
 R5 32 8 {'S': 5.80237, 'AR': 4.80465, 'MAC': 116.20232, 'NP': 93.14588, 'CG': 86.0, 'alpha': 9.19713, 'up': 0.11588, 'CDi': 0.01766, 'e': 1.01434, 'Clbeta': -0.05702, 'Cnbeta': 0.00396, 'cl_peak': 0.62103, 'root_mm': 20.2459}
 R5 42 8 {'S': 5.80237, 'AR': 4.80465, 'MAC': 116.20232, 'NP': 93.15174, 'CG': 86.0, 'alpha': 9.1992, 'up': 0.13147, 'CDi': 0.0177, 'e': 1.01218, 'Clbeta': -0.05638, 'Cnbeta': 0.00386, 'cl_peak': 0.62213, 'root_mm': 20.24475}
-R10 26 4 {'S': 5.96896, 'AR': 4.67056, 'MAC': 118.76813, 'NP': 90.5842, 'CG': 84.5, 'alpha': 9.11915, 'up': 0.66923, 'CDi': 0.01834, 'e': 1.00503, 'Clbeta': -0.04885, 'Cnbeta': 0.00282, 'cl_peak': 0.61232, 'root_mm': 19.89058}
-R10 32 8 {'S': 5.96896, 'AR': 4.67056, 'MAC': 118.76813, 'NP': 90.62371, 'CG': 84.5, 'alpha': 9.05254, 'up': -0.36299, 'CDi': 0.01825, 'e': 1.00993, 'Clbeta': -0.04945, 'Cnbeta': 0.00277, 'cl_peak': 0.60841, 'root_mm': 20.28546}
-R10 42 8 {'S': 5.96896, 'AR': 4.67056, 'MAC': 118.76813, 'NP': 90.64924, 'CG': 84.5, 'alpha': 9.05465, 'up': -0.3371, 'CDi': 0.01829, 'e': 1.00779, 'Clbeta': -0.04911, 'Cnbeta': 0.00271, 'cl_peak': 0.60907, 'root_mm': 20.29435}
-R10 static margin percent 5.18
+R11 26 4 {'S': 5.96896, 'AR': 4.67056, 'MAC': 118.76813, 'NP': 90.5842, 'CG': 84.5, 'alpha': 9.11915, 'up': 0.66923, 'CDi': 0.01834, 'e': 1.00503, 'Clbeta': -0.04885, 'Cnbeta': 0.00282, 'cl_peak': 0.61232, 'root_mm': 19.89058}
+R11 32 8 {'S': 5.96896, 'AR': 4.67056, 'MAC': 118.76813, 'NP': 90.62371, 'CG': 84.5, 'alpha': 9.05254, 'up': -0.36299, 'CDi': 0.01825, 'e': 1.00993, 'Clbeta': -0.04945, 'Cnbeta': 0.00277, 'cl_peak': 0.60841, 'root_mm': 20.28546}
+R11 42 8 {'S': 5.96896, 'AR': 4.67056, 'MAC': 118.76813, 'NP': 90.64924, 'CG': 84.5, 'alpha': 9.05465, 'up': -0.3371, 'CDi': 0.01829, 'e': 1.00779, 'Clbeta': -0.04911, 'Cnbeta': 0.00271, 'cl_peak': 0.60907, 'root_mm': 20.29435}
+R11 static margin percent 5.18
 CL 0.35 alpha, up, peak CL 6.127 -1.809 0.416
 CL 0.45 alpha, up, peak CL 7.848 -0.958 0.528
 CL 0.52 alpha, up, peak CL 9.053 -0.363 0.608
 CL 0.6 alpha, up, peak CL 10.429 0.318 0.702
-{'2S': (150, 44.72), 'motor and prop': (17, 174), 'ESC and BEC': (8, 98), 'servo pair': (8.8, 96.5), 'camera': (5, 11.5), 'receiver': (4, 80), 'consumables, retention and wiring': (18, 100)}
-density 1.24 frame 131.44 g at 116.23 mm, AUW 342.24 g, CG 84.02 mm, pack x needed 45.82 mm
-g/dm2 57.3, km/h 47.84, Re MAC 105222, 1g seam Nm 0.0681
-clean D 0.288 N, electrical 7.78 W, 222 min, 3h rated 29.2 Wh at fixed mass
-planning D 0.353 N, electrical 10.84 W, 159 min, 3h rated 40.7 Wh at fixed mass
-rough D 0.461 N, electrical 17.57 W, 98 min, 3h rated 65.9 Wh at fixed mass
-density 0.95 frame 100.70 g at 116.23 mm, AUW 311.50 g, CG 80.84 mm, pack x needed 52.32 mm
-g/dm2 52.2, km/h 45.64, Re MAC 100385, 1g seam Nm 0.0620
-clean D 0.263 N, electrical 6.96 W, 248 min, 3h rated 26.1 Wh at fixed mass
+{'2S': (150, 44.72), 'motor and prop': (17, 174), 'ESC and BEC': (8, 98), 'servo pair': (8.2, 97.8), 'camera': (5, 11.5), 'receiver': (4, 80), 'consumables, retention and wiring': (18, 100)}
+density 1.24 frame 132.10 g at 116.16 mm, AUW 342.30 g, CG 84.06 mm, pack x needed 45.72 mm
+g/dm2 57.3, km/h 47.85, Re MAC 105231, 1g seam Nm 0.0681
+clean D 0.289 N, electrical 7.79 W, 222 min, 3h rated 29.2 Wh at fixed mass
+planning D 0.353 N, electrical 10.85 W, 159 min, 3h rated 40.7 Wh at fixed mass
+rough D 0.461 N, electrical 17.58 W, 98 min, 3h rated 65.9 Wh at fixed mass
+density 0.95 frame 101.21 g at 116.16 mm, AUW 311.41 g, CG 80.88 mm, pack x needed 52.24 mm
+g/dm2 52.2, km/h 45.63, Re MAC 100370, 1g seam Nm 0.0620
+clean D 0.262 N, electrical 6.95 W, 248 min, 3h rated 26.1 Wh at fixed mass
 planning D 0.321 N, electrical 9.68 W, 179 min, 3h rated 36.3 Wh at fixed mass
 rough D 0.419 N, electrical 15.65 W, 110 min, 3h rated 58.7 Wh at fixed mass

@@ -1,4 +1,4 @@
-"""Kestrel R10. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R11. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -10,6 +10,7 @@ from design import (
     ARM_BALL as ARM_BALL_MM, ARM_PIVOT, BELLY_Z_MM, HARDWARE_BOXES,
     PRINT_ENVELOPE_MM, SEAM_CAP_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
     SERVO_CENTER_X, SERVO_EAR_WIDTH_MM, SERVO_EAR_Y_MM, SERVO_OUTPUT_X,
+    SERVO_EAR_HOLE_PITCH_MM, SERVO_SHAFT_TIP_FROM_BASE_MM,
     TARGET_CG_MM, current_wing,
 )
 from shapely import Polygon, constrained_delaunay_triangles
@@ -86,7 +87,7 @@ def add(n, s, axis="y", coupon=False):
         flush=True,
     )
     assert a.is_volume and contact > 1 and np.all(a.extents < PRINT_ENVELOPE_MM), n
-    assert sum(i.volume() > 1e-6 for i in s.decompose()) == 1, n
+    assert sum(i.volume() > 1e-6 for i in s.decompose()) == 1, (n, [(i.volume(),i.bounding_box()) for i in s.decompose() if i.volume()>1e-6])
 
 
 def loft(rows, poles=None):
@@ -243,9 +244,9 @@ def outline_bay():
 
 
 bay = outline_bay()
-pocket = rect(83, 56, 110, 76).buffer(2.4, quad_segs=8)
+pocket = rect(83, 53.2, 112.6, 76).buffer(2.4, quad_segs=8)
 HATCH_POSTS = [(x, y * s) for x, y in [(38, 42.6), (93, 30.5)] for s in (-1, 1)]
-SERVO_POSTS = [(84, 62), (109, 62)]
+SERVO_POSTS = [(84, 62), (110.65, 62)]
 HORN_Y = E0 + 1.15
 
 
@@ -272,8 +273,7 @@ def motor_route(radius):
 
 CAP = SEAM_CAP_MM
 SCREW = 0.95
-# BMS-101DMG drawing: case 18.6 x 7.6 x 15.7. Ear faces 11.95 and
-# 12.95 from base; output 7.7 from ear end, tip 7.1 beyond upper face.
+# ES9051 fit gauge. Cylinder sizes approximate the output hardware.
 SX, SY = SERVO_OUTPUT_X, SERVO_BASE_Y
 ARM_BALL = np.array(ARM_BALL_MM)
 
@@ -291,10 +291,12 @@ def servo():
         round(SERVO_CENTER_X + SERVO_EAR_WIDTH_MM / 2, 2),
         SY + SERVO_EAR_Y_MM[0], SY + SERVO_EAR_Y_MM[1], lo, hi,
     )
-    for x in (85.2, 107.8):
-        ears -= cylinder(68, 70, 1, "y", x, 2)
-    boss = cylinder(71.8, 73.30, 3.55, "y", SX, 2)
-    shaft = cylinder(73.2, SY + 20.05, 1.8, "y", SX, 2)
+    for sign in (-1, 1):
+        x = SERVO_CENTER_X + sign * SERVO_EAR_HOLE_PITCH_MM / 2
+        ears -= cylinder(67.9, 70, 1, "y", x, 2)
+    crown = SY + case_y
+    boss = cylinder(crown - .05, crown + .35, 3.05, "y", SX, 2)
+    shaft = cylinder(crown + .30, SY + SERVO_SHAFT_TIP_FROM_BASE_MM, 1.65, "y", SX, 2)
     return case + ears + boss + shaft
 
 
@@ -360,11 +362,11 @@ def aircraft():
     grid = lattice()
     # Hardpoints are local bearing surfaces. The only internal frame is the lattice.
     # Integral side stops and two end towers form each servo cradle.
-    cradle = box(85.9, 107.1, 54.8, 73.3, -3.45, 4.7) - box(
-        86.9, 106.1, 55.9, 72.2, -2.32, 6
+    cradle = box(86.7, 108.9, 52.0, 74.4, -3.45, 4.7) - box(
+        87.6, 108.0, 53.1, 73.45, -2.47, 6.45
     )
-    cradle -= box(82, 111, 67.82, 69.48, -2.32, 6)
-    cradle -= box(98, 106, 71.8, 74, -2.32, 6)
+    cradle -= box(83.45, 112.15, 67.75, 69.75, -2.47, 6.45)
+    cradle -= box(98.4, 105.8, 72.8, 75.0, -2.47, 6.45)
     seats = both(cradle)
     socket = box(143, 158, -6.8, 6.8, -6, 6)
     pinboss = cylinder(-18, 18, 2.7, "z", 150, 0)
@@ -410,7 +412,9 @@ def aircraft():
                 0, 130, -90, 90, -20, z - 6.2
             )
             if servo:
-                boss += cylinder(-3, z - 4, 2.35, "z", x, y)
+                # Land the servo screw tower on the actual lower skin.
+                floor = surf(x, y, -1)
+                boss += cylinder(floor - .4, z - 4, 2.35, "z", x, y) ^ outer
             else:
                 foot = box(
                     x - 2, x + 2, min(y, y * 1.22), max(y, y * 1.22), z - 5.8, 19
