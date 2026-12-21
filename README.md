@@ -7,8 +7,9 @@
 [![Full-span diagonal lattice, including the shallow ribs beneath the battery](docs/grid.png)](https://merlinhof.github.io/kestrel524/)
 
 Use **Surface → Cutaway** to remove the upper portion of every printed part and hardware gauge. Each component has a local cut, with the panels and elevons following the wing rise. Choose **Lift lids** and rotate for a better view inside. **X-ray** remains available in the same menu. **Motor** and **Explode** reveal the keyed carrier and the red retaining pin. [Installed equipment view](docs/cutaway.png) · [Carrier detail](docs/mount.png)
+The Solid viewer shows a slowly spinning two-blade propeller and detailed equipment. Use **Pause prop** to inspect the blades; reduced-motion mode starts paused. The animation and models are visual only and do not change STLs, fit gauges or flight assumptions.
 
-Print one of each of the ten individual files in [3MF](3MF/) or [STL](STL/). [Assembly_reference.3mf](Assembly_reference.3mf) preserves their flight positions. The hardware shapes in the viewer are clearance gauges.
+Print one of each of the ten individual files in [3MF](3MF/) or [STL](STL/). [Assembly_reference.3mf](Assembly_reference.3mf) preserves their flight positions. The hardware in Solid and X-ray is illustrative; Cutaway retains the simplified CAD clearance gauges. Neither represents a verified installation of the optional flight controller.
 
 **R11 changes the servo installation only.** The three wing sections, outside
 airfoil, span, sweep, washout and existing joinery remain R10-based. Print the

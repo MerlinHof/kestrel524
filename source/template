@@ -6,10 +6,10 @@ nav>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 </style>
 <header><div><small>REVISION R11 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>528</span></h1></div><small>528 MM &nbsp; • &nbsp; 5.97 DM² &nbsp; • &nbsp; 3 × 176 MM</small></header>
 <canvas id="cv" width=1700 height=820></canvas>
-<nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;document.getElementById('kit').classList.add('active');document.getElementById('explode').classList.remove('active');view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;kitOn=true;document.getElementById('kit').classList.add('active');draw()">Motor</button></div><div><button id="kit" onclick="kitOn=!kitOn;this.classList.toggle('active');draw()">Hardware</button> <button onclick="lid=!lid;this.classList.toggle('active');draw()">Lift lids</button> <button id="explode" onclick="exp=!exp;this.classList.toggle('active');draw()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div></nav>
+<nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;document.getElementById('kit').classList.add('active');document.getElementById('explode').classList.remove('active');view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;kitOn=true;document.getElementById('kit').classList.add('active');draw()">Motor</button></div><div><button id="spin" aria-pressed="true" onclick="toggleProp()">Pause prop</button> <button id="kit" onclick="kitOn=!kitOn;this.classList.toggle('active');draw()">Hardware</button> <button onclick="lid=!lid;this.classList.toggle('active');draw()">Lift lids</button> <button id="explode" onclick="exp=!exp;this.classList.toggle('active');draw()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div></nav>
 <footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ROTATE &nbsp; / &nbsp; SCROLL TO ZOOM</small></footer>
 <p><strong>Cutaway</strong> removes the upper portion of every part, including hardware. The wing and elevon cuts follow the rising sections. Lift the lids to see the 30 mm diamond grid underneath. Choose Explode to inspect the two seams. Gold pins are 2 × 30 mm gauges. The three main parts stand on their joint faces for printing.</p>
-<p><strong>Hardware</strong> shows the blue 2S pack, dark electronics, amber servo bodies and cable paths, lens, motor and propeller envelope. Lift the hatch or open the cutaway for a clear view. Choose Motor and Explode to see the keyed tongue and red retaining pin. Select Linkage and drag the slider to follow the servo and ball ends. Explode disconnects the rods. Travel is a clearance study. This prototype has no flight clearance.</p>
+<p><strong>Hardware</strong> shows the blue 2S pack, dark electronics, amber servo bodies and cable paths, lens, motor and a slowly rotating two-blade propeller. The battery, ESC, receiver, camera and optional flight controller are illustrative 3D models, not verified installation or clearance gauges. Lift the hatch or open the cutaway for a clear view. Choose Motor and Explode to see the keyed tongue and red retaining pin. Select Linkage and drag the slider to follow the servo and ball ends. Explode disconnects the rods. Travel is a clearance study. This prototype has no flight clearance.</p>
 <details><summary>Elevon hinge cross-section</summary>
 <svg viewBox="0 0 760 145" style="width:100%;margin-top:12px;background:#e4ecec;border-radius:12px">
 <g transform="translate(347 58) scale(10 -10)">
@@ -107,15 +107,58 @@ function linkage(angle){
  function rod(p){const v=minus(p,start),q=cross(w,v);return plus(base,plus(v,plus(q,times(cross(w,q),1/(1+dot(a,b))))))}
  return {arm:p=>turn(p,theta),rod,rotate};
 }
-function draw(){
-const display=surface.value, overlay=[];zbuf.fill(-1e9);pix.fill(0);let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),s=zoom*(exp?1.95:2.52);val.textContent=ang.value+'°';foil.setAttribute('transform','rotate('+ang.value+')');let phi=ang.value*Math.PI/180;bridge.setAttribute('d','M0 .13 L'+(.475*Math.cos(phi)-.07*Math.sin(phi))+' '+(.475*Math.sin(phi)+.07*Math.cos(phi)));
-for(let [n,[verts,faces]] of Object.entries(parts)){
+VIEWER_HARDWARE_JS
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let propRunning=!reduceMotion.matches, propAngle=.32, lastPropFrame=0, frameRequest=0;
+let viewerVisible=true;
+const spinButton=document.getElementById('spin');
+function syncProp(){
+ spinButton.textContent=propRunning?'Pause prop':'Spin prop';
+ spinButton.setAttribute('aria-pressed',String(propRunning));
+ const run=propRunning&&viewerVisible&&!document.hidden&&surface.value==='solid';
+ if(run&&!frameRequest)frameRequest=requestAnimationFrame(tickProp);
+ else if(!run&&frameRequest){cancelAnimationFrame(frameRequest);frameRequest=0;}
+ if(!run)lastPropFrame=0;
+}
+function toggleProp(){propRunning=!propRunning;syncProp();}
+function tickProp(t){
+ frameRequest=0;
+ if(!lastPropFrame)lastPropFrame=t;
+ if(t-lastPropFrame>=1000/15){
+  propAngle=(propAngle+Math.min(t-lastPropFrame,130)*Math.PI/4000)%(2*Math.PI);
+  lastPropFrame=t;draw(true);
+ }
+ syncProp();
+}
+reduceMotion.addEventListener('change',e=>{propRunning=!e.matches;syncProp()});
+document.addEventListener('visibilitychange',syncProp);
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{
+ viewerVisible=e.isIntersecting;syncProp();
+}).observe(cv);
+
+const idlePixels=new Uint8ClampedArray(pix.length), idleDepth=new Float32Array(zbuf.length);
+function draw(rotorOnly=false){
+rotorOnly=rotorOnly===true&&surface.value==='solid';
+const display=surface.value, overlay=[];
+if(rotorOnly){pix.set(idlePixels);zbuf.set(idleDepth);}else{zbuf.fill(-1e9);pix.fill(0);}let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),s=zoom*(exp?1.95:2.52);val.textContent=ang.value+'°';foil.setAttribute('transform','rotate('+ang.value+')');let phi=ang.value*Math.PI/180;bridge.setAttribute('d','M0 .13 L'+(.475*Math.cos(phi)-.07*Math.sin(phi))+' '+(.475*Math.sin(phi)+.07*Math.cos(phi)));
+const allMeshes=display==='cut'?Object.entries(parts):[...Object.entries(parts),...Object.entries(detailParts)];
+const propMeshes=Object.entries(detailParts).filter(([n])=>n.startsWith('show_prop_'));
+const meshes=rotorOnly?propMeshes:allMeshes;
+const replacements=new Set(['motor_can','prop_disc','esc','pack','receiver','camera','lens']);
+const cp=Math.cos(propAngle),sp=Math.sin(propAngle);
+for(let [n,[verts,faces]] of meshes){
 const sliced=n.endsWith('_section');
 if(sliced!==(display==='cut'))continue;
 const key=n;
 if(sliced)n=n.slice(0,-8);
+const visual=n.startsWith('show_');
+const drive=visual&&/^show_(motor|prop)_/.test(n);
+const rotating=visual&&n.startsWith('show_prop_');
+if(display!=='cut'&&replacements.has(n))continue;
+if(display==='cut'&&n==='prop_disc')continue;
+if(display==='solid'&&!rotorOnly&&rotating)continue;
 const accessory=!/center|panel|hatch|cover|grip|03_motor|elevon|dowel/.test(n);
-if(accessory&&(!kitOn||(exp&&n.endsWith('_rod'))))continue;
+if(accessory&&((!kitOn&&!drive)||(exp&&n.endsWith('_rod'))))continue;
 const side=n.startsWith('left')?1:n.startsWith('right')?-1:0;
 const dowel=n.includes('_dowel_');if(dowel&&!exp&&display==='solid')continue;
 let moving=/elevon|_pin$/.test(n)&&side!==0,col=dowel?[233,165,73]:/elevon/.test(n)?[39,169,160]:/motor/.test(n)?[244,170,58]:/hatch|cover/.test(n)?[187,210,215]:[251,252,254];
@@ -124,12 +167,14 @@ if(/_arm$/.test(n))col=[39,59,76];
 if(/_rod$/.test(n))col=[153,170,182];
 if(/_stud$|_pin$/.test(n))col=[201,146,59];
 if(n==="lock_pin")col=[232,75,47];
+if(visual)col=detailColors[n];
 const angle=-ang.value*Math.PI/180*(mode.selectedIndex?side:1);
 const joint=linkage(angle);
 const motion=moving?joint.rotate:n.endsWith('_rod')?joint.rod:/_arm$|_stud$/.test(n)?joint.arm:null;
 let pts=verts.map(([x,y,z])=>{
+if(rotating)[y,z]=[y*cp-z*sp,y*sp+z*cp];
 if(motion){[x,y,z]=motion([x,y*side,z]);y*=side}
-if(exp){if(moving||/panel|dowel/.test(n))y+=side*47;if(moving)x+=28;if(n==='03_motor'||n==='prop_disc'||n==='motor_can')x+=32;if(n.includes('grip'))z-=30}
+if(exp){if(moving||/panel|dowel/.test(n))y+=side*47;if(moving)x+=28;if(n==='03_motor'||n==='prop_disc'||n==='motor_can'||drive)x+=32;if(n.includes('grip'))z-=30}
 if(n.includes('hatch')&&(exp||lid))z+=63;
 if(n.includes('cover')&&(exp||lid))z+=28;
 if(n==='lock_pin'&&exp)z-=34;
@@ -145,11 +190,13 @@ if(moving){
  light[1]*=side;
  light=minus(inv(light),inv([0,0,0]));light[1]*=side;
 }
-const sh=display==='solid'&&!accessory&&!dowel?lighting(key,verts,faces,light):null;
+if(rotating)light=[light[0],light[1]*cp+light[2]*sp,light[2]*cp-light[1]*sp];
+const sh=display==='solid'&&(!accessory||visual)&&!dowel?lighting(key,verts,faces,light):null;
 let idx=0;
 for(let [i,j,k] of faces){raster(pts[i],pts[j],pts[k],sliced&&/panel|center/.test(n)&&onPlane(verts[i])&&onPlane(verts[j])&&onPlane(verts[k])?cutFace:col,sh,idx);idx+=3;}
 }
 if(display==='xray')overlay.push({pts,edges:edgesFor(key,faces),dowel,col});}
+if(display==='solid'&&!rotorOnly){idlePixels.set(pix);idleDepth.set(zbuf);draw(true);return;}
 if(display==='xray')for(let i=3;i<pix.length;i+=4)if(pix[i])pix[i]=85;
 ctx.putImageData(buf,0,0);
 for(const {pts,edges,dowel,col} of overlay.sort((a,b)=>a.dowel-b.dowel)){
@@ -160,5 +207,5 @@ for(const {pts,edges,dowel,col} of overlay.sort((a,b)=>a.dowel-b.dowel)){
  ctx.stroke();
 }
 }
-cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){az+=e.movementX*.01;el=Math.max(-1.571,Math.min(1.571,el+e.movementY*.01));draw()}};cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.45,Math.min(6,zoom*Math.exp(-e.deltaY*.002)));draw()};ang.oninput=mode.onchange=draw;surface.onchange=()=>surface.value==='cut'?view(0,1.46):draw();draw();
+cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){az+=e.movementX*.01;el=Math.max(-1.571,Math.min(1.571,el+e.movementY*.01));draw()}};cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.45,Math.min(6,zoom*Math.exp(-e.deltaY*.002)));draw()};ang.oninput=mode.onchange=draw;surface.onchange=()=>{surface.value==='cut'?view(0,1.46):draw();syncProp()};draw();syncProp();
 </script>

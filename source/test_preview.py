@@ -17,6 +17,23 @@ with sync_playwright() as p:
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.goto(Path("docs/index.html").resolve().as_uri())
+    spin = page.get_by_role("button", name="Pause prop")
+    spin.click()
+    before = page.evaluate("propAngle")
+    page.wait_for_timeout(175)
+    assert page.evaluate("propAngle") == before
+    assert page.evaluate("""() => ['show_prop_blade-1','show_prop_blade1','show_motor_bell',
+        'show_pack_cell0','show_esc','show_fc','show_receiver']
+        .every(k=> detailParts[k][1].length > 8)""")
+    page.get_by_role("button", name="Spin prop").click()
+    page.wait_for_function("(old) => propAngle !== old", arg=before)
+    page.get_by_role("button", name="Pause prop").click()
+    quiet = ctx.new_page()
+    quiet.emulate_media(reduced_motion="reduce")
+    quiet.goto(Path("docs/index.html").resolve().as_uri())
+    assert quiet.get_by_role("button", name="Spin prop").is_visible()
+    quiet.close()
+
     assert (
         page.evaluate('Object.keys(parts).filter(k=>k.includes("_dowel_")).length')
         == 12
@@ -112,5 +129,5 @@ with sync_playwright() as p:
         page.locator("canvas").screenshot(path="docs/mount.png")
     assert not errors, errors
     print(
-        "Local offline preview rendered; explode, top view, elevon, cutaway, motor, articulated linkage and hardware controls passed."
+        "Local offline preview rendered; prop animation, pause, reduced motion, explode, top view, elevon, cutaway, motor, articulated linkage and hardware controls passed."
     )

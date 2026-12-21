@@ -119,6 +119,7 @@ os.makedirs("docs", exist_ok=True)
 open("docs/index.html", "w").write(
     open("source/template")
     .read()
+    .replace("VIEWER_HARDWARE_JS", open("source/viewer_hardware.js").read())
     .replace("MESH_DATA", json.dumps(data, separators=(",", ":")))
     .replace("DESIGN_DATA", json.dumps(geom, separators=(",", ":")))
 )
