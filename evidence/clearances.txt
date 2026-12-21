@@ -3,12 +3,12 @@ left 1 clear bore and continuous collar verified
 left 2 clear bore and continuous collar verified
 left 3 clear bore and continuous collar verified
 left pack and servo vertical insertion clear
-left 101 angles clear of panel, nominal rod centers 44.74 mm, servo -15.25..15.10 deg
+left 101 angles clear of panel, nominal rod centers 45.49 mm, servo -14.87..14.77 deg
 right 1 clear bore and continuous collar verified
 right 2 clear bore and continuous collar verified
 right 3 clear bore and continuous collar verified
 right pack and servo vertical insertion clear
-right 101 angles clear of panel, nominal rod centers 44.74 mm, servo -15.25..15.10 deg
+right 101 angles clear of panel, nominal rod centers 45.49 mm, servo -14.87..14.77 deg
 Plan-view theoretical clear diagonal 29.4060 mm
 Planar grid generator: 1619 closed cells, maximum 29.4060 mm
 01_center 39 enclosed voids, largest projected span 29.4066 mm

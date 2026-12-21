@@ -57,7 +57,7 @@ def add(n, s, axis="y", coupon=False):
         A[n] = m.copy()
     m.apply_transform(
         tr.geometry.align_vectors(
-            dict(x=[1, 0, 0], y=[0, 1, 0], Y=[0, -1, 0], X=[-1, 0, 0], Z=[0, 0, -1])[
+            dict(x=[1, 0, 0], y=[0, 1, 0], Y=[0, -1, 0], X=[-1, 0, 0], Z=[0, 0, -1], z=[0, 0, 1])[
                 axis
             ],
             [0, 0, 1],

@@ -27,9 +27,6 @@ from scipy.optimize import brentq
 from build import (
     cylinder,
     box,
-    HORN_Y,
-    SX,
-    ARM_BALL,
     HATCH_POSTS,
     SERVO_POSTS,
     surf,
@@ -62,17 +59,26 @@ for name, side in [("left", 1), ("right", -1)]:
         path = V[key].minkowski_sum(md.Manifold.cube((0.001, 0.001, 35)))
         assert (path ^ pair).volume() < 1e-5
     print(print_insertion)
-    a, b = (np.array(q) * [1, side, 1] for q in config["hinge"])
+    handed = np.array([1, side, 1])
+    a, b = np.array(config["hinge"]) * handed
     moving = V[name + "_elevon"]
-    pivot = np.array([SX, side * ARM_BALL[1], 2])
-    hole = a + (b - a) * ((HORN_Y * side - a[1]) / (b[1] - a[1])) + [0, 0, 9]
-
-    hole[1] -= side * 2.85
+    neutral = np.array(config["armBall"]) * handed
+    hole = np.array(config["hornBall"]) * handed
+    # The servo rotates about Y; its ball center does not translate on Y.
+    # These are the same neutral centers consumed by the offline viewer.
+    pivot = neutral - [0, 0, 13]
 
     def arm(t):
-        return pivot + [13 * np.sin(t), side * 2.85, 13 * np.cos(t)]
+        return neutral + [13 * np.sin(t), 0, 13 * (np.cos(t) - 1)]
 
-    length = np.linalg.norm(hole - arm(0))
+    assert np.allclose(arm(0), neutral)
+    length = np.linalg.norm(hole - neutral)
+    measured = (
+        S[name + "_rod"].vertices.min(axis=0),
+        S[name + "_rod"].vertices.max(axis=0),
+    )
+    assert all(np.all(point >= measured[0]) and np.all(point <= measured[1])
+               for point in (neutral, hole)), name
     angles = []
     for deg in np.arange(-25, 25.1, 0.5):
         r = tr.transformations.rotation_matrix(np.deg2rad(deg * side), b - a, a)
@@ -80,6 +86,7 @@ for name, side in [("left", 1), ("right", -1)]:
         assert (panel ^ transformed).volume() < 1e-6, (name, deg)
         end = (r @ np.r_[hole, 1])[:3]
         theta = brentq(lambda t: np.linalg.norm(end - arm(t)) - length, -0.9, 0.9)
+        assert abs(np.linalg.norm(end - arm(theta)) - length) < 1e-8
         angles.append(np.degrees(theta))
         rot = tr.transformations.rotation_matrix(theta, [0, 1, 0], pivot)
         shaft = V[name + "_arm"].transform(rot[:3])
