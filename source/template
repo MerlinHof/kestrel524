@@ -1,14 +1,14 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kestrel • 528 / R11</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:3%;font:15px system-ui;color:#172e37;background:#f5f6f4}small{font:600 11px ui-monospace,monospace;letter-spacing:.13em;color:#52686c}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.055em;font-weight:550;margin:.1em 0 .35em}h1 span{color:#889b9b}canvas{width:100%;background:radial-gradient(ellipse at 50% 40%,#edf3f4,#b7c8ce);border-radius:20px;touch-action:none;cursor:grab}nav,header,article,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding:10px 0}button,input,select{font:inherit;border:1px solid #d2dddd;padding:8px 12px;border-radius:10px;background:white;color:inherit}button{cursor:pointer}button:hover,button.active{background:#183c46;color:white}input{width:76px;padding:6px}input[type=range]{width:170px;accent-color:#07817f;vertical-align:middle}p{line-height:1.55;color:#42575d}article{align-items:flex-start;gap:36px;margin-top:24px;border-top:1px solid #c5d0d2}section{flex:1;min-width:290px}table{width:100%;text-align:left}td,th{border-bottom:1px solid #d5deda;padding:4px}output{display:block;background:#153642;color:white;padding:18px;border-radius:14px;font-size:19px;margin:18px 0}label{display:inline-block;margin:4px 0}strong{color:#0a7677}h2{font-weight:550;letter-spacing:-.035em}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:3%;font:15px system-ui;color:#172e37;background:#f5f6f4}small{font:600 11px ui-monospace,monospace;letter-spacing:.13em;color:#52686c}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.055em;font-weight:550;margin:.1em 0 .35em}h1 span{color:#889b9b}canvas{width:100%;background:radial-gradient(ellipse at 50% 40%,#edf3f4,#b7c8ce);border-radius:20px;touch-action:none;cursor:grab}nav,header,article,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding:10px 0}button,input,select{font:inherit;border:1px solid #d2dddd;padding:8px 12px;border-radius:10px;background:white;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default;background:white;color:inherit}button:hover,button.active{background:#183c46;color:white}input{width:76px;padding:6px}input[type=range]{width:170px;accent-color:#07817f;vertical-align:middle}p{line-height:1.55;color:#42575d}article{align-items:flex-start;gap:36px;margin-top:24px;border-top:1px solid #c5d0d2}section{flex:1;min-width:290px}table{width:100%;text-align:left}td,th{border-bottom:1px solid #d5deda;padding:4px}output{display:block;background:#153642;color:white;padding:18px;border-radius:14px;font-size:19px;margin:18px 0}label{display:inline-block;margin:4px 0}strong{color:#0a7677}h2{font-weight:550;letter-spacing:-.035em}
 nav>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 @media(max-width:720px){body{font-size:13px}button,select{padding:7px 9px}input[type=range]{width:105px}footer{gap:12px}small{font-size:10px}}
 </style>
 <header><div><small>REVISION R11 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>528</span></h1></div><small>528 MM &nbsp; • &nbsp; 5.97 DM² &nbsp; • &nbsp; 3 × 176 MM</small></header>
 <canvas id="cv" width=1700 height=820></canvas>
-<nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;document.getElementById('kit').classList.add('active');document.getElementById('explode').classList.remove('active');view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;kitOn=true;document.getElementById('kit').classList.add('active');draw()">Motor</button></div><div><button id="spin" aria-pressed="true" onclick="toggleProp()">Pause prop</button> <button id="kit" onclick="kitOn=!kitOn;this.classList.toggle('active');draw()">Hardware</button> <button onclick="lid=!lid;this.classList.toggle('active');draw()">Lift lids</button> <button id="explode" onclick="exp=!exp;this.classList.toggle('active');draw()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div></nav>
+<nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;document.getElementById('explode').classList.remove('active');view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;kitOn=true;draw()">Motor</button></div><div><button id="spin" aria-pressed="true" onclick="toggleProp()">Pause prop</button> <button id="kit" aria-pressed="false" onclick="kitOn=!kitOn;draw()">Hardware</button> <button id="lids" onclick="lid=!lid;this.classList.toggle('active');draw()">Lift lids</button> <button id="explode" onclick="exp=!exp;this.classList.toggle('active');draw()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div></nav>
 <footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ROTATE &nbsp; / &nbsp; SCROLL TO ZOOM</small></footer>
-<p><strong>Cutaway</strong> removes the upper portion of every part, including hardware. The wing and elevon cuts follow the rising sections. Lift the lids to see the 30 mm diamond grid underneath. Choose Explode to inspect the two seams. Gold pins are 2 × 30 mm gauges. The three main parts stand on their joint faces for printing.</p>
+<p><strong>Cutaway</strong> cuts the assembled aircraft on one horizontal plane: the lids disappear and the underside grip stays intact. Orbit to Belly to see the grip. In Explode, each part shows its own section, including the lids and grip; the wing sections follow the wing rise. Gold pins are 2 × 30 mm gauges. The three main parts stand on their joint faces for printing.</p>
 <p><strong>Hardware</strong> shows the blue 2S pack, dark electronics, amber servo bodies and cable paths, lens, motor and a slowly rotating two-blade propeller. The battery, ESC, receiver, camera and optional flight controller are illustrative 3D models, not verified installation or clearance gauges. Lift the hatch or open the cutaway for a clear view. Choose Motor and Explode to see the keyed tongue and red retaining pin. Select Linkage and drag the slider to follow the servo and ball ends. Explode disconnects the rods. Travel is a clearance study. This prototype has no flight clearance.</p>
 <details><summary>Elevon hinge cross-section</summary>
 <svg viewBox="0 0 760 145" style="width:100%;margin-top:12px;background:#e4ecec;border-radius:12px">
@@ -112,10 +112,15 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let propRunning=!reduceMotion.matches, propAngle=.32, lastPropFrame=0, frameRequest=0;
 let viewerVisible=true;
 const spinButton=document.getElementById('spin');
+const kitButton=document.getElementById('kit');
+const lidButton=document.getElementById('lids');
+const ASSEMBLED_CUT_Z=1;
+const PROP_RADIANS_PER_MS=Math.PI/2000;
 function syncProp(){
  spinButton.textContent=propRunning?'Pause prop':'Spin prop';
  spinButton.setAttribute('aria-pressed',String(propRunning));
- const run=propRunning&&viewerVisible&&!document.hidden&&surface.value==='solid';
+ spinButton.disabled=!kitOn||surface.value!=='solid';
+ const run=propRunning&&viewerVisible&&!document.hidden&&!spinButton.disabled;
  if(run&&!frameRequest)frameRequest=requestAnimationFrame(tickProp);
  else if(!run&&frameRequest){cancelAnimationFrame(frameRequest);frameRequest=0;}
  if(!run)lastPropFrame=0;
@@ -125,7 +130,7 @@ function tickProp(t){
  frameRequest=0;
  if(!lastPropFrame)lastPropFrame=t;
  if(t-lastPropFrame>=1000/15){
-  propAngle=(propAngle+Math.min(t-lastPropFrame,130)*Math.PI/4000)%(2*Math.PI);
+  propAngle=(propAngle+Math.min(t-lastPropFrame,130)*PROP_RADIANS_PER_MS)%(2*Math.PI);
   lastPropFrame=t;draw(true);
  }
  syncProp();
@@ -137,28 +142,72 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{
 }).observe(cv);
 
 const idlePixels=new Uint8ClampedArray(pix.length), idleDepth=new Float32Array(zbuf.length);
-function draw(rotorOnly=false){
-rotorOnly=rotorOnly===true&&surface.value==='solid';
-const display=surface.value, overlay=[];
-if(rotorOnly){pix.set(idlePixels);zbuf.set(idleDepth);}else{zbuf.fill(-1e9);pix.fill(0);}let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),s=zoom*(exp?1.95:2.52);val.textContent=ang.value+'°';foil.setAttribute('transform','rotate('+ang.value+')');let phi=ang.value*Math.PI/180;bridge.setAttribute('d','M0 .13 L'+(.475*Math.cos(phi)-.07*Math.sin(phi))+' '+(.475*Math.sin(phi)+.07*Math.cos(phi)));
-const allMeshes=display==='cut'?Object.entries(parts):[...Object.entries(parts),...Object.entries(detailParts)];
-const propMeshes=Object.entries(detailParts).filter(([n])=>n.startsWith('show_prop_'));
-const meshes=rotorOnly?propMeshes:allMeshes;
+function sliceTriangle(a,b,c,height,project,segments){
+ const face=[a,b,c], polygon=[], crossing=[];
+ for(let i=0;i<3;i++){
+  const p=face[i],q=face[(i+1)%3];
+  const below=p[2]<=height;
+  if(below)polygon.push(project(p));
+  if(below===(q[2]<=height))continue;
+  const t=(height-p[2])/(q[2]-p[2]);
+  const v=project([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1]),height]);
+  crossing.push(v);polygon.push(v);
+ }
+ if(crossing.length===2)segments.push(crossing);
+ return polygon;
+}
+function drawSliceCap(segments,color,se){
+ if(se<=1e-5)return; // Only the upward-facing cut is visible from above.
+ const rows=Array.from({length:H},()=>[]);
+ for(let [a,b] of segments){
+  if(a[1]>b[1])[a,b]=[b,a];
+  for(let y=Math.max(0,Math.ceil(a[1]));y<Math.min(H,Math.ceil(b[1]));y++){
+   const t=(y-a[1])/(b[1]-a[1]);
+   rows[y].push([a[0]+t*(b[0]-a[0]),a[2]+t*(b[2]-a[2])]);
+  }
+ }
+ for(let y=0;y<H;y++){
+  const row=rows[y].sort((a,b)=>a[0]-b[0]);
+  for(let i=0;i+1<row.length;i+=2){
+   const [a,b]=[row[i],row[i+1]];
+   for(let x=Math.max(0,Math.ceil(a[0]));x<=Math.min(W-1,Math.floor(b[0]));x++){
+    const z=a[2]+(x-a[0])/(b[0]-a[0]||1)*(b[2]-a[2]), k=y*W+x;
+    if(z<zbuf[k]-1e-4)continue;
+    zbuf[k]=z;pix.set(color,4*k);pix[4*k+3]=255;
+   }
+  }
+ }
+}
+const baseMeshes=Object.entries(parts).filter(([n])=>!n.endsWith('_section'));
+const sectionMeshes=Object.entries(parts).filter(([n])=>n.endsWith('_section'));
+const visualMeshes=Object.entries(detailParts);
+const propMeshes=visualMeshes.filter(([n])=>n.startsWith('show_prop_'));
 const replacements=new Set(['motor_can','prop_disc','esc','pack','receiver','camera','lens']);
+function draw(rotorOnly=false){
+rotorOnly=rotorOnly===true&&kitOn&&surface.value==='solid';
+const display=surface.value, localCut=display==='cut'&&exp, assembledCut=display==='cut'&&!exp, overlay=[];
+if(!rotorOnly){
+ kitButton.classList.toggle('active',kitOn);
+ kitButton.setAttribute('aria-pressed',String(kitOn));
+ lidButton.disabled=display==='cut';
+ syncProp();
+}
+if(rotorOnly){pix.set(idlePixels);zbuf.set(idleDepth);}else{zbuf.fill(-1e9);pix.fill(0);}let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),s=zoom*(exp?1.95:2.52);val.textContent=ang.value+'°';foil.setAttribute('transform','rotate('+ang.value+')');let phi=ang.value*Math.PI/180;bridge.setAttribute('d','M0 .13 L'+(.475*Math.cos(phi)-.07*Math.sin(phi))+' '+(.475*Math.sin(phi)+.07*Math.cos(phi)));
+const meshes=rotorOnly?propMeshes:localCut?[...sectionMeshes,...visualMeshes.filter(([name])=>/^show_(motor|prop)_/.test(name))]:[...baseMeshes,...visualMeshes];
 const cp=Math.cos(propAngle),sp=Math.sin(propAngle);
 for(let [n,[verts,faces]] of meshes){
 const sliced=n.endsWith('_section');
-if(sliced!==(display==='cut'))continue;
 const key=n;
 if(sliced)n=n.slice(0,-8);
 const visual=n.startsWith('show_');
 const drive=visual&&/^show_(motor|prop)_/.test(n);
 const rotating=visual&&n.startsWith('show_prop_');
-if(display!=='cut'&&replacements.has(n))continue;
-if(display==='cut'&&n==='prop_disc')continue;
+if(replacements.has(n)&&(!localCut||n==='motor_can'))continue;
+if(assembledCut&&/hatch|cover/.test(n))continue;
+if(localCut&&n==='prop_disc')continue;
 if(display==='solid'&&!rotorOnly&&rotating)continue;
-const accessory=!/center|panel|hatch|cover|grip|03_motor|elevon|dowel/.test(n);
-if(accessory&&((!kitOn&&!drive)||(exp&&n.endsWith('_rod'))))continue;
+const accessory=visual||!/center|panel|hatch|cover|grip|03_motor|elevon|dowel/.test(n);
+if(accessory&&(!kitOn||(exp&&n.endsWith('_rod'))))continue;
 const side=n.startsWith('left')?1:n.startsWith('right')?-1:0;
 const dowel=n.includes('_dowel_');if(dowel&&!exp&&display==='solid')continue;
 let moving=/elevon|_pin$/.test(n)&&side!==0,col=dowel?[233,165,73]:/elevon/.test(n)?[39,169,160]:/motor/.test(n)?[244,170,58]:/hatch|cover/.test(n)?[187,210,215]:[251,252,254];
@@ -171,15 +220,18 @@ if(visual)col=detailColors[n];
 const angle=-ang.value*Math.PI/180*(mode.selectedIndex?side:1);
 const joint=linkage(angle);
 const motion=moving?joint.rotate:n.endsWith('_rod')?joint.rod:/_arm$|_stud$/.test(n)?joint.arm:null;
-let pts=verts.map(([x,y,z])=>{
+const world=verts.map(([x,y,z])=>{
 if(rotating)[y,z]=[y*cp-z*sp,y*sp+z*cp];
 if(motion){[x,y,z]=motion([x,y*side,z]);y*=side}
 if(exp){if(moving||/panel|dowel/.test(n))y+=side*47;if(moving)x+=28;if(n==='03_motor'||n==='prop_disc'||n==='motor_can'||drive)x+=32;if(n.includes('grip'))z-=30}
 if(n.includes('hatch')&&(exp||lid))z+=63;
 if(n.includes('cover')&&(exp||lid))z+=28;
 if(n==='lock_pin'&&exp)z-=34;
+return [x,y,z]});
+const project=([x,y,z])=>{
 x-=mountView?(exp?166:150):detail?(zoom>4.5?123:151):119;y-=detail?(zoom>4.5?85:105):0;z-=detail?6:5;
-let a=x*ca+y*sa,b=x*sa-y*ca;return [W/2+s*b,H/2+s*(a*se-z*ce),s*(a*ce+z*se)]});
+let a=x*ca+y*sa,b=x*sa-y*ca;return [W/2+s*b,H/2+s*(a*se-z*ce),s*(a*ce+z*se)]};
+const pts=world.map(project);
 {
 const slope=n.startsWith('01')?0:.044;
 const onPlane=([x,y,z])=>Math.abs(z+11.55)<.008||Math.abs(z-1-slope*(Math.abs(y)-88)-14*(Math.max(0,Math.abs(y)-224)/40)**2)<.005;
@@ -193,10 +245,25 @@ if(moving){
 if(rotating)light=[light[0],light[1]*cp+light[2]*sp,light[2]*cp-light[1]*sp];
 const sh=display==='solid'&&(!accessory||visual)&&!dowel?lighting(key,verts,faces,light):null;
 let idx=0;
-for(let [i,j,k] of faces){raster(pts[i],pts[j],pts[k],sliced&&/panel|center/.test(n)&&onPlane(verts[i])&&onPlane(verts[j])&&onPlane(verts[k])?cutFace:col,sh,idx);idx+=3;}
+const segments=[];
+const cutHeight=assembledCut?ASSEMBLED_CUT_Z:localCut&&drive?0:null;
+for(const [i,j,k] of faces){
+ if(cutHeight!==null){
+  const count=(world[i][2]<=cutHeight)+(world[j][2]<=cutHeight)+(world[k][2]<=cutHeight);
+  if(count===3)raster(pts[i],pts[j],pts[k],col,null,0);
+  else if(count){
+   const poly=sliceTriangle(world[i],world[j],world[k],cutHeight,project,segments);
+   for(let v=1;v+1<poly.length;v++)raster(poly[0],poly[v],poly[v+1],col,null,0);
+  }
+ }else{
+  raster(pts[i],pts[j],pts[k],sliced&&/panel|center/.test(n)&&onPlane(verts[i])&&onPlane(verts[j])&&onPlane(verts[k])?cutFace:col,sh,idx);
+ }
+ idx+=3;
+}
+if(segments.length)drawSliceCap(segments,accessory?col.map(c=>c*.78):cutFace,se);
 }
 if(display==='xray')overlay.push({pts,edges:edgesFor(key,faces),dowel,col});}
-if(display==='solid'&&!rotorOnly){idlePixels.set(pix);idleDepth.set(zbuf);draw(true);return;}
+if(display==='solid'&&kitOn&&!rotorOnly){idlePixels.set(pix);idleDepth.set(zbuf);draw(true);return;}
 if(display==='xray')for(let i=3;i<pix.length;i+=4)if(pix[i])pix[i]=85;
 ctx.putImageData(buf,0,0);
 for(const {pts,edges,dowel,col} of overlay.sort((a,b)=>a.dowel-b.dowel)){

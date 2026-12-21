@@ -18,6 +18,13 @@ with sync_playwright() as p:
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.goto(Path("docs/index.html").resolve().as_uri())
     spin = page.get_by_role("button", name="Pause prop")
+    assert spin.is_disabled()
+    assert page.evaluate("frameRequest === 0")
+    bare = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
+    page.locator("#kit").click()
+    assert spin.is_enabled()
+    assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") != bare
+    assert page.evaluate("Math.abs(PROP_RADIANS_PER_MS * 4000 - 2 * Math.PI) < 1e-9")
     spin.click()
     before = page.evaluate("propAngle")
     page.wait_for_timeout(175)
@@ -33,6 +40,10 @@ with sync_playwright() as p:
     quiet.goto(Path("docs/index.html").resolve().as_uri())
     assert quiet.get_by_role("button", name="Spin prop").is_visible()
     quiet.close()
+    page.locator("#kit").click()
+    assert spin.is_disabled()
+    assert page.evaluate("frameRequest === 0")
+    assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") == bare
 
     assert (
         page.evaluate('Object.keys(parts).filter(k=>k.includes("_dowel_")).length')
@@ -79,7 +90,13 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Explode").click()
     page.get_by_role("button", name="Center", exact=True).click()
     page.locator("#surface").select_option("cut")
-    page.get_by_role("button", name="Lift lids").click()
+    assert page.get_by_role("button", name="Lift lids").is_disabled()
+    assert page.evaluate("""() => {
+        const ids=['02_hatch','left_cover','right_cover'];
+        const [grip]=parts['04_grip'];
+        return ids.every(n=>parts[n][0].every(p=>p[2]>ASSEMBLED_CUT_Z)) &&
+            grip.every(p=>p[2]<ASSEMBLED_CUT_Z);
+    }""")
     cut = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
     if os.environ.get("UPDATE_PREVIEW_IMAGES") == "1":
         page.locator("canvas").screenshot(path="docs/grid.png")
@@ -87,8 +104,13 @@ with sync_playwright() as p:
     assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") != cut
     if os.environ.get("UPDATE_PREVIEW_IMAGES") == "1":
         page.locator("canvas").screenshot(path="docs/cutaway.png")
+    page.get_by_role("button", name="Explode").click()
+    assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") != cut
+    assert page.evaluate("""() => ['02_hatch','left_cover','right_cover','04_grip']
+        .every(n=>Math.max(...parts[n+'_section'][0].map(p=>p[2])) <
+             Math.max(...parts[n][0].map(p=>p[2])))""")
+    page.get_by_role("button", name="Explode").click()
     page.locator("#surface").select_option("solid")
-    page.get_by_role("button", name="Lift lids").click()
     page.locator("#link").click()
     for deg in [-25, 0, 25]:
         assert page.evaluate(
