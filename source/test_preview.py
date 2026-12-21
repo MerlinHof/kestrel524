@@ -17,6 +17,20 @@ with sync_playwright() as p:
         page.evaluate('Object.keys(parts).filter(k=>k.includes("_dowel_")).length')
         == 12
     )
+    # Long triangles around the balance marks must shade like the flat belly.
+    page.get_by_role("button", name="Belly").click()
+    assert page.evaluate("""() => {
+        const [v,f]=parts['01_center'], n=shadeCache.get('01_center').corners;
+        let checked=0;
+        for (const [i,face] of f.entries()){
+            if(!face.every(j=>Math.abs(v[j][2]+13)<=.003)) continue;
+            if(Math.max(...face.map(j=>v[j][0]))-Math.min(...face.map(j=>v[j][0]))<10) continue;
+            for(let k=0;k<3;k++) if(n[9*i+3*k+2]>-.9999) return false;
+            checked++;
+        }
+        return checked>0;
+    }""")
+    page.get_by_role("button", name="Perspective").click()
     frame = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
     page.get_by_role("button", name="Explode").click()
     assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") != frame

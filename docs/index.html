@@ -31,11 +31,15 @@ function lighting(key,verts,faces,light) {
  if(!cache){
    const incident=verts.map(()=>[]),count=faces.length;
    const normal=new Float32Array(count*3),weight=new Float32Array(count*3);
+   // The flat belly shares vertices with shallow CG dimples. Keep their
+   // normals separate even where the rim falls below the crease angle.
+   const belly=new Uint8Array(count);
    const corners=new Float32Array(count*9);
    for(let f=0;f<count;f++){
      const face=faces[f],a=verts[face[0]],b=verts[face[1]],c=verts[face[2]];
      const dir=cross(minus(b,a),minus(c,a)),length=Math.hypot(...dir);
      if(!length)continue;
+     belly[f]=key==="01_center" && face.every(i=>Math.abs(verts[i][2]+13)<=.003);
      normal.set(times(dir,1/length),3*f);
      for(let q=0;q<3;q++){
        let v=verts[face[q]];
@@ -47,6 +51,7 @@ function lighting(key,verts,faces,light) {
      let x=0,y=0,z=0,a=i-i%3;
      for(const j of list){
        const b=j-j%3;
+       if(belly[a/3]!==belly[b/3])continue;
        if(normal[a]*normal[b]+normal[a+1]*normal[b+1]+normal[a+2]*normal[b+2]<.848)continue;
        x+=weight[j]*normal[b];y+=weight[j]*normal[b+1];z+=weight[j]*normal[b+2];
      }
