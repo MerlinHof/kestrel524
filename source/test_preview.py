@@ -36,10 +36,15 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Center", exact=True).click()
     page.locator("#cut").click()
     cut = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
+    page.locator("canvas").screenshot(path="docs/grid.png")
     page.locator("#kit").click()
     assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") != cut
     page.locator("canvas").screenshot(path="docs/cutaway.png")
+    page.locator("#cut").click()
+    page.locator("#mount").click()
+    page.get_by_role("button", name="Explode").click()
+    page.locator("canvas").screenshot(path="docs/mount.png")
     assert not errors, errors
     print(
-        "Local offline preview rendered; explode, top view, elevon, cutaway and hardware controls passed."
+        "Local offline preview rendered; explode, top view, elevon, cutaway, motor and hardware controls passed."
     )

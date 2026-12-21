@@ -1,4 +1,4 @@
-"""Kestrel R6. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R7. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -167,105 +167,189 @@ def web(points, width=0.60):
     )
 
 
+# Pitch measured along aircraft X and Y. Both families share one global datum.
+PITCH = 14.0
+WIDTH = 0.42
+PHASE = 3.23
+
+
+def lattice():
+    # Extrude a planar union once, before clipping against any part.
+    strips = []
+    for slope in (-1, 1):
+        for i in range(-20, 36):
+            x = PHASE + i * PITCH
+            w = WIDTH / sqrt(2)
+            points = [
+                (x + slope * y + dx, y)
+                for y, dx in [(-270, -w), (-270, w), (270, w), (270, -w)]
+            ]
+            strips.append(md.CrossSection([points]))
+    return (
+        md.CrossSection.batch_boolean(strips, md.OpType.Add)
+        .extrude(65)
+        .translate((0, 0, -25))
+    )
+
+
+from shapely.geometry import MultiPoint, box as rect
+from shapely.geometry.polygon import orient
+
+
+def mask(p, z=-25, Z=40):
+    return (
+        md.CrossSection([list(orient(p).exterior.coords)[:-1]])
+        .extrude(Z - z)
+        .translate((0, 0, z))
+    )
+
+
+# Rounded convex envelope around camera access, transverse pack, RX and ESC.
+bay = MultiPoint(
+    [
+        (x, y * s)
+        for x, y in [(20, 4), (25.8, 34), (62, 37), (81, 32), (103, 10)]
+        for s in (-1, 1)
+    ]
+).convex_hull.buffer(9, quad_segs=12)
+pocket = rect(88, 59, 105, 76).buffer(2.4, quad_segs=6)
+
+
+def both(s):
+    return s + mirror(s)
+
+
+def motor_route(radius):
+    # Radial exit, bend forward over the trailing edge, then through the skin.
+    points = [
+        (166, 10.45, 0),
+        (166, 12, 2.4),
+        (164, 14, 4.7),
+        (161, 14, 5.5),
+        (144, 14, 5.5),
+        (139, 14, 4.6),
+        (135, 14, 1.3),
+        (131, 14, 0),
+        (116, 14, 0),
+        (109, 11, 0),
+        (103, 9, 0),
+    ]
+    balls = [M.sphere(radius, 12).translate(p) for p in points]
+    return union([M.batch_hull([a, b]) for a, b in zip(balls, balls[1:])])
+
+
 def aircraft():
-    # Work on the continuous half-planform. No printer or joint coordinates.
-    stations = np.unique(
+    # One nose-to-tip skin loft across BOTH wings, no seam datum or root condition.
+    ys = np.unique(
         np.r_[
             0:13:1, 14:86:3, 87, 91, 110, 135, 170, 200, 220, 224:258:2, 258:264:0.5, B
         ]
     )
-    outer = loft([section(y) for y in stations])
-    hollow = loft([section(y, True) for y in stations if y <= 261])
-    # Swept webs carry the skin from the center through both wing consoles.
-    ribs = []
-    for x, f in [(76, 0.155), (115, 0.39), (128, 0.61)]:
-        ribs.append(
-            web(
-                [(0, x), (110, x)]
-                + [
-                    (y, le(y) + f * (te(y) - le(y)))
-                    for y in (165, 220, 242, 252, 258, 262)
-                ]
-            )
+    ys = np.r_[-ys[:0:-1], ys]
+    outer = loft([section(y) for y in ys])
+    hollow = loft([section(y, True) for y in ys if abs(y) <= 261])
+    grid = lattice()
+    # Hardpoints are local bearing surfaces. The only internal frame is the lattice.
+    seats = both(mask(pocket.buffer(0.85), -3.4, -2.62))
+    socket = box(143, 158, -6.8, 6.8, -6, 6)
+    pinboss = cylinder(-18, 18, 2.7, "z", 150, 0)
+    hard = union(
+        [
+            seats,
+            socket,
+            pinboss,
+            box(0, 14, -9, 9, -8, 10),
+            box(154, 158, -12, 12, -16, 16),
+        ]
+    )
+    skin = outer - hollow
+    # Retain short ribs on the inside of the hatch and servo covers.
+    lined = skin + (outer ^ grid)
+
+    def cover(poly, depth, lower):
+        cap = mask(poly.buffer(-0.30), lower)
+        return (cap ^ lined) - (outer.translate((0, 0, -depth)))
+
+    hatch = cover(bay, 1.42, 6)
+    hatch -= box(0, 120, -50, -45.28, 0, 25)
+    lid = cover(pocket, 1.05, 3) - box(94.5, 105.5, 74.4, 78.9, 0, 20)
+    body = lined + (outer ^ hard)
+    # Blind floor: retain the outer skin and the same grid beneath the equipment.
+    body -= mask(bay, -11.55)
+    # Interior strap anchors, bridged in the direction of print growth.
+    # Each window threads along X. No tool intersects the lower skin.
+    for x in (16.6, 67.5):
+        foot = box(x - 1.6, x + 1.6, 8, 21, -12.78, -11.50)
+        bridge = box(x - 1.15, x + 1.15, 8, 21, -11.7, -8.25) - box(
+            x - 2, x + 2, 9.3, 19.7, -11.45, -9.6
         )
-    ribs.extend(
+        body += both(foot + bridge)
+    # Short contoured landing pads grow directly from the inner skin.
+    pads = union(
         [
-            web([(0, 17), (42, 17), (110, 76)]),
-            web([(0, 111.7), (54, 111.7), (110, 115)]),
-            web(
-                [
-                    (0, 144),
-                    (70, 144),
-                    (91, hx(91) - 0.6),
-                    (220, hx(220) - 0.6),
-                    (255, te(255) - 5),
-                ],
-                1.35,
-            ),
+            box(9, 13, -5, 5, 8, 20),
+            box(109.8, 114, -6, 6, 8, 20),
+            both(box(48, 64, 43, 47, 8, 20)),
         ]
     )
-    # Triangulate the forward box without transverse printed ceilings.
-    for y, Y in [(135, 175), (175, 215)]:
-
-        def x(s, f):
-            return le(s) + f * (te(s) - le(s))
-
-        for f, g in [(0.14, 0.43), (0.43, 0.14)]:
-            ribs.append(web([(y, x(y, f)), (Y, x(Y, g))], 0.53))
-    # Integrate the equipment hard points, cable conduit, firewall and bay floor.
-    ribs.extend(
-        [
-            box(16, 112, 0, 42, -14, -11.95),
-            box(0, 19, 0, 10, -10, 11),
-            box(87, 112, 109, 134, -3.65, 20),
-            box(88, 100, 40, 112, -2.4, 4.4),
-            box(87.9, 88.65, 0, 111, -20, 20),
-            box(111, 157, 0, 6, -3.8, 4.3),
-            box(154, 158, 0, 14, -16, 16),
-        ]
-    )
-    body = outer - (hollow - union(ribs))
-    body -= box(17.8, 111, 0, 41, -11.8, 30)
-    # Keep the bay ends open for wiring. Flat webs anchor the hatch lip.
-    body -= box(88.2, 110.8, 110, 133, -2.55, 20)
-    body -= box(89, 99, 39, 112, -1.5, 3.5)
-    body -= box(109, 158, 0, 4.4, -2.5, 2.7)
-    body -= box(4, 20, 0, 8.1, -7.1, 9.1)
+    ledges = (outer.translate((0, 0, -1.55)) - outer.translate((0, 0, -2.36))) ^ pads
+    ties = pads - mask(bay.buffer(0.05))
+    body += ledges + ((outer - outer.translate((0, 0, -2.4))) ^ ties)
+    body -= both(mask(pocket, -2.52))
+    # Only open windows through the intersected webs, no ducts.
+    body -= both(box(89, 98.5, 19, 60, -1.3, 3.55))
+    body -= motor_route(2.6)
+    body -= box(4, 21, -8.1, 8.1, -7.1, 9.1)
     body -= cylinder(-2, 6, 6.6, "x", 0, 1)
-    body -= web([(91, hx(91) + 60), (220, hx(220) + 60)], 120)
-    # Bonding ledges, balance references and independent strap passages.
-    body += box(16.6, 20, 0, 39, 12.9, 13.55)
-    body += box(108.8, 112.3, 0, 39, 11.4, 12.3)
-    for x in (20.4, 70):
-        body -= box(x, x + 2, 8, 19, -15, -11)
-    for x, y in [(CG, 26), (30, 0), (96, 0)]:
-        body -= M.sphere(1.7, 24).translate((x, y, -14.1))
-    body -= box(156.6, 170, 0, 12.1, -19, 20)
-    return body, outer
+    body -= both(web([(91, hx(91) + 60), (220, hx(220) + 60)], 120))
+    # End the fairing at the thrust shoulder. The keyed pocket takes torque.
+    body -= box(156.6, 170, -12.1, 12.1, -19, 20)
+    body -= box(144.7, 160, -5.25, 5.25, -4.25, 4.25)
+    body -= cylinder(-20, 20, 1.18, "z", 150, 0)
+    for x, y in [(CG, 26), (CG, -26), (30, 0), (96, 0)]:
+        body -= M.sphere(1.65, 24).translate((x, y, -14.38))
+
+    # Elevons share the exact same globally phased lattice.
+    def core(y):
+        return [
+            (t, y, surf(t, y, d) - d * 0.61)
+            for d in (1, -1)
+            for t in np.linspace(hx(y) + 5.2, te(y) - 3.4, 13)[::d]
+        ]
+
+    moving = loft([aft(y) for y in (E0, E1)]) - (
+        loft([core(y) for y in (E0 - 1, E1 + 1)]) - grid
+    )
+    return body, outer, hatch, lid, moving
 
 
-def split_and_socket(half, outer):
-    # Manufacture only after completing the load paths and equipment cuts.
+def split_and_socket(body, outer):
     j = B / 3
+    # Joint-only manufacturing step. Collars cross several diagonal walls.
     stations = [(76, -1.6), (115, 2.35), (128, -1.25)]
     collars = []
     holes = []
     for x, z in stations:
-        collars.extend(
-            [
-                cylinder(j - 18, j + 18, 2.55, "y", x, z),
-                box(x - 0.68, x + 0.68, j - 18, j + 18, -20, 20),
-            ]
-        )
+        collars.append(cylinder(j - 18, j + 18, 2.55, "y", x, z))
         holes.append(cylinder(j - 16, j + 16, 1.22, "y", x, z))
-    joined = (half + (outer ^ union(collars))) - union(holes)
-    mid, tip = joined.split_by_plane((0, -1, 0), -j)
-    center = mid + mirror(mid)
+    joined = (body + (outer ^ both(union(collars)))) - both(union(holes))
+    left, rest = joined.split_by_plane((0, 1, 0), j)
+    right, center = rest.split_by_plane((0, -1, 0), j)
+    print(
+        "Pre-cut volume",
+        body.volume(),
+        "jointed",
+        joined.volume(),
+        "split delta",
+        sum(v.volume() for v in (left, right, center)) - joined.volume(),
+        flush=True,
+    )
+    assert abs(sum(v.volume() for v in (left, right, center)) - joined.volume()) < 1e-4
     add("01_center", center)
-    add("left_panel", tip)
-    add("right_panel", mirror(tip), "Y")
-    add("left_root_fit", tip ^ box(0, 200, j, j + 19, -30, 30), coupon=True)
-    add("center_root_fit", mid ^ box(0, 200, j - 19, j, -30, 30), "Y", True)
+    add("left_panel", left)
+    add("right_panel", right, "Y")
+    add("left_root_fit", left ^ box(0, 200, j, j + 19, -30, 30), coupon=True)
+    add("center_root_fit", center ^ box(0, 200, j - 19, j, -30, 30), "Y", True)
     for name, side in [("left", 1), ("right", -1)]:
         for i, (x, z) in enumerate(stations, 1):
             hardware[f"{name}_dowel_{i}"] = cylinder(
@@ -275,34 +359,24 @@ def split_and_socket(half, outer):
 
 
 if __name__ == "__main__":
-    half, outer = aircraft()
-    print("airframe", half.status(), half.volume(), flush=True)
-    J = split_and_socket(half, outer)
-
-    # Conformal lift-off panel and two underside bearing strips.
-    def lid(y):
-        xs = np.linspace(18.15, 110.65, 38)
-        return [
-            (x, y, surf(x, y) - d)
-            for d in (0, 0.86)
-            for x in (xs if d == 0 else xs[::-1])
-        ]
-
-    hatch = loft(
-        [lid(y) for y in [-40.6, -38, -12, -9, -6, -3, 0, 3, 6, 9, 12, 38, 40.6]]
-    )
-    hatch += box(18.5, 19.7, -38, 38, 13.66, 15.58)
-    hatch += box(109.1, 110.3, -38, 38, 12.41, 13.98)
+    body, outer, hatch, lid, elevon = aircraft()
+    print("whole airframe", body.status(), body.volume(), flush=True)
+    J = split_and_socket(body, outer)
     add("02_hatch", hatch)
+    add("left_cover", lid)
+    add("right_cover", mirror(lid), "Y")
     plate = (
-        cylinder(156.7, 163, 11.4, "x")
-        - cylinder(156, 160.6, 9.25, "x")
-        - cylinder(156, 164, 3.1, "x")
+        cylinder(156.75, 163, 11.4, "x")
+        - cylinder(157.85, 160.6, 9.25, "x")
+        - cylinder(157.8, 164, 3.1, "x")
     )
     for y in (-4.5, 4.5):
         for z in (-4.5, 4.5):
-            plate -= cylinder(156, 164, 1.15, "x", y, z)
-    plate -= box(156, 160.35, -3, 3, 8, 13)
+            plate -= cylinder(157.8, 164, 1.15, "x", y, z)
+    plate = (plate + box(145, 157, -5, 5, -4, 4)) - cylinder(-6, 6, 1.18, "z", 150, 0)
+    for y in (-4.5, 4.5):
+        for z in (-4.5, 4.5):
+            plate -= cylinder(144, 160.6, 2.1, "x", y, z)
     add("03_motor", plate, "X")
     outline = np.array(
         [(43, -13.3), (79, -13.3), (78, -18), (72, -25.5), (55, -26), (47, -21)]
@@ -315,20 +389,7 @@ if __name__ == "__main__":
         ).reshape(-1, 2)
     grip = prism(outline, -2.8, 2.8) + box(42, 80, -6, 6, -14.5, -13.06)
     add("04_grip", grip, "Z")
-    elevon = loft([aft(y) for y in (E0, E1)])
-
-    # Open-ended hollow control with a continuous shear web.
-    def core(y):
-        return [
-            (t, y, surf(t, y, d) - d * 0.61)
-            for d in (1, -1)
-            for t in np.linspace(hx(y) + 5.2, te(y) - 3.4, 13)[::d]
-        ]
-
-    void = loft([core(y) for y in (E0 - 1, E1 + 1)])
-    spine = web([(y, hx(y) + 10) for y in (E0 - 2, E1 + 2)])
-    elevon -= void - spine
-    x, y, z = hinge(129)
+    x, y, z = hinge(99)
 
     def base(t):
         return surf(t, y) + 0.32
@@ -343,9 +404,9 @@ if __name__ == "__main__":
             (x - 1.6, z + 11),
             (x - 1.6, z + 8),
         ],
-        128,
-        130,
-    ) - cylinder(127, 131, 0.65, "y", x, z + 9)
+        98,
+        100,
+    ) - cylinder(97, 101, 0.65, "y", x, z + 9)
     for name, side in [("left", 1), ("right", -1)]:
         for key, m in [("elevon", elevon), ("horn", horn)]:
             add(
@@ -353,34 +414,29 @@ if __name__ == "__main__":
                 m if side == 1 else mirror(m),
                 "y" if side == 1 else "Y",
             )
-        hardware[name + "_servo"] = (
-            box(90, 109, 111, 127, -2.1, 5.9)
-            if side == 1
-            else box(90, 109, -127, -111, -2.1, 5.9)
-        )
-        hardware[name + "_lead"] = (
-            box(90, 98, 40, 111, -1, 3) if side == 1 else box(90, 98, -111, -40, -1, 3)
-        )
-        hardware[name + "_arm"] = (
-            box(103, 105, 128, 130, 1.9, 15.2)
-            if side == 1
-            else box(103, 105, -130, -128, 1.9, 15.2)
-        )
+
+        def handed(s):
+            return s if side == 1 else mirror(s)
+
+        hardware[name + "_servo"] = handed(box(87, 106, 58, 74, -2.1, 5.9))
+        hardware[name + "_lead"] = handed(box(89.75, 97.75, 24, 58, -1, 3))
+        hardware[name + "_arm"] = handed(box(99, 101, 75, 77, 2, 15))
         rod = tr.creation.cylinder(
             radius=0.5,
-            segment=[[104, side * 130.65, 14.9], [x, side * 130.65, z + 9]],
+            segment=[[100, side * 77.65, 15], [x, side * 97.35, z + 9]],
             sections=16,
         )
         hardware[name + "_rod"] = M(
             md.Mesh64(np.array(rod.vertices), np.array(rod.faces, dtype=np.uint64))
         )
     hardware.update(
-        pack=box(23, 69, -37.5, 37.5, -11, 12),
-        camera=box(5, 19, -7, 7, -6, 8),
-        lens=cylinder(-1, 5, 5.8, "x", 0, 1),
+        pack=box(19, 65, -37.5, 37.5, -11, 12),
+        camera=box(4.5, 18.5, -7, 7, -6, 8),
+        lens=cylinder(-1, 4.5, 5.8, "x", 0, 1),
         receiver=box(72, 87, 9, 35, -11, -3),
         esc=box(89, 107, -15, 15, -11, -2),
-        motor_lead=box(106, 159, -4, 4, -1.9, 2.1),
+        motor_lead=motor_route(1.95) - cylinder(162, 170, 10.15, "x"),
+        lock_pin=cylinder(-14, 12.5, 1, "z", 150, 0),
         motor_can=cylinder(163.2, 181, 10, "x"),
         prop_disc=cylinder(182, 185, 63.5, "x"),
     )

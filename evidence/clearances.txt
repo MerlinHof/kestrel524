@@ -1,11 +1,20 @@
-No static pair overlaps above 1e-5 mm³ among 32 solids including gauges.
+No static pair overlaps above 1e-5 mm³ among 35 solids including gauges.
 left 1 clear bore and continuous collar verified
 left 2 clear bore and continuous collar verified
 left 3 clear bore and continuous collar verified
 left pack and servo vertical insertion clear
-left 101 angles clear of panel, nominal rod centers 53.00 mm, servo -16.01..16.24 deg
+left 101 angles clear of panel, nominal rod centers 51.15 mm, servo -13.96..14.16 deg
 right 1 clear bore and continuous collar verified
 right 2 clear bore and continuous collar verified
 right 3 clear bore and continuous collar verified
 right pack and servo vertical insertion clear
-right 101 angles clear of panel, nominal rod centers 53.00 mm, servo -16.01..16.24 deg
+right 101 angles clear of panel, nominal rod centers 51.15 mm, servo -13.96..14.16 deg
+Plan-view theoretical clear diagonal 13.4060 mm
+Planar grid generator: 2719 closed cells, maximum 13.4060 mm
+01_center 130 enclosed voids, largest projected span 13.4072 mm
+left_panel 144 enclosed voids, largest projected span 13.4078 mm
+right_panel 144 enclosed voids, largest projected span 13.4073 mm
+left_elevon 35 enclosed voids, largest projected span 13.4068 mm
+right_elevon 35 enclosed voids, largest projected span 13.4068 mm
+Bay projection 7648.82 mm2, missing floor 0.000000 mm2
+Interior strap windows, motor carrier insertion samples, screw access and cross-pin clear.

@@ -57,13 +57,24 @@ data = {
     n: [m.vertices.round(4).tolist(), m.faces.tolist()]
     for n, m in tr.load("preview.glb").geometry.items()
 }
-from build import mesh, M, md
+from build import mesh, M, md, loft, mirror
 
 for name in ("01_center", "left_panel", "right_panel"):
     m = S[name]
     s = M(md.Mesh64(np.array(m.vertices), np.array(m.faces, dtype=np.uint64)))
     slope = 0 if name == "01_center" else (0.055 if name == "left_panel" else -0.055)
-    cut = mesh(s.trim_by_plane((0, slope, -1), abs(slope) * 87 - 1))
+    if slope:
+        # Keep the section within the rising wing all the way to the cap.
+        clip = loft(
+            [
+                [(x, y, z) for x, z in [(0, -30), (240, -30), (240, h), (0, h)]]
+                for y in [80, 224, *range(225, 266)]
+                for h in [1 + 0.044 * (y - 88) + 14 * (max(y - 224, 0) / 40) ** 2]
+            ]
+        )
+        cut = mesh(s ^ (clip if slope > 0 else mirror(clip)))
+    else:
+        cut = mesh(s.trim_by_plane((0, 0, -1), -1))
     data[name + "_section"] = [cut.vertices.round(4).tolist(), cut.faces.tolist()]
 os.makedirs("docs", exist_ok=True)
 open("docs/index.html", "w").write(

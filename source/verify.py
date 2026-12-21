@@ -24,7 +24,7 @@ print(
 )
 import json
 from scipy.optimize import brentq
-from build import cylinder
+from build import cylinder, box
 
 config = json.load(open("viewer-geometry.json"))
 J = config["join"]
@@ -50,11 +50,13 @@ for name, side in [("left", 1), ("right", -1)]:
     print(print_insertion)
     a, b = (np.array(q) * [1, side, 1] for q in config["hinge"])
     moving = V[name + "_elevon"] + V[name + "_horn"]
-    pivot = np.array([104, side * 129, 1.9])
-    hole = a + (b - a) * ((129 * side - a[1]) / (b[1] - a[1])) + [0, 0, 9]
+    pivot = np.array([100, side * 76, 2])
+    hole = a + (b - a) * ((99 * side - a[1]) / (b[1] - a[1])) + [0, 0, 9]
+
+    hole[1] -= side * 1.65
 
     def arm(t):
-        return pivot + [13 * np.sin(t), 0, 13 * np.cos(t)]
+        return pivot + [13 * np.sin(t), side * 1.65, 13 * np.cos(t)]
 
     length = np.linalg.norm(hole - arm(0))
     angles = []
@@ -67,15 +69,61 @@ for name, side in [("left", 1), ("right", -1)]:
         angles.append(np.degrees(theta))
         rod = tr.creation.cylinder(
             radius=0.5,
-            segment=[arm(theta) + [0, side * 1.65, 0], end + [0, side * 1.65, 0]],
+            segment=[arm(theta), end],
             sections=16,
         )
         crank = V[name + "_arm"].transform(
             tr.transformations.rotation_matrix(theta, [0, 1, 0], pivot)[:3]
         )
-        assert ((solid(rod) + crank) ^ panel).volume() < 1e-6, (name, deg)
+        for key in ["01_center", name + "_panel", name + "_cover"]:
+            v = ((solid(rod) + crank) ^ V[key]).volume()
+            assert v < 1e-6, (name, key, deg, v)
+        assert (solid(rod) ^ transformed).volume() < 1e-6, (name, deg, "horn")
     print(
         name,
         "101 angles clear of panel, nominal rod centers %.2f mm, servo %.2f..%.2f deg"
         % (length, min(angles), max(angles)),
     )
+
+# Inspect actual negative shells separately from open pockets and seam cells.
+from scipy.spatial.distance import pdist
+from build import bay, mask, lattice, PITCH, WIDTH, Polygon
+from math import sqrt
+
+nominal = PITCH - sqrt(2) * WIDTH
+assert nominal < 15
+print("Plan-view theoretical clear diagonal %.4f mm" % nominal)
+grid = lattice().slice(0)
+cells = []
+for loop in grid.to_polygons():
+    if not Polygon(loop).exterior.is_ccw:
+        cells.append(pdist(loop).max())
+assert len(cells) > 500 and max(cells) < 15
+print(
+    "Planar grid generator:", len(cells), "closed cells, maximum %.4f mm" % max(cells)
+)
+for n, m in tr.load("layout.glb").geometry.items():
+    spans = [pdist(c.vertices[:, :2]).max() for c in m.split() if c.volume < 0]
+    if spans:
+        assert max(spans) < 15
+        print(
+            n, len(spans), "enclosed voids, largest projected span %.4f mm" % max(spans)
+        )
+floor = V["01_center"].trim_by_plane((0, 0, -1), 11.54).project()
+missing = (mask(bay).project() - floor).area()
+print("Bay projection %.2f mm2, missing floor %.6f mm2" % (bay.area, missing))
+assert missing < 1e-4
+for side in [-1, 1]:
+    for x in [16.6, 67.5]:
+        window = box(x - 1.6, x + 1.6, 14.5 * side - 5, 14.5 * side + 5, -11.3, -9.75)
+        assert (window ^ center).volume() < 1e-5
+# Insert bare keyed motor carrier along X, then pass the pin down the bore.
+for shift in range(0, 16):
+    assert (V["03_motor"].translate((shift, 0, 0)) ^ center).volume() < 1e-5
+for y in [-4.5, 4.5]:
+    for z in [-4.5, 4.5]:
+        assert (cylinder(143, 160.55, 1.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-5
+assert (cylinder(-20, 20, 1, "z", 150, 0) ^ (center + V["03_motor"])).volume() < 1e-5
+print(
+    "Interior strap windows, motor carrier insertion samples, screw access and cross-pin clear."
+)

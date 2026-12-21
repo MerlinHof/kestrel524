@@ -1,13 +1,16 @@
-airframe No error 47312.88466457272
-01_center [ 32.66 169.65 176.  ] bed mm2 253.4 watertight True PLA g 62.82
-left_panel [ 30.65 158.47 176.  ] bed mm2 253.4 watertight True PLA g 29.61
-right_panel [ 30.65 158.47 176.  ] bed mm2 253.4 watertight True PLA g 29.61
-left_root_fit [ 15.28 117.33  19.  ] bed mm2 253.4 watertight True PLA g 5.29
-center_root_fit [ 20.96 130.66  19.  ] bed mm2 253.4 watertight True PLA g 6.21
-02_hatch [ 4.69 92.5  81.2 ] bed mm2 74.9 watertight True PLA g 8.25
-03_motor [22.8 22.8  6.3] bed mm2 359.2 watertight True PLA g 1.68
+whole airframe No error 101472.7110460431
+Pre-cut volume 101472.7110460431 jointed 104611.59168078695 split delta 0.0
+01_center [ 32.56 169.65 176.  ] bed mm2 262.0 watertight True PLA g 64.05
+left_panel [ 30.65 158.47 176.  ] bed mm2 262.0 watertight True PLA g 32.84
+right_panel [ 30.65 158.47 176.  ] bed mm2 262.0 watertight True PLA g 32.83
+left_root_fit [ 15.28 117.32  19.  ] bed mm2 262.0 watertight True PLA g 5.23
+center_root_fit [ 20.96 130.66  19.  ] bed mm2 262.0 watertight True PLA g 6.47
+02_hatch [  4.91 100.4   90.98] bed mm2 4.8 watertight True PLA g 5.56
+left_cover [ 7.14 21.2  21.2 ] bed mm2 9.6 watertight True PLA g 0.28
+right_cover [ 7.14 21.2  21.2 ] bed mm2 9.6 watertight True PLA g 0.28
+03_motor [22.8 22.8 18. ] bed mm2 359.2 watertight True PLA g 2.95
 04_grip [38.   12.   12.72] bed mm2 456.0 watertight True PLA g 2.93
-left_elevon [ 13.49  61.9  125.  ] bed mm2 48.0 watertight True PLA g 6.68
-left_horn [11.68 14.6   2.  ] bed mm2 63.1 watertight True PLA g 0.16
-right_elevon [ 13.49  61.9  125.  ] bed mm2 48.0 watertight True PLA g 6.68
-right_horn [11.68 14.6   2.  ] bed mm2 63.1 watertight True PLA g 0.16
+left_elevon [ 13.49  61.9  125.  ] bed mm2 50.5 watertight True PLA g 6.9
+left_horn [11.88 14.6   2.  ] bed mm2 63.5 watertight True PLA g 0.16
+right_elevon [ 13.49  61.9  125.  ] bed mm2 50.5 watertight True PLA g 6.9
+right_horn [11.88 14.6   2.  ] bed mm2 63.5 watertight True PLA g 0.16
