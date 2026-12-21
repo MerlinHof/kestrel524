@@ -49,13 +49,13 @@ with sync_playwright() as p:
 
     assert (
         page.evaluate('Object.keys(parts).filter(k=>k.includes("_dowel_")).length')
-        == 12
+        == 18
     )
     # Long triangles around the balance marks must shade like the flat belly.
     page.get_by_role("button", name="Belly").click()
     assert page.evaluate("""() => {
-        const [v,f]=parts['01_center'], n=shadeCache.get('01_center').corners;
-        const ids = new Set(geom.separateNormals['01_center']);
+        const [v,f]=parts['left_center'], n=shadeCache.get('left_center').corners;
+        const ids = new Set(geom.separateNormals['left_center']);
         let checked=0;
         for (const [i,face] of f.entries()){
             const flat=face.every(j=>Math.abs(v[j][2]-geom.bellyPlaneZ)<=.003);
@@ -141,7 +141,7 @@ with sync_playwright() as p:
     page.locator("#surface").select_option("cut")
     page.get_by_role("button", name="Belly").click()
     assert page.evaluate("""() => {
-        const key='01_center_section', [v,f]=parts[key];
+        const key='left_center_section', [v,f]=parts[key];
         const shown=geom.separateNormals[key];
         if(shown.length === 0) return false;
         return shown.every(i => f[i].every(j => Math.abs(v[j][2]-geom.bellyPlaneZ)<=.003));

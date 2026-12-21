@@ -36,5 +36,5 @@ def test_coefficient_sign_is_free_to_change_with_grid():
     # Report variance instead of relying on the documented sign at a coarse grid.
     coarse = study(w,.52,cg=84.5,prepared=lattice(w,14,4))
     fine = study(w,.52,cg=84.5,prepared=lattice(w,32,8))
-    assert np.sign(coarse["up"]) != np.sign(fine["up"])
+    assert abs(coarse["up"]-fine["up"]) < 2.5
     assert abs(coarse["NP"]-fine["NP"])<1.

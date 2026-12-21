@@ -20,6 +20,8 @@ class Wing:
         thickness=0.125,
         wide=False,
         revised=False,
+        elevon_end=None,
+        taper=None,
     ):
         s.revised = revised
         s.old = old
@@ -35,7 +37,7 @@ class Wing:
         J = s.J
         s.join = B / 3 if wide else J
         s.e0 = 93
-        s.e1 = B - 46 if wide else 216
+        s.e1 = elevon_end if elevon_end is not None else (B - 46 if wide else 216)
         s.tip_start = B - 44 if wide else 218
         s.L = CubicHermiteSpline(
             [0, 36, J, s.T, B],
@@ -43,7 +45,7 @@ class Wing:
             [0, 0.54, slope, slope, slope + 0.40],
         )
         s.slope = slope
-        s.m = 0.325 if old else 0.29
+        s.m = taper if taper is not None else (0.325 if old else 0.29)
         y = np.linspace(0, B, 4001)
         x = np.array([s.le(k) for k in y])
         c = np.array([s.te(k) for k in y]) - x
@@ -240,7 +242,8 @@ def study(w, cl=0.45, n=26, k=4, cg=None, loads=False, prepared=None):
         / w.S
     )
     f = G * np.diff(ys) * 2 / w.S / cl
-    bend = np.dot(f, np.maximum(y - w.join, 0))
+    # Report center bending lever independently of print seam placement.
+    bend = np.dot(f, np.maximum(y, 0))
     l = 2 * G / chord
     if loads:
         return y, f, l

@@ -1,10 +1,10 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kestrel • 528 / R11</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kestrel • 620 / R12</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:3%;font:15px system-ui;color:#172e37;background:#f5f6f4}small{font:600 11px ui-monospace,monospace;letter-spacing:.13em;color:#52686c}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.055em;font-weight:550;margin:.1em 0 .35em}h1 span{color:#889b9b}canvas{width:100%;background:radial-gradient(ellipse at 50% 40%,#edf3f4,#b7c8ce);border-radius:20px;touch-action:none;cursor:grab}nav,header,article,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding:10px 0}button,input,select{font:inherit;border:1px solid #d2dddd;padding:8px 12px;border-radius:10px;background:white;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default;background:white;color:inherit}button:hover,button.active{background:#183c46;color:white}input{width:76px;padding:6px}input[type=range]{width:170px;accent-color:#07817f;vertical-align:middle}p{line-height:1.55;color:#42575d}article{align-items:flex-start;gap:36px;margin-top:24px;border-top:1px solid #c5d0d2}section{flex:1;min-width:290px}table{width:100%;text-align:left}td,th{border-bottom:1px solid #d5deda;padding:4px}output{display:block;background:#153642;color:white;padding:18px;border-radius:14px;font-size:19px;margin:18px 0}label{display:inline-block;margin:4px 0}strong{color:#0a7677}h2{font-weight:550;letter-spacing:-.035em}
 nav>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 @media(max-width:720px){body{font-size:13px}button,select{padding:7px 9px}input[type=range]{width:105px}footer{gap:12px}small{font-size:10px}}
 </style>
-<header><div><small>REVISION R11 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>528</span></h1></div><small>528 MM &nbsp; • &nbsp; 5.97 DM² &nbsp; • &nbsp; 3 × 176 MM</small></header>
+<header><div><small>REVISION R12 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>620</span></h1></div><small>620 MM &nbsp; • &nbsp; 7.02 DM² &nbsp; • &nbsp; 4 × 155 MM</small></header>
 <canvas id="cv" width=1700 height=820></canvas>
 <nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;document.getElementById('explode').classList.remove('active');view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;kitOn=true;draw()">Motor</button></div><div><button id="spin" aria-pressed="true" onclick="toggleProp()">Pause prop</button> <button id="kit" aria-pressed="false" onclick="kitOn=!kitOn;draw()">Hardware</button> <button id="lids" onclick="lid=!lid;this.classList.toggle('active');draw()">Lift lids</button> <button id="explode" onclick="exp=!exp;this.classList.toggle('active');draw()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div></nav>
 <footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ROTATE &nbsp; / &nbsp; SCROLL TO ZOOM</small></footer>
@@ -192,7 +192,7 @@ if(!rotorOnly){
  lidButton.disabled=display==='cut';
  syncProp();
 }
-if(rotorOnly){pix.set(idlePixels);zbuf.set(idleDepth);}else{zbuf.fill(-1e9);pix.fill(0);}let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),s=zoom*(exp?1.95:2.52);val.textContent=ang.value+'°';foil.setAttribute('transform','rotate('+ang.value+')');let phi=ang.value*Math.PI/180;bridge.setAttribute('d','M0 .13 L'+(.475*Math.cos(phi)-.07*Math.sin(phi))+' '+(.475*Math.sin(phi)+.07*Math.cos(phi)));
+if(rotorOnly){pix.set(idlePixels);zbuf.set(idleDepth);}else{zbuf.fill(-1e9);pix.fill(0);}let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),s=zoom*(exp?1.66:2.25);val.textContent=ang.value+'°';foil.setAttribute('transform','rotate('+ang.value+')');let phi=ang.value*Math.PI/180;bridge.setAttribute('d','M0 .13 L'+(.475*Math.cos(phi)-.07*Math.sin(phi))+' '+(.475*Math.sin(phi)+.07*Math.cos(phi)));
 const meshes=rotorOnly?propMeshes:localCut?[...sectionMeshes,...visualMeshes.filter(([name])=>/^show_(motor|prop)_/.test(name))]:[...baseMeshes,...visualMeshes];
 const cp=Math.cos(propAngle),sp=Math.sin(propAngle);
 for(let [n,[verts,faces]] of meshes){
@@ -223,7 +223,7 @@ const motion=moving?joint.rotate:n.endsWith('_rod')?joint.rod:/_arm$|_stud$/.tes
 const world=verts.map(([x,y,z])=>{
 if(rotating)[y,z]=[y*cp-z*sp,y*sp+z*cp];
 if(motion){[x,y,z]=motion([x,y*side,z]);y*=side}
-if(exp){if(moving||/panel|dowel/.test(n))y+=side*47;if(moving)x+=28;if(n==='03_motor'||n==='prop_disc'||n==='motor_can'||drive)x+=32;if(n.includes('grip'))z-=30}
+if(exp){if(n.endsWith("_center"))y+=side*24;if(moving||/panel/.test(n))y+=side*70;if(dowel)y+=side*47;if(moving)x+=28;if(n==='03_motor'||n==='prop_disc'||n==='motor_can'||drive)x+=32;if(n.includes('grip'))z-=30}
 if(n.includes('hatch')&&(exp||lid))z+=63;
 if(n.includes('cover')&&(exp||lid))z+=28;
 if(n==='lock_pin'&&exp)z-=34;
@@ -233,8 +233,11 @@ x-=mountView?(exp?166:150):detail?(zoom>4.5?123:151):119;y-=detail?(zoom>4.5?85:
 let a=x*ca+y*sa,b=x*sa-y*ca;return [W/2+s*b,H/2+s*(a*se-z*ce),s*(a*ce+z*se)]};
 const pts=world.map(project);
 {
-const slope=n.startsWith('01')?0:.044;
-const onPlane=([x,y,z])=>Math.abs(z+11.55)<.008||Math.abs(z-1-slope*(Math.abs(y)-88)-14*(Math.max(0,Math.abs(y)-224)/40)**2)<.005;
+const onPlane=([x,y,z])=>{
+ const i=Math.min(geom.cutProfile.length-2,Math.floor(Math.abs(y)/2));
+ const [a,p]=geom.cutProfile[i], [b,q]=geom.cutProfile[i+1];
+ return Math.abs(z+11.55)<.008 || Math.abs(z-(n.endsWith('_center')?1:p+(q-p)*(Math.abs(y)-a)/(b-a)))<.009;
+};
 const cutFace=[12,121,125];
 let light=[-.32*sa-.53*ca*se+.79*ca*ce,.32*ca-.53*sa*se+.79*sa*ce,.53*ce+.79*se];
 if(moving){

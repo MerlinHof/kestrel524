@@ -6,11 +6,11 @@ from build import add, box, md, M
 
 
 def load(name):
-    m = tr.load("layout.glb").geometry[name]
+    m = tr.load("joined.glb").geometry[name]
     return M(md.Mesh64(np.array(m.vertices), np.array(m.faces, dtype=np.uint64)))
 
 
-center = load("01_center")
+center = load("joined")
 add("servo_fit", center ^ box(79.5, 116, 46.6, 83.8, -20, 20), coupon=True)
 add("motor_socket_fit", center ^ box(141.4, 156.9, -11.8, 11.8, -20, 20), "X", True)
 

@@ -19,7 +19,7 @@ ALPHA = np.arange(-8., 13.01, .25)
 TRANSITIONS = {"smooth": (8., 1.), "early": (3., .15)}
 RHO, G, NU = 1.225, 9.80665, 1.5e-5
 PACK_G = HARDWARE_BUDGET["2S"][0]
-MASS_G, CG = 342.24, TARGET_CG_MM
+MASS_G, CG = 349.06, TARGET_CG_MM
 LIFT_CASES = (.36, .44, .52, .60)
 GRID = ((14,4), (26,4), (32,8), (42,8), (58,12))
 LIMITS = dict(min_margin=.04, max_margin=.10, trim_deg=5., max_alpha_deg=11.,
@@ -79,12 +79,13 @@ class Section:
 
 class Candidate(Wing):
     """Shape built before segmentation. Sweep shears constant-chord stations."""
-    def __init__(self, section, sweep=0., dih=2.5, tip=14., wash=2.2):
+    def __init__(self, section, sweep=0., dih=None, tip=None, wash=None):
         self.section = section
         self.sweep = sweep
-        self.shift_per_mm = np.tan(np.deg2rad(22.3+sweep))-np.tan(np.deg2rad(22.3))
+        self.baseline_sweep = np.rad2deg(np.arctan(.75*WING_PARAMETERS["slope"]+.25*WING_PARAMETERS["taper"]))
+        self.shift_per_mm = np.tan(np.deg2rad(self.baseline_sweep+sweep))-np.tan(np.deg2rad(self.baseline_sweep))
         self.base_reflex = WING_PARAMETERS["ref"]
-        super().__init__(**(WING_PARAMETERS | {"tip": tip, "wash": wash, "dih": dih}))
+        super().__init__(**(WING_PARAMETERS | {k: v for k,v in dict(tip=tip,wash=wash,dih=dih).items() if v is not None}))
 
     def shift(self,y):
         return max(0.,abs(y)-self.J)*self.shift_per_mm

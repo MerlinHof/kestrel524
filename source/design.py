@@ -10,8 +10,15 @@ HINGE_FACE_MM = PRINT_WALL_MM  # Normal to the fixed-wing hinge recess.
 DOWEL_BORE_DEPTH_MM = 18.0  # Per side of each seam.
 DOWEL_COLLAR_DEPTH_MM = DOWEL_BORE_DEPTH_MM + 2.0
 DOWEL_COUPON_DEPTH_MM = DOWEL_COLLAR_DEPTH_MM + 1.0
+AIRFRAME_STEMS = ("right_panel", "right_center", "left_center", "left_panel")
+
+def print_seams(half_span):
+    return (-half_span / 2, 0.0, half_span / 2)
+
+
 WING_PARAMETERS = dict(
-    B=264, R=53, slope=0.45, tip=14, ref=0.009, wash=2.2,
+    B=310, R=53, slope=0.29, taper=0.22, dih=1.5, tip=20, ref=0.009,
+    wash=1.2, elevon_end=267,
     thickness=0.115, wide=True, revised=True,
 )
 

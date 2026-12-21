@@ -1,5 +1,5 @@
 import trimesh as tr, glob, zipfile, os, json, numpy as np, xml.etree.ElementTree as ET
-from design import PRINT_ENVELOPE_MM
+from design import AIRFRAME_STEMS, PRINT_ENVELOPE_MM
 
 os.makedirs("3MF", exist_ok=True)
 S = tr.load("layout.glb").geometry
@@ -75,21 +75,20 @@ data = {
     n: [m.vertices.round(4).tolist(), m.faces.tolist()]
     for n, m in tr.load("preview.glb").geometry.items()
 }
-from build import mesh, M, md, loft, mirror
+from build import mesh, M, md, loft, mirror, B
+geom = json.load(open("viewer-geometry.json"))
 
 for name, m in tr.load("preview.glb").geometry.items():
     s = M(md.Mesh64(np.array(m.vertices), np.array(m.faces, dtype=np.uint64)))
-    slope = 0 if name == "01_center" else (0.055 if name == "left_panel" else -0.055)
     if name.endswith("_panel"):
         # Keep the section within the rising wing all the way to the cap.
         clip = loft(
             [
-                [(x, y, z) for x, z in [(0, -30), (240, -30), (240, h), (0, h)]]
-                for y in [80, 224, *range(225, 266)]
-                for h in [1 + 0.044 * (y - 88) + 14 * (max(y - 224, 0) / 40) ** 2]
+                [(x, y, z) for x, z in [(-5, -40), (350, -40), (350, h), (-5, h)]]
+                for y, h in geom["cutProfile"] if y >= B/2-3
             ]
         )
-        cut = mesh(s ^ (clip if slope > 0 else mirror(clip)))
+        cut = mesh(s ^ (clip if name.startswith("left") else mirror(clip)))
     elif name.endswith("_elevon"):
         from build import E0, E1, wing
 
@@ -101,7 +100,7 @@ for name, m in tr.load("preview.glb").geometry.items():
             s.trim_by_plane(normal, (slope * E0 - start) / np.linalg.norm(normal))
         )
     else:
-        height = 1 if name == "01_center" else np.mean(m.bounds[:, 2])
+        height = 1 if name.endswith("_center") else np.mean(m.bounds[:, 2])
         cut = mesh(s.trim_by_plane((0, 0, -1), -height))
     assert 0 < cut.volume < m.volume and cut.is_volume, name
     data[name + "_section"] = [cut.vertices.round(4).tolist(), cut.faces.tolist()]
@@ -109,7 +108,7 @@ geom = json.load(open("viewer-geometry.json"))
 # Export classified triangle indices for both solid and cutaway. CAD provides
 # the plane; the shading algorithm should not know a part's absolute height.
 geom["separateNormals"] = {}
-for key in ("01_center", "01_center_section"):
+for key in (n+suffix for n in AIRFRAME_STEMS if n.endswith("_center") for suffix in ("", "_section")):
     verts, faces = map(np.asarray, data[key])
     on_plane = np.abs(verts[:, 2] - geom["bellyPlaneZ"]) <= .003
     ids = np.flatnonzero(on_plane[faces].all(axis=1))

@@ -15,12 +15,12 @@ for label, w in [
             B=264, slope=0.44, tip=17, ref=0.009, wash=2.2, thickness=0.115, wide=True
         ),
     ),
-    ("R11", wing),
+    ("R12", wing),
 ]:
     for n, k in [(26, 4), (32, 8), (42, 8)]:
-        r = study(w, cl, n=n, k=k, cg=CG if label == "R11" else 86)
+        r = study(w, cl, n=n, k=k, cg=CG if label == "R12" else 86)
         print(label, n, k, {key: round(float(v), 5) for key, v in r.items()})
-print("R11 static margin percent", round(100 * (r["NP"] - CG) / wing.mac, 2))
+print("R12 static margin percent", round(100 * (r["NP"] - CG) / wing.mac, 2))
 for lift in (0.35, 0.45, 0.52, 0.60):
     t = study(wing, lift, n=32, k=8, cg=CG)
     print(
@@ -51,7 +51,7 @@ for density in (1.24, 0.95):
     weight = total * 0.00981
     speed = sqrt(2 * weight / (1.225 * wing.S * 1e-6 * cl))
     print(
-        "g/dm2 %.1f, km/h %.2f, Re MAC %.0f, 1g seam Nm %.4f"
+        "g/dm2 %.1f, km/h %.2f, Re MAC %.0f, 1g center Nm %.4f"
         % (
             total / (wing.S / 1e4),
             3.6 * speed,

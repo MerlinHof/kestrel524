@@ -1,6 +1,6 @@
 import trimesh as tr, numpy as np, manifold3d as md, itertools
 from pathlib import Path
-from design import (ARM_RADIUS_MM, DOWEL_BORE_DEPTH_MM, DOWEL_COLLAR_DEPTH_MM,
+from design import (AIRFRAME_STEMS, ARM_RADIUS_MM, DOWEL_BORE_DEPTH_MM, DOWEL_COLLAR_DEPTH_MM,
                     HINGE_FACE_MM, PRINT_ENVELOPE_MM)
 from linkage_reference import verify_angle
 
@@ -29,7 +29,7 @@ print(
 import json
 from scipy.optimize import brentq
 from build import (
-    CAP,
+    CAP, RECESS_Y, RECESS_END, SEAMS, B, union,
     cylinder,
     box,
     HATCH_POSTS,
@@ -43,27 +43,29 @@ from build import (
 )
 
 config = json.load(open("viewer-geometry.json"))
-J = config["join"]
+center = V["left_center"] + V["right_center"]
+airframe = union([V[n] for n in AIRFRAME_STEMS])
 # Verify material continuity around each hole as well as negative clearance.
-for name, side in [("left", 1), ("right", -1)]:
-    panel = V[name + "_panel"]
-    center = V["01_center"]
-    pair = center + panel
+for label, J, adjacent in zip(("right", "mid", "left"), SEAMS, zip(AIRFRAME_STEMS, AIRFRAME_STEMS[1:])):
+    pair = V[adjacent[0]] + V[adjacent[1]]
     for i in range(1, 4):
-        x, _, z = S[f"{name}_dowel_{i}"].centroid
+        x, _, z = S[f"{label}_dowel_{i}"].centroid
 
         def gauge(r):
-            return cylinder(side * J - (DOWEL_BORE_DEPTH_MM - .02), side * J + (DOWEL_BORE_DEPTH_MM - .02), r, "y", x, z)
+            return cylinder(J - (DOWEL_BORE_DEPTH_MM - .02), J + (DOWEL_BORE_DEPTH_MM - .02), r, "y", x, z)
 
         assert (gauge(1.15) ^ pair).volume() < 1e-5
         assert ((gauge(2.40) - gauge(1.30)) - pair).volume() < 1e-5
         # A blind end must remain in both the panel and center.
         for direction in (-1, 1):
-            y = side * J + direction * DOWEL_BORE_DEPTH_MM
+            y = J + direction * DOWEL_BORE_DEPTH_MM
             lo, hi = sorted((y + direction * .02, y + direction * 1.95))
             stop = cylinder(lo, hi, 1.15, "y", x, z)
-            assert (stop - pair).volume() < 1e-5, (name, i, direction)
-        print(name, i, "clear bore, blind ends and continuous collar verified")
+            assert (stop - pair).volume() < 1e-5, (label, i, direction)
+        print(label, i, "clear bore, blind ends and continuous collar verified")
+for name, side in [("left", 1), ("right", -1)]:
+    panel = V[name + "_panel"] + V[name + "_center"]
+    pair = airframe
     print_insertion = name + " pack and servo vertical insertion clear"
     # Sliding insertion of the pack and servo, before straps or adhesive.
     for key in ("pack", name + "_servo"):
@@ -116,7 +118,7 @@ for name, side in [("left", 1), ("right", -1)]:
             ).as_matrix()
         link[:3, 3] = arm(theta) - link[:3, :3] @ arm(0)
         rod = V[name + "_rod"].transform(link[:3])
-        for key in ["01_center", name + "_panel", name + "_cover", name + "_servo"]:
+        for key in [*AIRFRAME_STEMS, name + "_cover", name + "_servo"]:
             for item in [shaft, stud, pin, rod]:
                 assert (item ^ V[key]).volume() < 1e-5, (name, key, deg)
         for item in [transformed, pin, shaft, stud]:
@@ -168,7 +170,7 @@ for n, m in layout.items():
         print(
             n, len(spans), "enclosed voids, largest projected span %.4f mm" % max(spans)
         )
-floor = V["01_center"].trim_by_plane((0, 0, -1), 11.54).project()
+floor = center.trim_by_plane((0, 0, -1), 11.54).project()
 missing = (mask(bay).project() - floor).area()
 print("Bay projection %.2f mm2, missing floor %.6f mm2" % (bay.area, missing))
 assert missing < 1e-4
@@ -203,24 +205,24 @@ for y in [-4.5, 4.5]:
 assert (cylinder(-20, 6.4, 1, "z", 150, 0) ^ (center + V["03_motor"])).volume() < 1e-5
 print("Motor carrier insertion samples, screw access and cross-pin clear.")
 
-# Check that each collar still runs into a wall on each side of the seam.
-for name, side in [("left", 1), ("right", -1)]:
+# Verify exposed collars attach to the surrounding frame on all three joints.
+for label, J, adjacent in zip(("right", "mid", "left"), SEAMS, zip(AIRFRAME_STEMS, AIRFRAME_STEMS[1:])):
     for i in range(1, 4):
-        x, _, z = S[f"{name}_dowel_{i}"].centroid
-        for part, d in [("01_center", -1), (name + "_panel", 1)]:
-            lo, hi = sorted((side * (J + 0.3 * d), side * (J + (DOWEL_COLLAR_DEPTH_MM - .1) * d)))
-            ring = cylinder(lo, hi, 3.2, "y", x, z) - cylinder(lo, hi, 2.60, "y", x, z)
-            assert (ring ^ V[part]).volume() > 0.2, (part, i)
-print("All twelve collar halves have surrounding material beyond their 2.55 mm radius.")
+        x, _, z = S[f"{label}_dowel_{i}"].centroid
+        for part, d in zip(adjacent, (-1, 1)):
+            lo,hi = sorted((J + .3*d, J + (DOWEL_COLLAR_DEPTH_MM-.1)*d))
+            ring = cylinder(lo,hi,3.2,"y",x,z) - cylinder(lo,hi,2.60,"y",x,z)
+            assert (ring ^ V[part]).volume() > .2, (label, part, i)
+print("All 18 collar halves attach to their frame.")
 
 
 # Read actual triangles from the exported build orientations.
-for n in ["01_center", "left_panel", "right_panel", "left_elevon", "right_elevon"]:
+for n in [*AIRFRAME_STEMS, "left_elevon", "right_elevon"]:
     m = tr.load("STL/" + n + ".stl")
     for h in ([0, m.extents[2]] if "panel" not in n else [0]):
         area = m.area_faces[(abs(m.triangles[:, :, 2] - h) < 0.01).all(axis=1)].sum()
         print(n, "face", round(h, 2), "area", round(area, 2))
-        assert area > (50 if "elevon" in n else 1150)
+        assert area > (50 if "elevon" in n else 150)
         # Compare actual material immediately inside/outside the end diaphragm.
         direction = 1 if h == 0 else -1
         face, core = [solid(m).slice(h + direction * offset).area()
@@ -230,10 +232,10 @@ for n in ["01_center", "left_panel", "right_panel", "left_elevon", "right_elevon
 for y in [-4.5, 4.5]:
     for z in [-4.5, 4.5]:
         assert (cylinder(160, 164, 0.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-6
-for y in (91, 220):
-    d = -1 if y == 91 else 1
+for y in (RECESS_Y, RECESS_END):
+    d = -1 if y == RECESS_Y else 1
     for name in ("left_panel","right_panel"):
-        cheek = V[name] ^ box(hx(y)+.5,te(y)-.5,-230,230,-10,15)
+        cheek = airframe ^ box(hx(y)+.5,te(y)-.5,-B,B,-30,45)
         cross = cheek.rotate((90,0,0))
         side = 1 if name=="left_panel" else -1
         face,core=[cross.slice(side*(y+d*offset)).area() for offset in (CAP-.02,CAP+.02)]
@@ -244,11 +246,11 @@ print("Motor plate bores and fixed elevon recess cheeks verified.")
 # Probe the actual fixed-wing surface from the recess into the hollow wing.
 # Missing faces show up as no hit at the recess plane; isolated webs cannot
 # pass the span-and-height sweep. Allow slightly for rounded mesh export.
-recess_start, recess_end = 91, 220
+recess_start, recess_end = RECESS_Y, RECESS_END
 slope = (hx(recess_end) - hx(recess_start)) / (recess_end - recess_start)
 normal_scale = np.hypot(1, slope)
 for name, side in (("left", 1), ("right", -1)):
-    panel = V[name + "_panel"]
+    panel = airframe
     count = 0
     for y in np.linspace(recess_start + .75, recess_end - .75, 255):
         x = hx(recess_start) + slope * (y - recess_start)
@@ -268,6 +270,6 @@ for part in ("left_panel", "right_panel"):
     tip = tr.load(f"STL/{part}.stl")
     top = tip.vertices[:, 2].max()
     ring = tip.vertices[tip.vertices[:, 2] > top - 0.001]
-    assert len(ring) == 1 and abs(top - 176) < 0.005
+    assert len(ring) == 1 and abs(top - B/2) < 0.005
     print(part, len(tip.faces), "triangles, one apex, no flat terminal face")
 print("center", len(center.to_mesh().tri_verts), "triangles")

@@ -12,7 +12,7 @@ from design import (
     DOWEL_BORE_DEPTH_MM, DOWEL_COLLAR_DEPTH_MM, DOWEL_COUPON_DEPTH_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
     SERVO_CENTER_X, SERVO_EAR_WIDTH_MM, SERVO_EAR_Y_MM, SERVO_OUTPUT_X,
     SERVO_EAR_HOLE_PITCH_MM, SERVO_SHAFT_TIP_FROM_BASE_MM,
-    TARGET_CG_MM, current_wing,
+    TARGET_CG_MM, AIRFRAME_STEMS, current_wing, print_seams,
 )
 from shapely import Polygon, constrained_delaunay_triangles
 
@@ -21,6 +21,8 @@ wing = current_wing()
 B = wing.B
 E0, E1 = wing.e0, wing.e1
 le, te = wing.le, wing.te
+SEAMS = print_seams(B)
+RECESS_Y, RECESS_END = E0 - 2, E1 + 2
 CG = TARGET_CG_MM
 A = {}
 hardware = {}
@@ -58,8 +60,9 @@ def add(n, s, axis="y", coupon=False):
     assert s.status() == md.Error.NoError, n
     s = s.simplify(0.003)
     m = mesh(s)
-    for y in [-B / 3, B / 3]:
-        m.vertices[abs(m.vertices[:, 1] - y) < 0.012, 1] = y
+    if n in AIRFRAME_STEMS:
+        for y in SEAMS:
+            m.vertices[abs(m.vertices[:, 1] - y) < 0.012, 1] = y
     if not coupon:
         A[n] = m.copy()
     m.apply_transform(
@@ -200,7 +203,7 @@ def lattice():
             w = WIDTH / sqrt(2)
             points = [
                 (x + slope * y + dx, y)
-                for y, dx in [(-270, -w), (-270, w), (270, w), (270, -w)]
+                for y, dx in [(-B-6, -w), (-B-6, w), (B+6, w), (B+6, -w)]
             ]
             strips.append(md.CrossSection([points]))
     return (
@@ -342,24 +345,14 @@ def aircraft():
     # One nose-to-tip skin loft across BOTH wings, no seam datum or root condition.
     # Resolve the nose, motor blend and rapidly changing tip curvature.
     # Quadratic spacing keeps the rounded extremum free of a visible facet.
-    ys = np.unique(
-        np.r_[
-            0:12:0.5,
-            12:87:1.5,
-            87,
-            91,
-            110,
-            132,
-            165,
-            200,
-            220,
-            224:258:1,
-            B - 6 * (np.arange(1, 21) / 20) ** 2,
-        ]
-    )
+    ys = np.unique(np.r_[
+        0:12:0.5, 12:87:1.5, 87, RECESS_Y, np.arange(90, B-6, 3.0),
+        E0, E1, RECESS_END, wing.T, wing.tip_start,
+        B - 6 * (np.arange(1, 21) / 20) ** 2,
+    ])
     ys = np.r_[-ys[:0:-1], ys]
     outer = loft([section(y) for y in ys], poles=[wing.point(y, 0.5) for y in (-B, B)])
-    hollow = loft([section(y, True) for y in ys if abs(y) <= 261.1])
+    hollow = loft([section(y, True) for y in ys if abs(y) <= B - 2.9])
     grid = lattice()
     # Hardpoints are local bearing surfaces. The only internal frame is the lattice.
     # Integral side stops and two end towers form each servo cradle.
@@ -386,7 +379,7 @@ def aircraft():
     # Keep one shared cut plane: its forward edge is the long fixed-wing
     # hinge face. Extend both rails past the cheeks and across the cut so
     # the Boolean leaves a continuous wall without moving the hinge gap.
-    recess_y, recess_end = 91, 220
+    recess_y, recess_end = RECESS_Y, RECESS_END
     slope = (hx(recess_end) - hx(recess_y)) / (recess_end - recess_y)
     def recess_strip(start, end, shift=0.0, width=120.0):
         return web([(y, hx(recess_y) + slope * (y - recess_y) + 60 + shift)
@@ -450,6 +443,16 @@ def aircraft():
         lid += box(x - 1.6, x + 1.6, 60, 70, 6.25, 16) ^ outer
 
     # Only open windows through the intersected webs, no ducts.
+    keepout = union([
+        mask(bay, -11.55),
+        box(4, 21, -8.1, 8.1, -7.1, 9.1),
+        cylinder(-2, 6, 6.6, "x", 0, 1),
+        box(109, 158, -2.4, 2.4, 6.7, 11.2),
+        box(156.6, 170, -12.1, 12.1, -19, 20),
+        box(144.7, 160, -5.25, 5.25, -4.25, 4.25),
+        cylinder(-20, 6.55, 1.18, "z", 150, 0),
+        both(recess_strip(recess_y, recess_end)),
+    ])
     body -= both(box(89, 98.5, 19, SY, -1.3, 3.55))
     body -= box(109, 158, -2.4, 2.4, 6.7, 11.2)
     # Shallow footprint ticks locate all four grip corners without piercing the belly.
@@ -478,50 +481,57 @@ def aircraft():
     moving = loft([aft(y) for y in (E0, E1)]) - (
         loft([core(y) for y in (E0 + CAP, E1 - CAP)]) - grid
     )
-    return body, outer, hatch, lid, moving
+    return body, outer, hatch, lid, moving, keepout
 
 
-def split_and_socket(body, outer):
-    j = B / 3
-    # Joint-only manufacturing step. Collars cross several diagonal walls.
-    stations = [(76, -1.6), (115, 2.35), (128, -1.25)]
-    collars = []
-    holes = []
-    for x, z in stations:
-        collars.append(cylinder(j - DOWEL_COLLAR_DEPTH_MM, j + DOWEL_COLLAR_DEPTH_MM, 2.55, "y", x, z))
-        holes.append(cylinder(j - DOWEL_BORE_DEPTH_MM, j + DOWEL_BORE_DEPTH_MM, 1.22, "y", x, z))
-    # A full airfoil diaphragm on each side, drilled only after closing the seam.
-    collars.append(box(0, 200, j - CAP, j + CAP, -25, 40))
-    joined = (body + (outer ^ both(union(collars)))) - both(union(holes))
-    left, rest = joined.split_by_plane((0, 1, 0), j)
-    right, center = rest.split_by_plane((0, -1, 0), j)
-    print(
-        "Pre-cut volume",
-        body.volume(),
-        "jointed",
-        joined.volume(),
-        "split delta",
-        sum(v.volume() for v in (left, right, center)) - joined.volume(),
-        flush=True,
-    )
-    assert abs(sum(v.volume() for v in (left, right, center)) - joined.volume()) < 1e-4
-    add("01_center", center)
-    add("left_panel", left)
-    add("right_panel", right, "Y")
-    add("left_root_fit", left ^ box(0, 200, j, j + DOWEL_COUPON_DEPTH_MM, -30, 30), coupon=True)
-    add("center_root_fit", center ^ box(0, 200, j - DOWEL_COUPON_DEPTH_MM, j, -30, 30), "Y", True)
-    for name, side in [("left", 1), ("right", -1)]:
-        for i, (x, z) in enumerate(stations, 1):
-            hardware[f"{name}_dowel_{i}"] = cylinder(
-                side * j - 15, side * j + 15, 1, "y", x, z
-            )
-    return j
+def seam_stations(y):
+    # Same cap, collar, bore and wood gauge at each seam. Layout alone adapts
+    # to the local section and the existing equipment spaces.
+    if y == 0:
+        return [(12, -9.6), (110, -9.75), (120, 0)]
+    return [(le(y)+(te(y)-le(y))*u, wing.point(y,u)[2]+dz)
+            for u, dz in ((.27,-1.25),(.44,1.35),(.58,-.8))]
+
+
+def split_and_socket(body, outer, keepout):
+    collar, depth = DOWEL_COLLAR_DEPTH_MM, DOWEL_BORE_DEPTH_MM
+    additions, holes = [], []
+    for label, y in zip(("right", "mid", "left"), SEAMS):
+        additions.append(box(-1, 350, y-CAP, y+CAP, -40, 70) - keepout)
+        for i, (x, z) in enumerate(seam_stations(y), 1):
+            additions.append(cylinder(y-collar, y+collar, 2.55, "y", x, z))
+            if y == 0 and z < -8:
+                additions.append(box(x-2.2, x+2.2, -collar, collar, -17, z-1.6))
+            holes.append(cylinder(y-depth, y+depth, 1.22, "y", x, z))
+            hardware[f"{label}_dowel_{i}"] = cylinder(y-15, y+15, 1, "y", x, z)
+    joined = (body + (outer ^ union(additions))) - union(holes)
+    tr.Scene({"joined": mesh(joined)}).export("joined.glb")
+    rest = joined
+    parts = []
+    for y in SEAMS:
+        rest, part = rest.split_by_plane((0, 1, 0), y)
+        parts.append(part)
+    parts.append(rest)
+    delta = sum(v.volume() for v in parts) - joined.volume()
+    print("Pre-cut volume", body.volume(), "jointed", joined.volume(),
+          "split delta", delta, flush=True)
+    assert abs(delta) < 1e-4
+    for name, part in zip(AIRFRAME_STEMS, parts):
+        add(name, part, "y" if name.startswith("left") else "Y")
+    j = SEAMS[-1]
+    add("left_root_fit", parts[3] ^ box(0, 350, j, j+DOWEL_COUPON_DEPTH_MM, -40, 70), coupon=True)
+    add("center_root_fit", parts[2] ^ box(0, 350, j-DOWEL_COUPON_DEPTH_MM, j, -40, 70), "Y", True)
+    for name, part, lo, hi, axis in [
+        ("mid_left_fit", parts[2], 0, DOWEL_COUPON_DEPTH_MM, "y"),
+        ("mid_right_fit", parts[1], -DOWEL_COUPON_DEPTH_MM, 0, "Y"),
+    ]:
+        add(name, part ^ box(0, 350, lo, hi, -40, 70), axis, True)
 
 
 if __name__ == "__main__":
-    body, outer, hatch, lid, elevon = aircraft()
+    body, outer, hatch, lid, elevon, keepout = aircraft()
     print("whole airframe", body.status(), body.volume(), flush=True)
-    J = split_and_socket(body, outer)
+    split_and_socket(body, outer, keepout)
     add("02_hatch", hatch, "x")
     add("left_cover", lid)
     add("right_cover", mirror(lid), "Y")
@@ -605,7 +615,8 @@ if __name__ == "__main__":
                 "span": 2 * B,
                 "area": wing.S / 1e4,
                 "cg": CG,
-                "join": J,
+                "seams": list(SEAMS),
+                "cutProfile": [[y, float(wing.point(y, 0.50)[2]+1)] for y in np.linspace(0, B, 156)],
                 "hinge": [hinge(E0).tolist(), hinge(E1).tolist()],
             }
         )
