@@ -1,11 +1,13 @@
-01_center [169.9 176.   30.1] True 1 31.9 387.0
-02_hatch [ 4.12 80.3  75.3 ] True 1 5.7 6.4
-03_motor [22.79 22.8   5.8 ] True 1 0.7 1.7
-04_grip [38. 12. 13.] True 1 0.8 2.7
-axis [146.36555     93.           4.28140928] [193.41805    238.          11.34109155]
-left_panel [116.84 159.31 169.93] True 1 22.5 171.3
-right_panel [116.84 159.31 169.93] True 1 22.5 171.3
-left_elevon [ 13.93  66.56 145.  ] True 1 3.4 13.6
-right_elevon [ 13.93  66.56 145.  ] True 1 3.4 13.6
-left_horn [12.12 15.1   2.  ] True 1 0.1 0.2
-right_horn [12.12 15.1   2.  ] True 1 0.1 0.2
+airframe No error 47312.88466457272
+01_center [ 32.66 169.65 176.  ] bed mm2 253.4 watertight True PLA g 62.82
+left_panel [ 30.65 158.47 176.  ] bed mm2 253.4 watertight True PLA g 29.61
+right_panel [ 30.65 158.47 176.  ] bed mm2 253.4 watertight True PLA g 29.61
+left_root_fit [ 15.28 117.33  19.  ] bed mm2 253.4 watertight True PLA g 5.29
+center_root_fit [ 20.96 130.66  19.  ] bed mm2 253.4 watertight True PLA g 6.21
+02_hatch [ 4.69 92.5  81.2 ] bed mm2 74.9 watertight True PLA g 8.25
+03_motor [22.8 22.8  6.3] bed mm2 359.2 watertight True PLA g 1.68
+04_grip [38.   12.   12.72] bed mm2 456.0 watertight True PLA g 2.93
+left_elevon [ 13.49  61.9  125.  ] bed mm2 48.0 watertight True PLA g 6.68
+left_horn [11.68 14.6   2.  ] bed mm2 63.1 watertight True PLA g 0.16
+right_elevon [ 13.49  61.9  125.  ] bed mm2 48.0 watertight True PLA g 6.68
+right_horn [11.68 14.6   2.  ] bed mm2 63.1 watertight True PLA g 0.16

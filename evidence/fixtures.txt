@@ -1,0 +1,2 @@
+center_with_breakaways [ 32.66 169.65 176.  ] bed mm2 253.4 watertight True PLA g 70.14
+servo_fit [14.95 40.   33.  ] bed mm2 89.4 watertight True PLA g 4.04

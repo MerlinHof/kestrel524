@@ -1,17 +1,11 @@
-horn neutral intersection 0
-Testing -25 through +25 degrees by 0.5
-101 angles clear
-horn neutral intersection 0
-Testing -25 through +25 degrees by 0.5
-101 angles clear
-hatch overlap 0
-01_center former tube path intersects solid
-left_panel former tube path intersects solid
-right_panel former tube path intersects solid
-left_dowel_1 2 mm gauge clears both parts
-left_dowel_2 2 mm gauge clears both parts
-left_dowel_3 2 mm gauge clears both parts
-right_dowel_1 2 mm gauge clears both parts
-right_dowel_2 2 mm gauge clears both parts
-right_dowel_3 2 mm gauge clears both parts
-Clear: all six 2 mm toothpick gauges, cable, pack, and servo envelopes.
+No static pair overlaps above 1e-5 mm³ among 32 solids including gauges.
+left 1 clear bore and continuous collar verified
+left 2 clear bore and continuous collar verified
+left 3 clear bore and continuous collar verified
+left pack and servo vertical insertion clear
+left 101 angles clear of panel, nominal rod centers 53.00 mm, servo -16.01..16.24 deg
+right 1 clear bore and continuous collar verified
+right 2 clear bore and continuous collar verified
+right 3 clear bore and continuous collar verified
+right pack and servo vertical insertion clear
+right 101 angles clear of panel, nominal rod centers 53.00 mm, servo -16.01..16.24 deg

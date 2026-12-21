@@ -1,49 +1,81 @@
+import trimesh as tr, numpy as np, manifold3d as md, itertools
+
+S = tr.load("preview.glb").geometry
+
+
+def solid(m):
+    return md.Manifold(
+        md.Mesh64(np.array(m.vertices), np.array(m.faces, dtype=np.uint64))
+    )
+
+
+V = {n: solid(m) for n, m in S.items()}
+assert all(v.status() == md.Error.NoError for v in V.values())
+for a, b in itertools.combinations(S, 2):
+    if np.all(
+        np.minimum(S[a].bounds[1], S[b].bounds[1])
+        > np.maximum(S[a].bounds[0], S[b].bounds[0])
+    ):
+        overlap = V[a] ^ V[b]
+
+        assert overlap.volume() < 1e-5, (a, b, overlap.volume())
+print(
+    "No static pair overlaps above 1e-5 mm³ among", len(S), "solids including gauges."
+)
 import json
-from design import current_wing
-J=current_wing().join
-hinge=json.load(open("viewer-geometry.json"))["hinge"]
-import numpy as np,trimesh as tr,vtk
-from vtk.util.numpy_support import numpy_to_vtk,numpy_to_vtkIdTypeArray
-S=tr.load('layout.glb').geometry
-def vtkmesh(m):
- p=vtk.vtkPoints();p.SetData(numpy_to_vtk(m.vertices,deep=True))
- t=vtk.vtkCellArray();t.SetCells(len(m.faces),numpy_to_vtkIdTypeArray(np.c_[np.full(len(m.faces),3),m.faces].flatten(),deep=True))
- d=vtk.vtkPolyData();d.SetPoints(p);d.SetPolys(t);return d
-def collide(a,b):
- f=vtk.vtkCollisionDetectionFilter()
- for i,m in enumerate([a,b]):
-  f.SetInputData(i,vtkmesh(m));f.SetMatrix(i,vtk.vtkMatrix4x4())
- f.SetCollisionModeToFirstContact();f.SetBoxTolerance(0);f.SetCellTolerance(0);f.Update()
- return f.GetNumberOfContacts()
-for name,side in [('left',1),('right',-1)]:
- panel=S[name+'_panel'];center=S['01_center']
- # Outer root profile is unchanged. Check all four mating socket centers
- # for solid clearance below, where they cross the same y=87 face.
- assert abs(center.bounds[1 if side==1 else 0,1]-J*side)<1e-5
- assert abs(panel.bounds[0 if side==1 else 1,1]-J*side)<1e-5
- a,b=(np.array(q)*[1,side,1] for q in hinge);e=S[name+'_elevon'];horn=S[name+'_horn']
- print('horn neutral intersection',collide(e,horn))
- print('Testing -25 through +25 degrees by 0.5')
- for deg in np.arange(-25,25.1,.5):
-  r=tr.transformations.rotation_matrix(np.deg2rad(deg*side),b-a,a)
-  m=(e+horn).apply_transform(r)
-  assert not collide(panel,m) and not collide(center,m),deg
- print('101 angles clear')
-print('hatch overlap',collide(S['01_center'],S['02_hatch']))
-# The old full-width cylinder must now intersect the solid airframe.
-former=tr.creation.cylinder(radius=1.5,segment=[[106,-132,0],[106,132,0]],sections=48)
-for n in ('01_center','left_panel','right_panel'):
- assert collide(S[n],former),n
- print(n,'former tube path intersects solid')
-for name,gauge in tr.load('preview.glb').geometry.items():
- if '_dowel_' not in name: continue
- assert not collide(S['01_center'],gauge),name
- assert not collide(S[name.split('_')[0]+'_panel'],gauge),name
- print(name,'2 mm gauge clears both parts')
-for side in [-1,1]:
- assert not collide(center,tr.creation.box([8.5,19,3.8]).apply_translation([81,44.5*side,-.5]))
-for x,y,z in [(37,0,17),(71,0,21),(69,0,15)]:
- pack=tr.creation.box([{37:30,71:40,69:34}[x],{37:55,71:70,69:65}[x],z]).apply_translation([x,y,-10+z/2])
- assert not collide(center,pack) and not collide(S['02_hatch'],pack)
-for side in [-1,1]:assert not collide(center,tr.creation.box([22,10,16]).apply_translation([81,57*side,1.3]))
-print('Clear: all six 2 mm toothpick gauges, cable, pack, and servo envelopes.')
+from scipy.optimize import brentq
+from build import cylinder
+
+config = json.load(open("viewer-geometry.json"))
+J = config["join"]
+# Verify material continuity around each hole as well as negative clearance.
+for name, side in [("left", 1), ("right", -1)]:
+    panel = V[name + "_panel"]
+    center = V["01_center"]
+    pair = center + panel
+    for i in range(1, 4):
+        x, _, z = S[f"{name}_dowel_{i}"].centroid
+
+        def gauge(r):
+            return cylinder(side * J - 15.5, side * J + 15.5, r, "y", x, z)
+
+        assert (gauge(1.15) ^ pair).volume() < 1e-5
+        assert ((gauge(2.40) - gauge(1.30)) - pair).volume() < 1e-5
+        print(name, i, "clear bore and continuous collar verified")
+    print_insertion = name + " pack and servo vertical insertion clear"
+    # Sliding insertion of the pack and servo, before straps or adhesive.
+    for key in ("pack", name + "_servo"):
+        path = V[key].minkowski_sum(md.Manifold.cube((0.001, 0.001, 35)))
+        assert (path ^ pair).volume() < 1e-5
+    print(print_insertion)
+    a, b = (np.array(q) * [1, side, 1] for q in config["hinge"])
+    moving = V[name + "_elevon"] + V[name + "_horn"]
+    pivot = np.array([104, side * 129, 1.9])
+    hole = a + (b - a) * ((129 * side - a[1]) / (b[1] - a[1])) + [0, 0, 9]
+
+    def arm(t):
+        return pivot + [13 * np.sin(t), 0, 13 * np.cos(t)]
+
+    length = np.linalg.norm(hole - arm(0))
+    angles = []
+    for deg in np.arange(-25, 25.1, 0.5):
+        r = tr.transformations.rotation_matrix(np.deg2rad(deg * side), b - a, a)
+        transformed = moving.transform(r[:3])
+        assert (panel ^ transformed).volume() < 1e-6, (name, deg)
+        end = (r @ np.r_[hole, 1])[:3]
+        theta = brentq(lambda t: np.linalg.norm(end - arm(t)) - length, -0.9, 0.9)
+        angles.append(np.degrees(theta))
+        rod = tr.creation.cylinder(
+            radius=0.5,
+            segment=[arm(theta) + [0, side * 1.65, 0], end + [0, side * 1.65, 0]],
+            sections=16,
+        )
+        crank = V[name + "_arm"].transform(
+            tr.transformations.rotation_matrix(theta, [0, 1, 0], pivot)[:3]
+        )
+        assert ((solid(rod) + crank) ^ panel).volume() < 1e-6, (name, deg)
+    print(
+        name,
+        "101 angles clear of panel, nominal rod centers %.2f mm, servo %.2f..%.2f deg"
+        % (length, min(angles), max(angles)),
+    )

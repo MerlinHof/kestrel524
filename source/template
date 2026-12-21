@@ -1,13 +1,15 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kestrel • 528 / R5</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kestrel • 528 / R6</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:3%;font:15px system-ui;color:#172e37;background:#f5f6f4}small{font:600 11px ui-monospace,monospace;letter-spacing:.13em;color:#52686c}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.055em;font-weight:550;margin:.1em 0 .35em}h1 span{color:#889b9b}canvas{width:100%;background:radial-gradient(ellipse at 50% 40%,#edf3f4,#b7c8ce);border-radius:20px;touch-action:none;cursor:grab}nav,header,article,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding:10px 0}button,input,select{font:inherit;border:1px solid #d2dddd;padding:8px 12px;border-radius:10px;background:white;color:inherit}button{cursor:pointer}button:hover,button.active{background:#183c46;color:white}input{width:76px;padding:6px}input[type=range]{width:170px;accent-color:#07817f;vertical-align:middle}p{line-height:1.55;color:#42575d}article{align-items:flex-start;gap:36px;margin-top:24px;border-top:1px solid #c5d0d2}section{flex:1;min-width:290px}table{width:100%;text-align:left}td,th{border-bottom:1px solid #d5deda;padding:4px}output{display:block;background:#153642;color:white;padding:18px;border-radius:14px;font-size:19px;margin:18px 0}label{display:inline-block;margin:4px 0}strong{color:#0a7677}h2{font-weight:550;letter-spacing:-.035em}
+nav>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+@media(max-width:720px){body{font-size:13px}button,select{padding:7px 9px}input[type=range]{width:105px}footer{gap:12px}small{font-size:10px}}
 </style>
-<header><div><small>REVISION R5 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>528</span></h1></div><small>528 MM &nbsp; • &nbsp; 5.80 DM² &nbsp; • &nbsp; PLA</small></header>
+<header><div><small>REVISION R6 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>528</span></h1></div><small>528 MM &nbsp; • &nbsp; 5.98 DM² &nbsp; • &nbsp; 3 × 176 MM</small></header>
 <canvas id="cv" width=1700 height=820></canvas>
-<nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button></div><div><button onclick="lid=!lid;this.classList.toggle('active');draw()">Lift hatch</button> <button onclick="exp=!exp;this.classList.toggle('active');draw()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="wire">Wireframe</option></select></div></nav>
+<nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button></div><div><button id="cut" onclick="sectioned=!sectioned;this.classList.toggle('active');if(sectioned)view(0,1.42);else draw()">Cutaway</button> <button id="kit" onclick="kitOn=!kitOn;this.classList.toggle('active');draw()">Hardware</button> <button onclick="lid=!lid;this.classList.toggle('active');draw()">Lift hatch</button> <button onclick="exp=!exp;this.classList.toggle('active');draw()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="wire">Wireframe</option></select></div></nav>
 <footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ROTATE &nbsp; / &nbsp; SCROLL TO ZOOM</small></footer>
-<p><strong>Teal elevons</strong> pivot about the narrow upper gap. The beveled lower edge clears the fixed wing. Each gold horn moves with its elevon. The hinge view isolates the left joint. Tape, pushrods, servos, battery and propulsion electronics are assembly hardware and are omitted. The slider shows geometric travel only.</p>
-<p><b>Inside the model.</b> Use X-ray for faint outer faces with the dowels, relief slots and bay rails visible, or Wireframe for mesh edges. Lift hatch opens the bay. These are geometry views, not slicer infill previews.</p><p><b>Joint inspection.</b> Use Explode to see the three gold wooden dowels on each side. The geometry contains no carbon tube or tube passage. The dowels and bonded root faces form an untested structural joint; this preview is not a flight release.</p>
+<p><strong>Cutaway</strong> exposes the actual printed webs and socket collars. Choose Explode to inspect the two seams. Gold pins are 2 × 30 mm gauges. The three main parts stand on their joint faces for printing.</p>
+<p><strong>Hardware</strong> shows the blue 2S pack, dark electronics, amber servo bodies and cable paths, lens, motor and propeller envelope. Lift the hatch or open the cutaway for a clear view. The arm and rod gauges show neutral only and disappear during deflection. Travel is a clearance study. This prototype has no flight clearance.</p>
 <details><summary>Elevon hinge cross-section</summary>
 <svg viewBox="0 0 760 145" style="width:100%;margin-top:12px;background:#e4ecec;border-radius:12px">
 <g transform="translate(347 58) scale(10 -10)">
@@ -19,7 +21,7 @@
 <p>Section schematic, enlarged for clarity. Apply flexible hinge tape across the upper seam. Bond the control horn to the moving surface only. A pushrod connects the horn to the servo. The printed pieces have no captive pin.</p></details><script>
 const geom=DESIGN_DATA; const [origin,endpoint]=geom.hinge;
 const parts=MESH_DATA,ctx=cv.getContext('2d'),W=cv.width,H=cv.height,buf=ctx.createImageData(W,H),pix=buf.data,zbuf=new Float32Array(W*H);
-let az=.45,el=.82,lid=false,exp=false,zoom=1,detail=false;
+let sectioned=false,kitOn=false,az=.45,el=.82,lid=false,exp=false,zoom=1,detail=false;
 function view(a,e,k=1){az=a;el=e;zoom=k;detail=k>1;draw()}
 function raster(a,b,c,col){
 let x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=c[0]-a[0],v=c[1]-a[1],w=c[2]-a[2],d=x*v-y*u;
@@ -45,13 +47,17 @@ function edgesFor(name,faces){
 function draw(){
 const display=surface.value, overlay=[];zbuf.fill(-1e9);pix.fill(0);let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),s=zoom*(exp?1.95:2.52);val.textContent=ang.value+'°';foil.setAttribute('transform','rotate('+ang.value+')');let phi=ang.value*Math.PI/180;bridge.setAttribute('d','M0 .13 L'+(.475*Math.cos(phi)-.07*Math.sin(phi))+' '+(.475*Math.sin(phi)+.07*Math.cos(phi)));
 for(let [n,[verts,faces]] of Object.entries(parts)){
+if(/_section$/.test(n)?!sectioned:sectioned&&/center|panel|hatch/.test(n))continue;
+const accessory=!/center|panel|hatch|grip|03_motor|horn|elevon|dowel/.test(n);
+if(accessory&&(!kitOn||(+ang.value!==0&&/arm|rod/.test(n))))continue;
 let side=n.startsWith('left')?1:n.startsWith('right')?-1:0;
 const dowel=n.includes('_dowel_');if(dowel&&!exp&&display==='solid')continue;
 let moving=/elevon|horn/.test(n),col=dowel?[233,165,73]:/elevon/.test(n)?[39,169,160]:/horn|motor/.test(n)?[244,170,58]:/hatch/.test(n)?[187,210,215]:[251,252,254];
+if(accessory)col=n==='pack'?[63,139,220]:/servo|arm|lead/.test(n)?[241,151,55]:n==='prop_disc'?[132,165,183]:[55,78,95];
 let angle=-ang.value*Math.PI/180*(mode.selectedIndex?side:1),C=Math.cos(angle),T=Math.sin(angle),r=endpoint[0]-origin[0],h=endpoint[1]-origin[1],g=endpoint[2]-origin[2],N=Math.hypot(r,h,g);r/=N;h/=N;g/=N;
 let pts=verts.map(([x,y,z])=>{
 if(moving){let A=x-origin[0],B=y*side-origin[1],D=z-origin[2],K=(A*r+B*h+D*g)*(1-C);x=origin[0]+A*C+(h*D-g*B)*T+r*K;y=side*(origin[1]+B*C+(g*A-r*D)*T+h*K);z=origin[2]+D*C+(r*B-h*A)*T+g*K}
-if(exp){y+=side*47;if(moving)x+=28;if(n.includes('horn'))z+=26;if(n.includes('motor'))x+=32;if(n.includes('grip'))z-=30}
+if(exp){y+=side*47;if(moving)x+=28;if(n.includes('horn'))z+=26;if(n==='03_motor'||n==='prop_disc'||n==='motor_can')x+=32;if(n.includes('grip'))z-=30}
 if(n.includes('hatch')&&(exp||lid))z+=63;
 x-=detail?151:119;y-=detail?105:0;z-=detail?6:5;
 let a=x*ca+y*sa,b=x*sa-y*ca;return [W/2+s*b,H/2+s*(a*se-z*ce),s*(a*ce+z*se)]});
