@@ -144,13 +144,13 @@ These are starting settings for standard PLA. The **1 top / 1 bottom shell layer
 | `left_elevon`, `right_elevon` | 1 | 1 / 1 | 0% | 20 mm/s | 6 mm | Off. Check both caps, horn root, 1.3 mm eye and trailing edge. |
 | `02_hatch` | 2 | 3 / 3 | 0% | 20 mm/s | 12 mm | Support the curved return if needed. Only about 8.1 mm² initially touches the bed. |
 | `left_cover`, `right_cover` | 2 | 3 / 3 | 0% | 20 mm/s | 4 mm | Support clamp ribs if needed. Keep arm slots clear. |
-| `03_motor` | 4 | 4 / 4 | 100% | 25 mm/s | 3 mm | Support exposed ledges if needed. Check tongue, cable relief and screw access. |
-| `04_grip` | 3 | 4 / 4 | 100% | 30 mm/s | 0 mm | Off. Keep the bonding face flat. |
+| `03_motor` | 4 | 4 / 4 | ≤20% | 25 mm/s | 3 mm | Support exposed ledges if needed. Check tongue, cable relief and screw access. |
+| `04_grip` | 3 | 4 / 4 | ≤20% | 30 mm/s | 0 mm | Off. Keep the bonding face flat. |
 | `center_root_fit`, `left_root_fit` | 1 | 1 / 1 | 0% | 25 mm/s | 3 mm | Off. Check seam coverage and pin fit before gluing. |
 | `servo_fit`, `motor_socket_fit` | 1 | 0 / 0 | 0% | 25 mm/s | 3 mm | Match center supports. Test actual servo, leads, carrier and pin. |
 | `m2_fastener_fit` | 3 | 3 / 3 | 0% | 20 mm/s | 0 mm | Off. Try the actual 2 mm SPAX screw in the strip before using a boss. |
 
-**Use 0% sparse infill for the wings and most other parts.** The internal webs are modeled in CAD. Bambu Studio’s top and bottom shell layers are a separate setting: use **1 top and 1 bottom** for panels and elevons so the thin caps get solid paths rather than just outlines. Check both glue faces in Preview, especially on the full center body. The motor mount and grip retain 100% infill as starting settings.
+**Use 0% sparse infill for the wings and most other parts.** The internal webs are modeled in CAD. Bambu Studio’s top and bottom shell layers are a separate setting: use **1 top and 1 bottom** for panels and elevons so the thin caps get solid paths rather than just outlines. Check both glue faces in Preview, especially on the full center body. For the motor mount and grip, use at most 20% sparse infill as a starting point. Verify the screw bosses and bonding face in the slicer preview; these settings are not strength-tested.
 
 Allow for the center’s 5.17 mm bed margin per end before adding a brim. Check purge and exclusion areas. Reduce acceleration if the tall parts wobble. The previous rectangular-bay hatch fixture is incompatible.
 
