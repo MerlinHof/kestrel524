@@ -1,6 +1,6 @@
 import trimesh as tr, numpy as np, manifold3d as md, itertools
 from pathlib import Path
-from design import ARM_RADIUS_MM, PRINT_ENVELOPE_MM
+from design import ARM_RADIUS_MM, HINGE_FACE_MM, PRINT_ENVELOPE_MM
 from linkage_reference import verify_angle
 
 S = tr.load("preview.glb").geometry
@@ -233,6 +233,28 @@ for y in (91, 220):
         print(name,y,"recess before/after cap mm2", round(face,2), round(core,2))
         assert face>core+8
 print("Motor plate bores and fixed elevon recess cheeks verified.")
+
+# Probe the actual fixed-wing surface from the recess into the hollow wing.
+# Missing faces show up as no hit at the recess plane; isolated webs cannot
+# pass the span-and-height sweep. Allow slightly for rounded mesh export.
+recess_start, recess_end = 91, 220
+slope = (hx(recess_end) - hx(recess_start)) / (recess_end - recess_start)
+normal_scale = np.hypot(1, slope)
+for name, side in (("left", 1), ("right", -1)):
+    panel = V[name + "_panel"]
+    count = 0
+    for y in np.linspace(recess_start + .75, recess_end - .75, 255):
+        x = hx(recess_start) + slope * (y - recess_start)
+        floor, roof = surf(x, y, -1), surf(x, y)
+        for u in (.12, .30, .50, .70, .88):
+            z = floor + u * (roof - floor)
+            hits = panel.ray_cast((x + .4, side * y, z), (x - 6, side * y, z))
+            assert hits and abs(hits[0].position[0] - x) <= .015, (name, y, u)
+            if len(hits) > 1:
+                thickness = (hits[0].position[0] - hits[1].position[0]) / normal_scale
+                assert thickness >= HINGE_FACE_MM - .015, (name, y, u, thickness)
+            count += 1
+    print(name, count, "probe paths confirm a closed fixed-wing hinge face")
 
 # Compare the real end sections, not a shaded silhouette.
 for part in ("left_panel", "right_panel"):

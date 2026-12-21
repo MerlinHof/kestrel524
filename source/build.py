@@ -8,7 +8,7 @@ import trimesh as tr
 import manifold3d as md
 from design import (
     ARM_BALL as ARM_BALL_MM, ARM_PIVOT, BELLY_Z_MM, HARDWARE_BOXES,
-    PRINT_ENVELOPE_MM, SEAM_CAP_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
+    PRINT_ENVELOPE_MM, SEAM_CAP_MM, HINGE_FACE_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
     SERVO_CENTER_X, SERVO_EAR_WIDTH_MM, SERVO_EAR_Y_MM, SERVO_OUTPUT_X,
     SERVO_EAR_HOLE_PITCH_MM, SERVO_SHAFT_TIP_FROM_BASE_MM,
     TARGET_CG_MM, current_wing,
@@ -382,14 +382,21 @@ def aircraft():
     )
     skin = outer - hollow
 
-    # Retain short ribs on the inside of the hatch and servo covers.
-    # Close all exposed recess edges on both wings before the print splits.
-    def recess(y, Y, shift):
-        return web([(y, hx(y) + 60 + shift), (Y, hx(Y) + 60 + shift)], 120)
+    # Keep one shared cut plane: its forward edge is the long fixed-wing
+    # hinge face. Extend both rails past the cheeks and across the cut so
+    # the Boolean leaves a continuous wall without moving the hinge gap.
+    recess_y, recess_end = 91, 220
+    slope = (hx(recess_end) - hx(recess_y)) / (recess_end - recess_y)
+    def recess_strip(start, end, shift=0.0, width=120.0):
+        return web([(y, hx(recess_y) + slope * (y - recess_y) + 60 + shift)
+                    for y in (start, end)], width)
 
-    # The long hinge wall prints upright. Offset one bead normal to its sweep.
-    cheek = recess(91 - CAP, 220 + CAP, -WIDTH * hypot(1, (hx(220)-hx(91))/129))
-    lined = skin + (outer ^ (grid + both(cheek)))
+    dx = HINGE_FACE_MM * hypot(1, slope)
+    overlap = 0.10
+    hinge_wall = recess_strip(recess_y - CAP, recess_end + CAP,
+                              -60 + (overlap - dx) / 2, dx + overlap)
+    cheeks = recess_strip(recess_y - CAP, recess_end + CAP, -WIDTH * hypot(1, slope))
+    lined = skin + (outer ^ (grid + both(cheeks + hinge_wall)))
 
     def cover(poly, depth, lower):
         cap = mask(poly.buffer(-0.30), lower)
@@ -451,7 +458,7 @@ def aircraft():
             body -= box(x - 1.9, x + 1.9, y - 0.34, y + 0.34, -14, -12.76)
     body -= box(4, 21, -8.1, 8.1, -7.1, 9.1)
     body -= cylinder(-2, 6, 6.6, "x", 0, 1)
-    body -= both(web([(91, hx(91) + 60), (220, hx(220) + 60)], 120))
+    body -= both(recess_strip(recess_y, recess_end))
     # End the fairing at the thrust shoulder. The keyed pocket takes torque.
     body -= box(156.6, 170, -12.1, 12.1, -19, 20)
     body -= box(144.7, 160, -5.25, 5.25, -4.25, 4.25)
