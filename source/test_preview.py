@@ -49,10 +49,18 @@ with sync_playwright() as p:
     page.locator("canvas").screenshot(path="docs/cutaway.png")
     page.locator("#surface").select_option("solid")
     page.get_by_role("button", name="Lift lids").click()
+    page.locator("#link").click()
+    for deg in [-25, 0, 25]:
+        assert page.evaluate(
+            """d=>{const k=linkage(d*Math.PI/180),a=geom.armBall,b=geom.hornBall;
+        return Math.hypot(...minus(k.arm(a),k.rod(a)))<1e-6&&Math.hypot(...minus(k.rotate(b),k.rod(b)))<1e-6}""",
+            deg,
+        )
+    page.locator("canvas").screenshot(path="docs/linkage.png")
     page.locator("#mount").click()
     page.get_by_role("button", name="Explode").click()
     page.locator("canvas").screenshot(path="docs/mount.png")
     assert not errors, errors
     print(
-        "Local offline preview rendered; explode, top view, elevon, cutaway, motor and hardware controls passed."
+        "Local offline preview rendered; explode, top view, elevon, cutaway, motor, articulated linkage and hardware controls passed."
     )

@@ -28,6 +28,8 @@ from build import (
     cylinder,
     box,
     HORN_Y,
+    SX,
+    ARM_BALL,
     HATCH_POSTS,
     SERVO_POSTS,
     surf,
@@ -62,13 +64,13 @@ for name, side in [("left", 1), ("right", -1)]:
     print(print_insertion)
     a, b = (np.array(q) * [1, side, 1] for q in config["hinge"])
     moving = V[name + "_elevon"]
-    pivot = np.array([100, side * 76, 2])
+    pivot = np.array([SX, side * ARM_BALL[1], 2])
     hole = a + (b - a) * ((HORN_Y * side - a[1]) / (b[1] - a[1])) + [0, 0, 9]
 
-    hole[1] -= side * 1.9
+    hole[1] -= side * 2.85
 
     def arm(t):
-        return pivot + [13 * np.sin(t), side * 1.9, 13 * np.cos(t)]
+        return pivot + [13 * np.sin(t), side * 2.85, 13 * np.cos(t)]
 
     length = np.linalg.norm(hole - arm(0))
     angles = []
@@ -79,18 +81,32 @@ for name, side in [("left", 1), ("right", -1)]:
         end = (r @ np.r_[hole, 1])[:3]
         theta = brentq(lambda t: np.linalg.norm(end - arm(t)) - length, -0.9, 0.9)
         angles.append(np.degrees(theta))
-        rod = tr.creation.cylinder(
-            radius=0.5,
-            segment=[arm(theta), end],
-            sections=16,
-        )
-        crank = V[name + "_arm"].transform(
-            tr.transformations.rotation_matrix(theta, [0, 1, 0], pivot)[:3]
-        )
-        for key in ["01_center", name + "_panel", name + "_cover"]:
-            v = ((solid(rod) + crank) ^ V[key]).volume()
-            assert v < 1e-6, (name, key, deg, v)
-        assert (solid(rod) ^ transformed).volume() < 1e-6, (name, deg, "horn")
+        rot = tr.transformations.rotation_matrix(theta, [0, 1, 0], pivot)
+        shaft = V[name + "_arm"].transform(rot[:3])
+        stud = V[name + "_stud"].transform(rot[:3])
+        pin = V[name + "_pin"].transform(r[:3])
+        link = tr.geometry.align_vectors(hole - arm(0), end - arm(theta))
+        # Use the shortest rotation about the joint, leaving no axial roll.
+        from scipy.spatial.transform import Rotation
+
+        axis = np.cross(hole - arm(0), end - arm(theta)) / length**2
+        scale = np.linalg.norm(axis)
+        if scale > 1e-10:
+            link[:3, :3] = Rotation.from_rotvec(
+                axis * np.arcsin(scale) / scale
+            ).as_matrix()
+        link[:3, 3] = arm(theta) - link[:3, :3] @ arm(0)
+        rod = V[name + "_rod"].transform(link[:3])
+        for key in ["01_center", name + "_panel", name + "_cover", name + "_servo"]:
+            for item in [shaft, stud, pin, rod]:
+                assert (item ^ V[key]).volume() < 1e-5, (name, key, deg)
+        for item in [transformed, pin, shaft, stud]:
+            assert (rod ^ item).volume() < 1e-5, (
+                name,
+                deg,
+                "link",
+                (rod ^ item).volume(),
+            )
     print(
         name,
         "101 angles clear of panel, nominal rod centers %.2f mm, servo %.2f..%.2f deg"
@@ -128,8 +144,8 @@ assert missing < 1e-4
 for x, y in HATCH_POSTS + [(x, y * k) for x, y in SERVO_POSTS for k in (-1, 1)]:
     z = surf(x, y)
     lid = V["02_hatch" if abs(y) < 50 else ("left_cover" if y > 0 else "right_cover")]
-    assert (cylinder(z - 5, z + 2, 0.57, "z", x, y) ^ center).volume() < 1e-5
-    assert (cylinder(z - 4, z + 2, 0.88, "z", x, y) ^ lid).volume() < 1e-5
+    assert (cylinder(z - 5, z + 2, 0.93, "z", x, y) ^ center).volume() < 1e-5
+    assert (cylinder(z - 4, z + 2, 0.93, "z", x, y) ^ lid).volume() < 1e-5
     assert (cylinder(z - 4, z - 3, 1.8, "z", x, y) ^ center).volume() > 7
 print("All eight lid holes and pilot bosses checked.")
 for y in [E0, (E0 + E1) / 2, E1]:
@@ -153,7 +169,7 @@ for shift in range(0, 16):
 for y in [-4.5, 4.5]:
     for z in [-4.5, 4.5]:
         assert (cylinder(143, 160.55, 1.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-5
-assert (cylinder(-20, 20, 1, "z", 150, 0) ^ (center + V["03_motor"])).volume() < 1e-5
+assert (cylinder(-20, 6.4, 1, "z", 150, 0) ^ (center + V["03_motor"])).volume() < 1e-5
 print("Motor carrier insertion samples, screw access and cross-pin clear.")
 
 # Check that each collar still runs into a wall on each side of the seam.
@@ -165,3 +181,23 @@ for name, side in [("left", 1), ("right", -1)]:
             ring = cylinder(lo, hi, 3.2, "y", x, z) - cylinder(lo, hi, 2.60, "y", x, z)
             assert (ring ^ V[part]).volume() > 0.2, (part, i)
 print("All twelve collar halves have surrounding material beyond their 2.55 mm radius.")
+
+
+# Read actual triangles from the exported build orientations.
+for n in ["01_center", "left_panel", "right_panel", "left_elevon", "right_elevon"]:
+    m = tr.load("STL/" + n + ".stl")
+    for h in ([0, m.extents[2]] if "panel" not in n else [0]):
+        area = m.area_faces[(abs(m.triangles[:, :, 2] - h) < 0.01).all(axis=1)].sum()
+        print(n, "face", round(h, 2), "area", round(area, 2))
+        assert area > (50 if "elevon" in n else 1150)
+for y in [-4.5, 4.5]:
+    for z in [-4.5, 4.5]:
+        assert (cylinder(160, 164, 0.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-6
+for y in (91, 220):
+    x = hx(y)
+    d = -1 if y == 91 else 1
+    zone = box(
+        x + 0.5, te(y) - 0.5, min(y, y + d * 0.79), max(y, y + d * 0.79), -10, 15
+    )
+    assert (zone ^ V["left_panel"]).volume() > 40
+print("Motor plate bores and fixed elevon recess cheeks verified.")

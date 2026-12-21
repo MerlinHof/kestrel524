@@ -13,12 +13,12 @@ for label, w in [
             B=264, slope=0.44, tip=17, ref=0.009, wash=2.2, thickness=0.115, wide=True
         ),
     ),
-    ("R8", wing),
+    ("R9", wing),
 ]:
     for n, k in [(26, 4), (32, 8), (42, 8)]:
-        r = study(w, cl, n=n, k=k, cg=CG if label == "R8" else 86)
+        r = study(w, cl, n=n, k=k, cg=CG if label == "R9" else 86)
         print(label, n, k, {key: round(float(v), 5) for key, v in r.items()})
-print("R8 static margin percent", round(100 * (r["NP"] - CG) / wing.mac, 2))
+print("R9 static margin percent", round(100 * (r["NP"] - CG) / wing.mac, 2))
 for lift in (0.35, 0.45, 0.52, 0.60):
     t = study(wing, lift, n=32, k=8, cg=CG)
     print(
@@ -30,10 +30,10 @@ for lift in (0.35, 0.45, 0.52, 0.60):
 frame = tr.util.concatenate(list(tr.load("layout.glb").geometry.values()))
 # grams, mm. Change the measured station of every item after assembly.
 hardware = {
-    "2S": (150, 46.25),
+    "2S": (150, 44.72),
     "motor and prop": (17, 174),
     "ESC and BEC": (8, 98),
-    "servo pair": (10, 96.5),
+    "servo pair": (8.8, 96.5),
     "camera": (5, 11.5),
     "receiver": (4, 80),
     "consumables, retention and wiring": (18, 100),
@@ -51,7 +51,7 @@ for density in (1.24, 0.95):
             frame.center_mass[0],
             total,
             moment / total,
-            46.25 + (CG * total - moment) / 150,
+            44.72 + (CG * total - moment) / 150,
         )
     )
     weight = total * 0.00981

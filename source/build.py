@@ -1,4 +1,4 @@
-"""Kestrel R8. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R9. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -230,9 +230,9 @@ def outline_bay():
 
 
 bay = outline_bay()
-pocket = rect(83, 59, 110, 76).buffer(2.4, quad_segs=8)
+pocket = rect(83, 56, 110, 76).buffer(2.4, quad_segs=8)
 HATCH_POSTS = [(x, y * s) for x, y in [(38, 42.6), (93, 30.5)] for s in (-1, 1)]
-SERVO_POSTS = [(84, 66), (109, 66)]
+SERVO_POSTS = [(84, 62), (109, 62)]
 HORN_Y = E0 + 1.15
 
 
@@ -241,22 +241,77 @@ def both(s):
 
 
 def motor_route(radius):
-    # Clock the radial lead upward; lay it into the open spine groove.
+    # Radial exit turns through a carrier notch into the covered spine.
     points = [
         (165.6, 0, 10.2),
-        (165.6, 0, 12.6),
-        (164, 0, 14.4),
-        (160, 0, 14.4),
-        (157, 0, 14.4),
-        (155, 0, 13.7),
-        (153, 0, 11.3),
-        (150, 0, 9.45),
-        (114, 0, 9.45),
-        (110, 0, 8.2),
+        (165.6, 0, 12.4),
+        (164, 0, 13.8),
+        (162, 0, 13.5),
+        (159, 0, 10),
+        (157, 0, 8.95),
+        (113, 0, 8.95),
+        (109, 0, 8.6),
         (104, 0, 4),
     ]
     balls = [M.sphere(radius, 12).translate(p) for p in points]
     return union([M.batch_hull([a, b]) for a, b in zip(balls, balls[1:])])
+
+
+CAP = 0.8
+SCREW = 0.95
+# BMS-101DMG drawing: case 18.6 x 7.6 x 15.7. Ear faces 11.95 and
+# 12.95 from base; output 7.7 from ear end, tip 7.1 beyond upper face.
+SX = 96.5 + 26.6 / 2 - 7.7
+SY = 56.2
+ARM_Y = 75.4
+ARM_BALL = np.array([SX, 78.1, 15.0])
+
+
+def servo():
+    case = box(87.2, 105.8, SY, SY + 15.7, -1.8, 5.8)
+    ears = box(83.2, 109.8, SY + 11.95, SY + 12.95, -1.8, 5.8)
+    for x in (85.2, 107.8):
+        ears -= cylinder(68, 70, 1, "y", x, 2)
+    boss = cylinder(71.8, 73.30, 3.55, "y", SX, 2)
+    shaft = cylinder(73.2, SY + 20.05, 1.8, "y", SX, 2)
+    return case + ears + boss + shaft
+
+
+def linkage(end):
+    # A tapered arm, through pins, articulated ball ends and threaded sleeves.
+    hub = cylinder(73.52, 76.45, 2.85, "y", SX, 2) - cylinder(
+        73, 76.6, 1.89, "y", SX, 2
+    )
+    arm = M.batch_hull(
+        [cylinder(74.55, 76.25, r, "y", SX, z) for z, r in [(2, 2.7), (15, 1.55)]]
+    )
+    arm -= cylinder(73, 77, 1.89, "y", SX, 2)
+    for z in [9, 11, 13, 15]:
+        arm -= cylinder(74, 77, 0.61, "y", SX, z)
+    arm += hub
+    a = ARM_BALL
+    direction = (end - a) / np.linalg.norm(end - a)
+
+    def sleeve(p, q, r):
+        m = tr.creation.cylinder(radius=r, segment=[p, q], sections=16)
+        return M(md.Mesh64(np.array(m.vertices), np.array(m.faces, dtype=np.uint64)))
+
+    rod = sleeve(a, end, 0.5)
+    for pt, d in [(a, direction), (end, -direction)]:
+        rod += M.sphere(1.48, 20).translate(pt)
+        rod += sleeve(pt + d * 0.75, pt + d * 6.2, 0.92)
+        rod += sleeve(pt + d * 5.7, pt + d * 6.5, 1.04)
+    stud = cylinder(74.1, 78.1, 0.5, "y", SX, 15) + cylinder(
+        73.98, 74.5, 0.92, "y", SX, 15
+    )
+    stud += cylinder(76.35, 76.60, 0.8, "y", SX, 15)
+    pin = cylinder(end[1], 95.95, 0.5, "y", end[0], end[2]) + cylinder(
+        95.45, 96.1, 0.95, "y", end[0], end[2]
+    )
+    pin += cylinder(92.81, 92.93, 0.8, "y", end[0], end[2])
+    rod -= cylinder(73, 80, 0.72, "y", SX, 15)
+    rod -= cylinder(89, 97, 0.72, "y", end[0], end[2])
+    return arm, rod, stud, pin
 
 
 def aircraft():
@@ -272,17 +327,18 @@ def aircraft():
     grid = lattice()
     # Hardpoints are local bearing surfaces. The only internal frame is the lattice.
     # Integral side stops and two end towers form each servo cradle.
-    cradle = box(85.5, 107.5, 56, 75.2, -3.48, 4.7) - box(
-        86.65, 106.35, 57.65, 74.35, -2.62, 6
+    cradle = box(85.9, 107.1, 54.8, 73.3, -3.45, 4.7) - box(
+        86.9, 106.1, 55.9, 72.2, -2.32, 6
     )
-    cradle -= box(97, 104, 74, 76, -1, 6)
+    cradle -= box(82, 111, 67.82, 69.48, -2.32, 6)
+    cradle -= box(98, 106, 71.8, 74, -2.32, 6)
     seats = both(cradle)
     socket = box(143, 158, -6.8, 6.8, -6, 6)
     pinboss = cylinder(-18, 18, 2.7, "z", 150, 0)
     hard = union(
         [
             seats,
-            box(113, 157, -3.35, 3.35, 6.45, 17),
+            box(112, 157, -3.25, 3.25, 6.10, 17),
             socket,
             pinboss,
             box(0, 14, -9, 9, -8, 10),
@@ -290,15 +346,21 @@ def aircraft():
         ]
     )
     skin = outer - hollow
+
     # Retain short ribs on the inside of the hatch and servo covers.
-    lined = skin + (outer ^ grid)
+    # Close all exposed recess edges on both wings before the print splits.
+    def recess(y, Y, shift):
+        return web([(y, hx(y) + 60 + shift), (Y, hx(Y) + 60 + shift)], 120)
+
+    cheek = recess(91 - CAP, 220 + CAP, -CAP)
+    lined = skin + (outer ^ (grid + both(cheek)))
 
     def cover(poly, depth, lower):
         cap = mask(poly.buffer(-0.30), lower)
         return (cap ^ lined) - (outer.translate((0, 0, -depth)))
 
     hatch = cover(bay, 1.42, 6) - box(0, 11.55, -50, 50, 0, 25)
-    lid = cover(pocket, 1.05, 3) - box(94.5, 105.5, 74.4, 78.9, 0, 20)
+    lid = cover(pocket, 1.05, 3) - box(97, 107.2, 73.96, 78.9, 0, 20)
     body = lined + (outer ^ hard)
     body -= mask(bay, -11.55)
     body -= both(mask(pocket, -2.52))
@@ -323,7 +385,7 @@ def aircraft():
                 boss += ((outer - outer.translate((0, 0, -5))) ^ foot) - mask(
                     bay.buffer(0.05)
                 )
-            pilot = cylinder(z - 5.65, z + 2, 0.63, "z", x, y)
+            pilot = cylinder(z - 5.65, z + 2, SCREW, "z", x, y)
             body = (body + (both(boss) if servo else boss)) - (
                 both(pilot) if servo else pilot
             )
@@ -332,19 +394,18 @@ def aircraft():
                 ^ (outer - outer.translate((0, 0, -depth)))
                 ^ mask((pocket if servo else bay).buffer(-0.30))
             )
-            panel -= cylinder(z - 4, z + 3, 0.94, "z", x, y)
+            panel -= cylinder(z - 4, z + 3, SCREW, "z", x, y)
         return panel
 
     hatch = fasteners(hatch, HATCH_POSTS, 1.42)
     lid = fasteners(lid, SERVO_POSTS, 1.05, True)
     # Captive pressure pads on cover. A compliant liner takes up tolerance.
     for x in (90, 102):
-        lid += box(x - 1.6, x + 1.6, 61, 71, 6.32, 16) ^ outer
+        lid += box(x - 1.6, x + 1.6, 60, 70, 6.25, 16) ^ outer
 
     # Only open windows through the intersected webs, no ducts.
-    body -= both(box(89, 98.5, 19, 60, -1.3, 3.55))
-    body -= box(109, 158, -2.55, 2.55, 7.15, 20)
-    hatch -= box(108, 158, -2.55, 2.55, 6, 20)
+    body -= both(box(89, 98.5, 19, SY, -1.3, 3.55))
+    body -= box(109, 158, -2.4, 2.4, 6.7, 11.2)
     # Shallow footprint ticks locate all four grip corners without piercing the belly.
     for x in (42, 80):
         for y in (-6, 6):
@@ -356,7 +417,7 @@ def aircraft():
     # End the fairing at the thrust shoulder. The keyed pocket takes torque.
     body -= box(156.6, 170, -12.1, 12.1, -19, 20)
     body -= box(144.7, 160, -5.25, 5.25, -4.25, 4.25)
-    body -= cylinder(-20, 20, 1.18, "z", 150, 0)
+    body -= cylinder(-20, 6.55, 1.18, "z", 150, 0)
     for x, y in [(CG, 26), (CG, -26), (30, 0), (96, 0)]:
         body -= M.sphere(1.65, 24).translate((x, y, -14.38))
 
@@ -369,7 +430,7 @@ def aircraft():
         ]
 
     moving = loft([aft(y) for y in (E0, E1)]) - (
-        loft([core(y) for y in (E0 - 1, E1 + 1)]) - grid
+        loft([core(y) for y in (E0 + CAP, E1 - CAP)]) - grid
     )
     return body, outer, hatch, lid, moving
 
@@ -383,6 +444,8 @@ def split_and_socket(body, outer):
     for x, z in stations:
         collars.append(cylinder(j - 18, j + 18, 2.55, "y", x, z))
         holes.append(cylinder(j - 16, j + 16, 1.22, "y", x, z))
+    # A full airfoil diaphragm on each side, drilled only after closing the seam.
+    collars.append(box(0, 200, j - CAP, j + CAP, -25, 40))
     joined = (body + (outer ^ both(union(collars)))) - both(union(holes))
     left, rest = joined.split_by_plane((0, 1, 0), j)
     right, center = rest.split_by_plane((0, -1, 0), j)
@@ -423,11 +486,12 @@ if __name__ == "__main__":
     )
     for y in (-4.5, 4.5):
         for z in (-4.5, 4.5):
-            plate -= cylinder(157.8, 164, 1.15, "x", y, z)
+            plate -= cylinder(157.8, 164, SCREW, "x", y, z)
     plate = (plate + box(145, 157, -5, 5, -4, 4)) - cylinder(-6, 6, 1.18, "z", 150, 0)
     for y in (-4.5, 4.5):
         for z in (-4.5, 4.5):
             plate -= cylinder(144, 160.6, 2.1, "x", y, z)
+    plate -= box(156, 164, -2.4, 2.4, 6.7, 16)
     add("03_motor", plate, "X")
     outline = np.array(
         [(43, -13.3), (79, -13.3), (78, -18), (72, -25.5), (55, -26), (47, -21)]
@@ -469,31 +533,27 @@ if __name__ == "__main__":
         def handed(s):
             return s if side == 1 else mirror(s)
 
-        hardware[name + "_servo"] = handed(box(87, 106, 58, 74, -2.1, 5.9))
-        hardware[name + "_lead"] = handed(box(89.75, 97.75, 24, 58, -1, 3))
-        hardware[name + "_arm"] = handed(box(99, 101, 75, 77, 2, 15))
-        rod = tr.creation.cylinder(
-            radius=0.5,
-            segment=[[100, side * 77.65, 15], [x, side * (HORN_Y - 1.9), z + 9]],
-            sections=16,
-        )
-        hardware[name + "_rod"] = M(
-            md.Mesh64(np.array(rod.vertices), np.array(rod.faces, dtype=np.uint64))
-        )
+        hardware[name + "_servo"] = handed(servo())
+        hardware[name + "_lead"] = handed(box(89.75, 97.75, 24, SY, -1, 3))
+        end = np.array([x, HORN_Y - 2.85, z + 9])
+        for key, m in zip(("arm", "rod", "stud", "pin"), linkage(end)):
+            hardware[name + "_" + key] = handed(m)
     hardware.update(
-        pack=box(23.25, 69.25, -37.5, 37.5, -11, 12),
+        pack=box(21.72, 67.72, -37.5, 37.5, -11, 12),
         camera=box(4.5, 18.5, -7, 7, -6, 8),
         lens=cylinder(-1, 4.5, 5.8, "x", 0, 1),
         receiver=box(72, 87, 9, 35, -11, -3),
         esc=box(89, 107, -15, 15, -11, -2),
         motor_lead=motor_route(1.95) - cylinder(162, 170, 10.15, "x"),
-        lock_pin=cylinder(-14, 6.85, 1, "z", 150, 0),
+        lock_pin=cylinder(-14, 6.40, 1, "z", 150, 0),
         motor_can=cylinder(163.2, 181, 10, "x"),
         prop_disc=cylinder(182, 185, 63.5, "x"),
     )
     Path("viewer-geometry.json").write_text(
         json.dumps(
             {
+                "armBall": ARM_BALL.tolist(),
+                "hornBall": end.tolist(),
                 "span": 2 * B,
                 "area": wing.S / 1e4,
                 "cg": CG,

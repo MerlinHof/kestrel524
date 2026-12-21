@@ -1,1 +1,1 @@
-Local offline preview rendered; explode, top view, elevon, cutaway, motor and hardware controls passed.
+Local offline preview rendered; explode, top view, elevon, cutaway, motor, articulated linkage and hardware controls passed.

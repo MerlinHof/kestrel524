@@ -1,21 +1,21 @@
-No static pair overlaps above 1e-5 mm³ among 33 solids including gauges.
+No static pair overlaps above 1e-5 mm³ among 37 solids including gauges.
 left 1 clear bore and continuous collar verified
 left 2 clear bore and continuous collar verified
 left 3 clear bore and continuous collar verified
 left pack and servo vertical insertion clear
-left 101 angles clear of panel, nominal rod centers 47.83 mm, servo -14.60..14.70 deg
+left 101 angles clear of panel, nominal rod centers 44.74 mm, servo -15.25..15.10 deg
 right 1 clear bore and continuous collar verified
 right 2 clear bore and continuous collar verified
 right 3 clear bore and continuous collar verified
 right pack and servo vertical insertion clear
-right 101 angles clear of panel, nominal rod centers 47.83 mm, servo -14.60..14.70 deg
+right 101 angles clear of panel, nominal rod centers 44.74 mm, servo -15.25..15.10 deg
 Plan-view theoretical clear diagonal 29.4060 mm
 Planar grid generator: 1619 closed cells, maximum 29.4060 mm
-01_center 27 enclosed voids, largest projected span 29.4066 mm
-left_panel 33 enclosed voids, largest projected span 29.4069 mm
-right_panel 33 enclosed voids, largest projected span 29.4066 mm
-left_elevon 10 enclosed voids, largest projected span 29.4060 mm
-right_elevon 10 enclosed voids, largest projected span 29.4060 mm
+01_center 39 enclosed voids, largest projected span 29.4066 mm
+left_panel 50 enclosed voids, largest projected span 29.4069 mm
+right_panel 50 enclosed voids, largest projected span 29.4066 mm
+left_elevon 13 enclosed voids, largest projected span 29.4060 mm
+right_elevon 13 enclosed voids, largest projected span 29.4060 mm
 Bay projection 8017.88 mm2, missing floor 0.000000 mm2
 All eight lid holes and pilot bosses checked.
 Station 93 mm. Thickness at 82, 90, 98 and 100 percent chord 6.441 4.176 1.669 1.0
@@ -23,3 +23,12 @@ Station 155.5 mm. Thickness at 82, 90, 98 and 100 percent chord 5.563 3.664 1.56
 Station 218 mm. Thickness at 82, 90, 98 and 100 percent chord 5.114 3.403 1.506 1.0
 Motor carrier insertion samples, screw access and cross-pin clear.
 All twelve collar halves have surrounding material beyond their 2.55 mm radius.
+01_center face 0 area 1197.13
+01_center face 176.0 area 1197.2
+left_panel face 0 area 1197.2
+right_panel face 0 area 1197.12
+left_elevon face 0 area 167.79
+left_elevon face 125.0 area 66.12
+right_elevon face 0 area 167.79
+right_elevon face 125.0 area 66.12
+Motor plate bores and fixed elevon recess cheeks verified.
