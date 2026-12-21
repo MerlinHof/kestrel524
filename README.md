@@ -1,6 +1,6 @@
 # Kestrel 528 · R11
 
-**A three-piece, hand-launched electric flying wing for the A1 mini.** The design goal is economical level flight with a nose camera, a removable 2S battery and enough control authority for a practical return and landing. R11 is a digital prototype. It has passed geometry checks. No physical print, load test, propulsion test or flight has been completed.
+**A three-piece, hand-launched electric flying wing for the A1 mini.** The design goal is economical level flight with a nose camera, a removable 2S battery and enough control authority for a practical return and landing. R11 is a digital prototype. It has passed geometry checks. The wing-panel and elevon caps have been checked in Bambu Studio. Full-center slicing, structural load tests, propulsion tests and flight are not yet verified.
 
 [Interactive aircraft](https://merlinhof.github.io/kestrel524/) · [Offline viewer](docs/index.html) · [Print files](3MF/) · [Fit samples](fit/) · [Test results](evidence/)
 
@@ -37,7 +37,7 @@ The bay follows a periodic cubic spline through the nose, battery shoulders and 
 
 R11 uses **0.25 mm caps** on all four wing joint faces, both ends of each elevon and all four matching recess cheeks. Each seam is closed on both sides before drilling the pin bores. Contact area is about 1,198 mm² per mating face. Section checks at 0.23 and 0.27 mm from each end confirm the transition from the cap to the hollow interior. The upright hinge edge uses one 0.42 mm bead measured normal to its sweep.
 
-The 0.25 mm CAD caps are slightly thicker than the nominal 0.20 mm print layers. This gives the slicer more margin without changing the layer-height setting. Actual paths depend on the first layer, infill and skin settings. Zero top and bottom layers can leave gaps even with a closed CAD face. Inspect the paths for complete coverage and test bridging over the cells and peel strength with spare joints. No slicer or physical strength test has been run.
+The 0.25 mm CAD caps are slightly thicker than the nominal 0.20 mm print layers. This gives the slicer more margin without changing the layer-height setting. Actual paths depend on the first layer, infill and skin settings. Bambu Studio recognized the panel and elevon caps with one top and one bottom shell layer, but not with both set to zero. The full center body has not yet been checked. Inspect the paths and test bridging and joint strength on spare samples.
 
 The nominal vertical skin offsets are 0.52 mm on the airframe, increasing toward the nose, and 0.61 mm on the elevons. Internal diagonal walls are 0.42 mm. All printed M2 bores are plain Ø1.90 mm cylinders with no helical thread. Test your screw on a fit sample before final assembly.
 
@@ -135,22 +135,22 @@ Start with the paired [center](fit/center_root_fit.stl) and [panel](fit/left_roo
 
 ### A1 mini slicer settings by file
 
-These are **untested starting settings** for standard PLA. Use the supplied print orientation, a 0.4 mm nozzle, Arachne walls, nominal 0.42 mm line width and **0.20 mm first and subsequent layers**. Disable adaptive layers. Start at 15 mm/s for the first layer and 15–20 mm/s for bridges. Use the calibrated PLA preset for flow, temperatures and cooling. Speeds below are outer wall limits. Brims are outer only. Use manual supports only where indicated and accessible for removal.
+These are starting settings for standard PLA. The **1 top / 1 bottom shell layer** setting is confirmed for the wing panels and elevons; for the full center body it is a starting point, not yet verified. Use the supplied print orientation, a 0.4 mm nozzle, Arachne walls, nominal 0.42 mm line width and **0.20 mm first and subsequent layers**. Disable adaptive layers. Start at 15 mm/s for the first layer and 15–20 mm/s for bridges. Use the calibrated PLA preset for flow, temperatures and cooling. Speeds below are outer wall limits. Brims are outer only. Use manual supports only where indicated and accessible for removal.
 
 | File stem (print both sides where listed) | Wall loops | Top / bottom layers | Infill | Outer wall | Brim | Support and preview checks |
 |---|---:|---:|---:|---:|---:|---|
-| `01_center` | 1 | 0 / 0 | 100% | 25 mm/s | 3 mm | Support accessible servo ledges if needed. Keep the motor tunnel open. Check both seam faces. |
-| `left_panel`, `right_panel` | 1 | 0 / 0 | 100% | 25 mm/s | 6 mm | Off. Check the root, elevon recess, diagonal webs and final tip layers. |
-| `left_elevon`, `right_elevon` | 1 | 0 / 0 | 100% | 20 mm/s | 6 mm | Off. Check both caps, horn root, 1.3 mm eye and trailing edge. |
-| `02_hatch` | 2 | 3 / 3 | 100% | 20 mm/s | 12 mm | Support the curved return if needed. Only about 8.1 mm² initially touches the bed. |
-| `left_cover`, `right_cover` | 2 | 3 / 3 | 100% | 20 mm/s | 4 mm | Support clamp ribs if needed. Keep arm slots clear. |
+| `01_center` | 1 | 1 / 1 | 0% | 25 mm/s | 3 mm | Support accessible servo ledges if needed. Keep the motor tunnel open. Unverified: check both seam faces before printing. |
+| `left_panel`, `right_panel` | 1 | 1 / 1 | 0% | 25 mm/s | 6 mm | Off. Check the root, elevon recess, diagonal webs and final tip layers. |
+| `left_elevon`, `right_elevon` | 1 | 1 / 1 | 0% | 20 mm/s | 6 mm | Off. Check both caps, horn root, 1.3 mm eye and trailing edge. |
+| `02_hatch` | 2 | 3 / 3 | 0% | 20 mm/s | 12 mm | Support the curved return if needed. Only about 8.1 mm² initially touches the bed. |
+| `left_cover`, `right_cover` | 2 | 3 / 3 | 0% | 20 mm/s | 4 mm | Support clamp ribs if needed. Keep arm slots clear. |
 | `03_motor` | 4 | 4 / 4 | 100% | 25 mm/s | 3 mm | Support exposed ledges if needed. Check tongue, cable relief and screw access. |
 | `04_grip` | 3 | 4 / 4 | 100% | 30 mm/s | 0 mm | Off. Keep the bonding face flat. |
-| `center_root_fit`, `left_root_fit` | 1 | 0 / 0 | 100% | 25 mm/s | 3 mm | Off. Check seam coverage and pin fit before gluing. |
-| `servo_fit`, `motor_socket_fit` | 1 | 0 / 0 | 100% | 25 mm/s | 3 mm | Match center supports. Test actual servo, leads, carrier and pin. |
-| `m2_fastener_fit` | 3 | 3 / 3 | 100% | 20 mm/s | 0 mm | Off. Try the actual 2 mm SPAX screw in the strip before using a boss. |
+| `center_root_fit`, `left_root_fit` | 1 | 1 / 1 | 0% | 25 mm/s | 3 mm | Off. Check seam coverage and pin fit before gluing. |
+| `servo_fit`, `motor_socket_fit` | 1 | 0 / 0 | 0% | 25 mm/s | 3 mm | Match center supports. Test actual servo, leads, carrier and pin. |
+| `m2_fastener_fit` | 3 | 3 / 3 | 0% | 20 mm/s | 0 mm | Off. Try the actual 2 mm SPAX screw in the strip before using a boss. |
 
-**Why 100% rectilinear infill with zero skin layers?** The airframe already contains hollow cells in CAD. Fill only the modeled material, including the thin caps and reinforced sockets. At 0 / 0, zero infill can leave a perimeter around an empty glue face. Inspect the first and last cap paths for uninterrupted coverage, especially bridges. If a cap disappears, try 1 / 1 and check again. Keep supports out of sealed cells.
+**Use 0% sparse infill for the wings and most other parts.** The internal webs are modeled in CAD. Bambu Studio’s top and bottom shell layers are a separate setting: use **1 top and 1 bottom** for panels and elevons so the thin caps get solid paths rather than just outlines. Check both glue faces in Preview, especially on the full center body. The motor mount and grip retain 100% infill as starting settings.
 
 Allow for the center’s 5.17 mm bed margin per end before adding a brim. Check purge and exclusion areas. Reduce acceleration if the tall parts wobble. The previous rectangular-bay hatch fixture is incompatible.
 
