@@ -24,7 +24,19 @@ print(
 )
 import json
 from scipy.optimize import brentq
-from build import cylinder, box
+from build import (
+    cylinder,
+    box,
+    HORN_Y,
+    HATCH_POSTS,
+    SERVO_POSTS,
+    surf,
+    E0,
+    E1,
+    aft,
+    hx,
+    te,
+)
 
 config = json.load(open("viewer-geometry.json"))
 J = config["join"]
@@ -49,14 +61,14 @@ for name, side in [("left", 1), ("right", -1)]:
         assert (path ^ pair).volume() < 1e-5
     print(print_insertion)
     a, b = (np.array(q) * [1, side, 1] for q in config["hinge"])
-    moving = V[name + "_elevon"] + V[name + "_horn"]
+    moving = V[name + "_elevon"]
     pivot = np.array([100, side * 76, 2])
-    hole = a + (b - a) * ((99 * side - a[1]) / (b[1] - a[1])) + [0, 0, 9]
+    hole = a + (b - a) * ((HORN_Y * side - a[1]) / (b[1] - a[1])) + [0, 0, 9]
 
-    hole[1] -= side * 1.65
+    hole[1] -= side * 1.9
 
     def arm(t):
-        return pivot + [13 * np.sin(t), side * 1.65, 13 * np.cos(t)]
+        return pivot + [13 * np.sin(t), side * 1.9, 13 * np.cos(t)]
 
     length = np.linalg.norm(hole - arm(0))
     angles = []
@@ -91,21 +103,21 @@ from build import bay, mask, lattice, PITCH, WIDTH, Polygon
 from math import sqrt
 
 nominal = PITCH - sqrt(2) * WIDTH
-assert nominal < 15
+assert nominal < 30
 print("Plan-view theoretical clear diagonal %.4f mm" % nominal)
 grid = lattice().slice(0)
 cells = []
 for loop in grid.to_polygons():
     if not Polygon(loop).exterior.is_ccw:
         cells.append(pdist(loop).max())
-assert len(cells) > 500 and max(cells) < 15
+assert len(cells) > 500 and max(cells) < 30
 print(
     "Planar grid generator:", len(cells), "closed cells, maximum %.4f mm" % max(cells)
 )
 for n, m in tr.load("layout.glb").geometry.items():
     spans = [pdist(c.vertices[:, :2]).max() for c in m.split() if c.volume < 0]
     if spans:
-        assert max(spans) < 15
+        assert max(spans) < 30
         print(
             n, len(spans), "enclosed voids, largest projected span %.4f mm" % max(spans)
         )
@@ -113,10 +125,28 @@ floor = V["01_center"].trim_by_plane((0, 0, -1), 11.54).project()
 missing = (mask(bay).project() - floor).area()
 print("Bay projection %.2f mm2, missing floor %.6f mm2" % (bay.area, missing))
 assert missing < 1e-4
-for side in [-1, 1]:
-    for x in [16.6, 67.5]:
-        window = box(x - 1.6, x + 1.6, 14.5 * side - 5, 14.5 * side + 5, -11.3, -9.75)
-        assert (window ^ center).volume() < 1e-5
+for x, y in HATCH_POSTS + [(x, y * k) for x, y in SERVO_POSTS for k in (-1, 1)]:
+    z = surf(x, y)
+    lid = V["02_hatch" if abs(y) < 50 else ("left_cover" if y > 0 else "right_cover")]
+    assert (cylinder(z - 5, z + 2, 0.57, "z", x, y) ^ center).volume() < 1e-5
+    assert (cylinder(z - 4, z + 2, 0.88, "z", x, y) ^ lid).volume() < 1e-5
+    assert (cylinder(z - 4, z - 3, 1.8, "z", x, y) ^ center).volume() > 7
+print("All eight lid holes and pilot bosses checked.")
+for y in [E0, (E0 + E1) / 2, E1]:
+    from build import surf
+
+    a = hx(y)
+    print(
+        "Station",
+        y,
+        "mm. Thickness at 82, 90, 98 and 100 percent chord",
+        *[
+            round(float(surf(t, y) - surf(t, y, -1)), 3)
+            for t in (
+                a + (te(y) - a) * ((u - 0.77) / 0.23) for u in (0.82, 0.90, 0.98, 1)
+            )
+        ],
+    )
 # Insert bare keyed motor carrier along X, then pass the pin down the bore.
 for shift in range(0, 16):
     assert (V["03_motor"].translate((shift, 0, 0)) ^ center).volume() < 1e-5
@@ -124,6 +154,14 @@ for y in [-4.5, 4.5]:
     for z in [-4.5, 4.5]:
         assert (cylinder(143, 160.55, 1.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-5
 assert (cylinder(-20, 20, 1, "z", 150, 0) ^ (center + V["03_motor"])).volume() < 1e-5
-print(
-    "Interior strap windows, motor carrier insertion samples, screw access and cross-pin clear."
-)
+print("Motor carrier insertion samples, screw access and cross-pin clear.")
+
+# Check that each collar still runs into a wall on each side of the seam.
+for name, side in [("left", 1), ("right", -1)]:
+    for i in range(1, 4):
+        x, _, z = S[f"{name}_dowel_{i}"].centroid
+        for part, d in [("01_center", -1), (name + "_panel", 1)]:
+            lo, hi = sorted((side * (J + 0.3 * d), side * (J + 17.9 * d)))
+            ring = cylinder(lo, hi, 3.2, "y", x, z) - cylinder(lo, hi, 2.60, "y", x, z)
+            assert (ring ^ V[part]).volume() > 0.2, (part, i)
+print("All twelve collar halves have surrounding material beyond their 2.55 mm radius.")

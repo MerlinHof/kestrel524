@@ -1,16 +1,14 @@
-whole airframe No error 101472.7110460431
-Pre-cut volume 101472.7110460431 jointed 104611.59168078695 split delta 0.0
-01_center [ 32.56 169.65 176.  ] bed mm2 262.0 watertight True PLA g 64.05
-left_panel [ 30.65 158.47 176.  ] bed mm2 262.0 watertight True PLA g 32.84
-right_panel [ 30.65 158.47 176.  ] bed mm2 262.0 watertight True PLA g 32.83
-left_root_fit [ 15.28 117.32  19.  ] bed mm2 262.0 watertight True PLA g 5.23
-center_root_fit [ 20.96 130.66  19.  ] bed mm2 262.0 watertight True PLA g 6.47
-02_hatch [  4.91 100.4   90.98] bed mm2 4.8 watertight True PLA g 5.56
-left_cover [ 7.14 21.2  21.2 ] bed mm2 9.6 watertight True PLA g 0.28
-right_cover [ 7.14 21.2  21.2 ] bed mm2 9.6 watertight True PLA g 0.28
+whole airframe No error 79684.44530208445
+Pre-cut volume 79684.44530208445 jointed 83002.22417907004 split delta 1.4551915228366852e-11
+01_center [ 32.46 169.65 176.  ] bed mm2 217.8 watertight True PLA g 50.45
+left_panel [ 30.65 158.47 176.  ] bed mm2 217.8 watertight True PLA g 26.24
+right_panel [ 30.65 158.47 176.  ] bed mm2 217.9 watertight True PLA g 26.23
+left_root_fit [ 15.28 117.32  19.  ] bed mm2 217.8 watertight True PLA g 4.3
+center_root_fit [ 20.96 130.66  19.  ] bed mm2 217.8 watertight True PLA g 5.38
+02_hatch [  5.38  92.81 102.11] bed mm2 8.1 watertight True PLA g 5.49
+left_cover [ 7.96 31.2  21.2 ] bed mm2 14.7 watertight True PLA g 0.73
+right_cover [ 7.96 31.2  21.2 ] bed mm2 14.7 watertight True PLA g 0.73
 03_motor [22.8 22.8 18. ] bed mm2 359.2 watertight True PLA g 2.95
 04_grip [38.   12.   12.72] bed mm2 456.0 watertight True PLA g 2.93
-left_elevon [ 13.49  61.9  125.  ] bed mm2 50.5 watertight True PLA g 6.9
-left_horn [11.88 14.6   2.  ] bed mm2 63.5 watertight True PLA g 0.16
-right_elevon [ 13.49  61.9  125.  ] bed mm2 50.5 watertight True PLA g 6.9
-right_horn [11.88 14.6   2.  ] bed mm2 63.5 watertight True PLA g 0.16
+left_elevon [ 18.23  63.6  125.  ] bed mm2 114.3 watertight True PLA g 6.77
+right_elevon [ 18.23  63.6  125.  ] bed mm2 114.3 watertight True PLA g 6.77

@@ -1,35 +1,35 @@
-# Kestrel 528 · R7
+# Kestrel 528 · R8
 
-**A three-piece, hand-launched electric flying wing for the A1 mini.** The design goal is economical level flight with a nose camera, a removable 2S battery and enough control authority for a practical return and landing. R7 is a digital prototype. It has passed geometry checks. No physical print, load test, propulsion test or flight has been completed.
+**A three-piece, hand-launched electric flying wing for the A1 mini.** The design goal is economical level flight with a nose camera, a removable 2S battery and enough control authority for a practical return and landing. R8 is a digital prototype. It has passed geometry checks. No physical print, load test, propulsion test or flight has been completed.
 
 [Interactive aircraft](https://merlinhof.github.io/kestrel524/) · [Offline viewer](docs/index.html) · [Print files](3MF/) · [Fit samples](fit/) · [Test results](evidence/)
 
 [![Full-span diagonal lattice, including the shallow ribs beneath the battery](docs/grid.png)](https://merlinhof.github.io/kestrel524/)
 
-Select **Cutaway** to follow a single diagonal across a seam, then **Hardware** to see how the equipment fits. **Motor** and **Explode** reveal the keyed carrier and the red retaining pin. [Installed equipment view](docs/cutaway.png) · [Carrier detail](docs/mount.png)
+Use **Surface → Cutaway** to remove the upper portion of every printed part and hardware gauge. Each component has a local cut, with the panels and elevons following the wing rise. Choose **Lift lids** and rotate for a better view inside. **X-ray** remains available in the same menu. **Motor** and **Explode** reveal the keyed carrier and the red retaining pin. [Installed equipment view](docs/cutaway.png) · [Carrier detail](docs/mount.png)
 
-Print one of each of the twelve individual files in [3MF](3MF/) or [STL](STL/). [Assembly_reference.3mf](Assembly_reference.3mf) preserves their flight positions. The hardware shapes in the viewer are clearance gauges.
+Print one of each of the ten individual files in [3MF](3MF/) or [STL](STL/). [Assembly_reference.3mf](Assembly_reference.3mf) preserves their flight positions. The hardware shapes in the viewer are clearance gauges.
 
 ## Design brief and limits
 
-| Requirement | R7 solution | What still needs proof |
+| Requirement | R8 solution | What still needs proof |
 |---|---|---|
 | Three equal lengths, flat print faces | 528 mm span split at ±88 mm, each part 176 mm tall | Bed exclusions, slicer paths, adhesion and support removal |
-| Low mass with a continuous load path | One ±45° diamond grid, 14 mm axial pitch and six reinforced sockets | Layer adhesion, bending, torsion and fatigue |
-| Useful equipment space | Contoured opening, closed belly, four internal strap anchors and separate servo covers | Actual connectors, cable bends, cooling and retention |
-| Efficient cruise | 5.98 dm² projected area, 50 km/h study point at 368 g | Surface drag, trimmed speed, climb reserve and watts in flight |
-| Three hours on two 21700 cells | Requires at most 9.6 W average on 28.8 usable Wh | Planning case needs 11.85 W. Three hours remains a stretch goal |
+| Low mass with a continuous load path | One ±45° diamond grid, 30 mm axial pitch and six reinforced sockets | Layer adhesion, bending, torsion and fatigue |
+| Useful equipment space | Contoured opening, closed belly, screw-down hatch and servo cradles | Actual connectors, cable bends, cooling and retention |
+| Efficient cruise | 5.98 dm² projected area, 48 km/h study point at 341 g | Surface drag, trimmed speed, climb reserve and watts in flight |
+| Three hours on two 21700 cells | Requires at most 9.6 W average on 28.8 usable Wh | Planning case needs 10.81 W. Three hours remains a stretch goal |
 | Stable handling | Estimated 5.2% static margin, washout and raised tips | Stall progression, dynamic stability, launch and wind response |
 
 ### Shape before seams
 
 Coordinates are in millimeters. X runs aft from the design nose, Y toward the left wing and Z upward. [The generator](source/build.py) lofts a full skin from Y = −264 to +264 in one operation. It intersects that skin with a single lattice, then forms the equipment pockets, hatch, controls and cable openings. Only the final manufacturing step adds six socket collars and bores and cuts the full body at Y = ±88. The 87 mm aerodynamic transition is independent of the seam. The pre-cut and summed post-cut volumes agree within 0.0001 mm³ before mesh simplification.
 
-The two web families follow X ± Y = 3.23 + 14k for integer k. Normal web thickness is 0.42 mm. A diamond has a projected clear diagonal of 14 − √2 × 0.42 = **13.406 mm**. The [mesh audit](evidence/clearances.txt) checks all 2,719 closed cells of the generating pattern and measures the maximum XY vertex separation of each of 488 enclosed air pockets in the exported assembly. The largest is **13.408 mm**. The same pattern continues into the elevons, shallow hatch ribs, servo covers and equipment floor. There are no independent long spars or dedicated servo conduits.
+Both diagonal families follow X ± Y = 3.23 + 30k for integer k. Switching from 14 to 30 mm pitch reduces ideal web length per unit area by 53.3%. The 0.42 mm webs leave **29.406 mm** clear across a diamond in plan view. The [mesh audit](evidence/clearances.txt) measures a maximum 29.407 mm across the 113 enclosed pockets. Open seams and access openings are excluded. This explicitly supersedes R7’s 15 mm target. Larger unsupported skins may need slower printing and are more susceptible to buckling. Validate with a spare panel before relying on them.
 
-The 15 mm criterion here measures projected spans seen from above. Service openings, the removable lid gap, wire windows, open seam cells and curved surface arc lengths are outside the enclosed-cell measurement. Neither the pitch nor the mesh audit guarantees the slicer will preserve a one-bead web. Inspect the paths before printing.
+The bay follows a periodic cubic spline through the nose, battery shoulders and tapered aft end. The previous buffered polygon left visible straight runs. The new opening measures about 103 × 93 mm with an 8,018 mm² footprint. The hatch has a short flat nose edge for first-layer contact. The belly remains closed beneath the whole opening. R8 removes the four strap bridges. The battery still needs positive retention independent of the lid.
 
-The rounded bay follows a buffered envelope around the components. Its 7,649 mm² footprint leaves room for the pack at the front and narrows around the ESC aft. Its maximum dimensions are about 101 × 92 mm. R6 had a rectangular 7,642 mm² opening. R7 redistributes that space and closes all four former belly slots. A projection of the material below the bay floor covers the full opening. The grip and shallow balance marks remain external.
+The lighter structure and integrated horns bring the modeled printed mass from 155.85 to 129.31 g. Moving the pack center from X = 42 to 46.25 restores the target balance in the PLA mass model. This revision retains the exterior airfoil family.
 
 The section uses a NACA four-digit thickness polynomial with a finite trailing edge and a custom reflex line of 0.009 × chord × u⁵, where u is fractional chord. The thickness coefficient blends from 12.5% to 11.5%. The central body is deepened for the pack. The flat belly and motor fairing locally depart from the airfoil. The ordinary outer leading edge sweeps 24.2° and the quarter chord about 22.3°. Chord decreases from 157 mm on center to about 95 mm at Y = 220 before the rounded tip. The 2.5° dihedral and 14 mm quadratic tip rise together lift the reference line about 22 mm from seam to tip. Nominal washout is 2.2° at the outer design station. The elevons occupy the aft 23% over 125 mm each, with clearance bevels.
 
@@ -43,25 +43,31 @@ Dimensions below follow X × Y × Z in the assembled aircraft unless specified. 
 
 | Qty | Item | Interface and retention | Budget |
 |---:|---|---|---:|
-| 1 set | Twelve printed pieces | PLA reference at 1.24 g/cm³, modeled volume | 155.85 g |
-| 1 | Professionally assembled 2S1P Li-ion pack | Two transverse 21700 cells, insulated pack ≤46 × 75 × 23 mm, leads routed separately. Two thin 10 mm straps and thin anti-slip pad | 150 g |
+| 1 set | Ten printed pieces | PLA reference at 1.24 g/cm³, modeled volume | 129.31 g |
+| 1 | Professionally assembled 2S1P Li-ion pack | Two transverse 21700 cells, insulated pack ≤46 × 75 × 23 mm, leads routed separately. Thin bonded retention patches and fitted foam stops | 150 g |
 | 1 | Brushless pusher and propeller | 2S-compatible 1404-class candidate, Ø20 × 17.8 mm motor gauge, four M2 holes on a **9 × 9 mm square**. Propeller clearance gauge Ø127 mm | 17 g |
 | 1 | ESC with regulated BEC | 2S, ≤18 × 30 × 9 mm, insulated floor mounting, adequately rated for measured peak current and simultaneous servo load | 8 g |
-| 2 | Thin servos | Each body ≤19 × 16 × 8 mm on its side. Bond to a removable shrink sleeve in the pocket and add a retaining tape bridge | 10 g |
+| 2 | Thin servos | Each body ≤19 × 16 × 8 mm on its side. Seat in the cradle and use compliant pads under the screw-down cover | 10 g |
 | 1 | Nose camera | 14 × 14 × 14 mm body, Ø11.6 mm lens gauge, Ø13.2 mm aperture. Use a fitted foam stop and retaining tape | 5 g |
 | 1 | Receiver with elevon mixing or compatible radio | ≤15 × 26 × 8 mm. Secure on foam tape behind the pack, restrain aerials clear of controls | 4 g |
-| 1 set | Joining and control hardware | Six straight Ø2 × 30 mm wood pins, one Ø2 mm motor retaining pin with end restraints, two adjustable Ø1 mm pushrods, articulated ends, servo arms, M2 fasteners, hinge tape, straps, adhesive, connectors and leads | 18 g |
+| 1 set | Joining and control hardware | Six straight Ø2 × 30 mm wood pins, one Ø2 mm motor retaining pin with end restraints, two adjustable Ø1 mm pushrods, articulated ends, servo arms, M2 fasteners, eight small lid screws, hinge tape, adhesive, connectors and leads | 18 g |
 
 **Reference dimensions.** The [Molicel M50A sheet](https://www.molicel.com/wp-content/uploads/INR21700M50A_1.4_Product-Data-Sheet-of-INR-21700-M50A-80097.pdf) gives 18 Wh typical per cell. Insulation, tabs, leads and protection must fit too. The [Blue Bird BMS-101DMG](https://www.blue-bird-model.com/products_detail/65.htm) lists a body of 18.6 × 7.6 × 15.7 mm and 4.8–6.0 V operation. Measure mounting ears, spline, arm and lead exit before ordering a pair. Use a suitable regulator. The bare 2S voltage exceeds this servo's rating. A video transmitter, flight controller or GPS needs a separate space, power and balance review.
 
 ### Dry fit in this order
 
-1. **Nose and floor.** Slide the camera in from the open bay first. The lens faces the Ø13.2 mm nose aperture. Check vignetting and route its lead clear of the battery. Thread thin 10 mm straps through the internal bridges at X = 16.6 and 67.5, Y = ±14.5. The clear window tested is 10 × 1.55 mm. Use a thin insulating anti-slip pad and foam stops to distribute load across the shallow floor ribs. The pack occupies X = 19–65, Y = ±37.5 and Z = −11 to +12. Space between the camera and pack is tight. The hatch has four bearing areas and carries no battery retention load.
-2. **Servos.** The two bodies now sit inside the center at Y = ±66, 53 mm inboard of R6. The rounded pockets span 21.8 mm each way with a floor at Z = −2.62. Place the spline outward. Thread the plug through 9.5 × 4.85 mm aligned windows in the diagonal ribs. The 8 × 4 mm gauge clears. No servo wire crosses a glued wing joint. Secure the lead against chafing and tape the curved covers flush around the arm slots. The covers reduce exposed pocket area. Drag savings have not been measured. Secure the receiver and ESC behind the battery.
-3. **Joints.** Each socket has a nominal 2.44 mm bore, 16 mm depth per side and a 5.1 mm outside collar extending 18 mm into each side. The collars intersect successive diagonal walls. X/Z stations are (76, −1.6), (115, +2.35) and (128, −1.25). Dry-fit straight untapered wood. Reject loose, split or bottomed pins. Use compatible structural adhesive on collars, dowels, exposed web edges and both skin perimeters. Fixture the incidence and dihedral through cure.
-4. **Controls.** Tape the upper hinge. Bond each horn to its elevon at Y = ±99, filling the bedding gap. Start with a 13 mm servo arm, 9 mm horn lever and 51.15 mm pin-center distance. The rods run diagonally. Use articulated ends to accommodate the changing side angle. The model requires approximately ±14° servo rotation for ±25° elevon movement. Check real joint articulation, backlash and slot clearance. These are geometric limits, not recommended flight rates. For nose-up both trailing edges rise. For right roll the right edge rises and the left drops.
-5. **Motor carrier.** Fit the motor to the plate before docking. Four access scallops along the tongue admit the M2 screws. Check actual head diameter, driver clearance and winding depth. Turn the motor's radial wire exit toward +Y and guide the leads forward over the trailing edge through the curved relief into the ESC bay. The gauge models a 3.9 mm bundle inside a 5.2 mm relief. Protect the entry against chafing and keep all wires clear of the rotating bell. The rectangular 10 × 8 mm tongue slides forward into a 10.5 × 8.5 mm socket. The flats resist torque. Align the vertical Ø2.36 mm bores at X = 150 and insert a Ø2 mm pin. Mechanically secure both ends with appropriate hardware. The red gauge represents the shank only. Verify retention, wear, pullout and twisting on a spare socket.
-6. **Propulsion and balance.** The propeller disk begins at X = 182. Confirm the real swept volume under flex. Select pitch, KV and current limits from a matched 2S test curve. Verify thrust, current, temperatures and loaded voltage on a restrained stand. Half the reference weight corresponds to about 1.8 N static thrust. No drive combination has demonstrated that here. Bond the grip at X = 42–80 and tape the hatch edges. Balance at X = 84.5 and Y = ±26. The other dimples indicate the centerline. The reference mass model gives 367.85 g and X = 84.54. Recheck with the actual installation.
+1. **Nose and battery.** Fit the camera through the bay and check the Ø13.2 mm lens aperture. The pack occupies X = 23.25–69.25, Y = ±37.5 and Z = −11 to +12. Use thin bonded retention patches on the rib crowns and fitted end stops, or a separately secured tray if the bond is insufficient. Only 0.55 mm is available under the nominal pack. Check the real stack and pull-test retention in every direction. Do not rely on the hatch.
+2. **Servo installation.** Feed the plug through the 9.5 × 4.85 mm windows first. An 8 × 4 mm gauge clears. Seat each 19 × 16 × 8 mm body in its 19.7 × 16.7 mm cradle, spline outward. A 0.52 mm bottom shim sets the reference height. Use thin side shims to remove play. Two ribs under each cover stop 0.42 mm above the nominal body. Start with 0.5 mm compressible pads on those ribs, adjust for your case and ensure free movement of the output. The servo case should stay still under load. Secure the ESC and receiver separately.
+   - Each servo cover has two screws at X = 84 and 109, Y = ±66. The main lid has four screws at (38, ±42.6) and (93, ±30.5).
+   - All eight lid holes are Ø1.88 mm with Ø1.26 mm blind pilots in the body. Trial-fit 1.6 × 4 mm thread-forming screws for plastic on the servo sample. Check heads, seating, engagement and actual printed diameter before committing. Tighten by hand just enough to seat the lids. Hardware gauges omit the lid screws.
+
+3. **Joints.** Each socket has a nominal 2.44 mm bore, 16 mm depth per side and a 5.1 mm outside collar extending 18 mm into each side. The audit finds material joining every collar half to its surroundings. Three non-collinear sockets per side leave the servo bays clear. A fourth would add another bore and collar without a demonstrated load benefit. X/Z stations are (76, −1.6), (115, +2.35) and (128, −1.25). Dry-fit straight untapered wood. Reject loose, split or bottomed pins. Use compatible structural adhesive on collars, dowels, exposed web edges and both skin perimeters. Fixture the incidence and dihedral through cure.
+4. **Controls.** Tape the upper hinge. The horn is integral at the inboard print face, with its hole centered at Y = ±94.15. Keep the 1.3 mm hole clear and inspect the horn root after printing. Start with a 13 mm servo arm, 9 mm horn lever and 47.83 mm pin-center distance. The rods run diagonally. Use articulated ends to accommodate the changing side angle. The model requires approximately ±15° servo rotation for ±25° elevon movement. Check real joint articulation, backlash and slot clearance. These are geometric limits, not recommended flight rates. For nose-up both trailing edges rise. For right roll the right edge rises and the left drops.
+5. **Motor carrier.** Fit the motor to the plate before docking. Four access scallops along the tongue admit the M2 screws. Check actual head diameter, driver clearance and winding depth. Clock the radial wire exit upward. Slide the 10 × 8 mm tongue into the 10.5 × 8.5 mm socket. Align the Ø2.36 mm bores at X = 150 and secure the Ø2 mm pin before laying in the wires. Keep its upper end recessed below the groove floor. Verify axial retention with the actual fastener and check the pin cannot chafe the cable. The red gauge shows the shank only. Route the 3.9 mm bundle over the carrier into the open 5.1 mm wide dorsal groove at Y = 0. Follow it through the aft hatch notch and into the ESC bay. Secure it flush with thin tape and strain relief, clear of the bell. Check bend radius, abrasion, thrust and torque on a restrained spare assembly.
+
+6. **Propulsion and balance.** The propeller disk begins at X = 182. Confirm the real swept volume under flex. Select pitch, KV and current limits from a matched 2S test curve. Verify thrust, current, temperatures and loaded voltage on a restrained stand. Half the reference weight corresponds to about 1.67 N static thrust. No drive combination has demonstrated that here. Align the four corners of the grip base with the shallow belly crosses at X = 42 and 80, Y = ±6. Dry-fit, then bond and allow to cure. Balance at X = 84.5 and Y = ±26. The other dimples indicate the centerline. The reference mass model gives 341.31 g and X = 84.49. Recheck with the actual installation.
+
+**Why the elevons look thin.** They use the trailing 23% of the reflexed airfoil with a beveled hinge edge. At the inboard station, the profile is 6.44 mm thick at 82% chord, 4.18 mm at 90%, 1.67 mm at 98% and 1.00 mm at the trailing edge. The loft interpolates between the end sections. The airfoil shape is retained, with a shortened lower leading edge for hinge travel.
 
 ![Exploded motor carrier, keyed tongue, retaining pin and wire route](docs/mount.png)
 
@@ -73,39 +79,38 @@ The [nominal build volume](https://cdn1.bambulab.com/documentation/quick-start-f
 
 | Part | Build X × Y × Z, mm | PLA volume estimate each |
 |---|---:|---:|
-| Center | 32.56 × 169.65 × 176 | 64.05 g |
-| Panel | 30.65 × 158.47 × 176 | 32.84 g |
-| Elevon | 13.49 × 61.90 × 125 | 6.90 g |
-| Hatch | 4.91 × 100.40 × 90.98 | 5.56 g |
-| Servo cover | 7.14 × 21.20 × 21.20 | 0.28 g |
+| Center | 32.46 × 169.65 × 176 | 50.45 g |
+| Panel | 30.65 × 158.47 × 176 | 26.24 g |
+| Elevon | 18.23 × 63.60 × 125 | 6.77 g |
+| Hatch | 5.38 × 92.81 × 102.11 | 5.49 g |
+| Servo cover | 7.96 × 31.20 × 21.20 | 0.73 g |
 | Motor carrier | 22.8 × 22.8 × 18 | 2.95 g |
 | Grip | 38 × 12 × 12.72 | 2.93 g |
-| Horn | 11.88 × 14.60 × 2 | 0.16 g |
 
 Start with the paired [center](fit/center_root_fit.stl) and [panel](fit/left_root_fit.stl) joint samples, [servo sample](fit/servo_fit.stl) and [motor socket](fit/motor_socket_fit.stl). Check bead continuity, socket diameter, plug passage and a cured destructive joint test before a full print. The two 19 mm joint samples reproduce the actual seam. They cannot establish full-wing strength.
 
 - A 0.4 mm nozzle, variable-width walls and 0.20 mm layers are a starting experiment. Inspect each layer for the nominal 0.52 mm vertical skin allowance, 0.42 mm diagonal webs, socket walls and trailing edges. Vertical thickness is not constant normal thickness. Leave the modeled cavities hollow. Check solid fill in the hard points, especially the horns and motor plate.
 - The center has only 5.17 mm bed margin per end before a brim. Check actual purge and exclusion areas. Use a modest brim where space allows, slow tall layers and check wobble. Avoid automatic support trapped inside sealed cells.
-- The curved hatch return, strap bridges, motor wire entry, servo openings and rising tips need particular attention. Use accessible removable supports where needed. The hatch has only about 4.8 mm² initial contact in its supplied orientation and needs a brim or another adhesion strategy. The previous rectangular-bay breakaway fixture is incompatible and has been retired. No Bambu Studio slicing or physical print has been completed.
-- The model includes sealed hollow cells. Preserve the negative inner surfaces when importing. Do not separate the enclosed voids into positive parts. Verify a layer preview against the cutaway. Layer bonds cross the spanwise bending load. Prove a complete bonded spare under distributed load and torsion. The model estimates about 0.073 N·m per seam from aerodynamic lift at 1 g. This is no strength rating. Include maneuver, gust, launch and landing loads in a test plan.
+- The curved hatch return, servo clamp ribs, motor wire entry, servo openings and rising tips need particular attention. Use accessible removable supports where needed. The hatch has only about 8.1 mm² initial contact in its supplied orientation and needs a brim or another adhesion strategy. The previous rectangular-bay breakaway fixture is incompatible and has been retired. No Bambu Studio slicing or physical print has been completed.
+- The model includes sealed hollow cells. Preserve the negative inner surfaces when importing. Do not separate the enclosed voids into positive parts. Verify a layer preview against the cutaway. Layer bonds cross the spanwise bending load. Prove a complete bonded spare under distributed load and torsion. The model estimates about 0.068 N·m per seam from aerodynamic lift at 1 g. This is no strength rating. Include maneuver, gust, launch and landing loads in a test plan.
 
 ## Flight and energy budget
 
-The reference wing loading is **61.5 g/dm²**. This is a fast small wing. A comfortable hand launch with the full pack remains uncertain. Even assuming a maximum lift coefficient of 1.0, estimated stall speed is about 35 km/h. At 0.8 it is about 40 km/h. Neither maximum lift coefficient has been measured. Establish glide behavior and control authority with a lighter, correctly balanced test configuration first. Keep the propeller removed during setup. Verify failsafe, motor inhibit, radio range and control directions before any powered trial.
+The reference wing loading is **57.1 g/dm²**. This is a fast small wing. A comfortable hand launch with the full pack remains uncertain. Even assuming a maximum lift coefficient of 1.0, estimated stall speed is about 34 km/h. At 0.8 it is about 39 km/h. Neither maximum lift coefficient has been measured. Establish glide behavior and control authority with a lighter, correctly balanced test configuration first. Keep the propeller removed during setup. Verify failsafe, motor inhibit, radio range and control directions before any powered trial.
 
 For level flight the model uses lift = weight, drag coefficient = CD₀ + CL²/(π e AR), and battery power = drag × airspeed / overall drive efficiency + auxiliary load. At CL 0.52, sea-level density and 36 Wh nominal with 20% held back, the following are **sensitivity cases**, without launch, climb or changes in wind.
 
 | Surface and drive assumption | CD₀ | e | Drive efficiency | Aux | Total | Cruise |
 |---|---:|---:|---:|---:|---:|---:|
-| Clean, optimistic | .023 | .85 | 61% | 1.5 W | 8.50 W | 203 min |
-| Planning | .031 | .78 | 53% | 2 W | 11.85 W | 146 min |
-| Rough, lower efficiency | .045 | .70 | 42% | 3 W | 19.23 W | 90 min |
+| Clean, optimistic | .023 | .85 | 61% | 1.5 W | 7.76 W | 223 min |
+| Planning | .031 | .78 | 53% | 2 W | 10.81 W | 160 min |
+| Rough, lower efficiency | .045 | .70 | 42% | 3 W | 17.51 W | 99 min |
 
-For two hours the complete average electrical load must stay below 14.4 W. For three hours the ceiling is 9.6 W. The planning case needs 44.4 Wh rated for three hours even before adding battery mass. Record watts at trimmed cruise and integrate measured Wh over a complete flight. A lighter filament shifts the balance forward. A modeled 0.95 g/cm³ print would need the pack centered near X = 49.31, which conflicts with the current strap and receiver layout. Redesign retention before attempting that substitution.
+For two hours the complete average electrical load must stay below 14.4 W. For three hours the ceiling is 9.6 W. The planning case needs 40.5 Wh rated for three hours even before adding battery mass. Record watts at trimmed cruise and integrate measured Wh over a complete flight. A lighter filament shifts the balance forward. A modeled 0.95 g/cm³ print would need the pack centered near X = 52.64, which conflicts with the current pack and receiver layout. Redesign retention before attempting that substitution.
 
 ## Reproduce the checks
 
-Use Python 3.12 from the repository root. The build recreates all twelve part meshes and both joint samples. The packing step checks the 3MF ZIP/XML and reconstructed volumes. The assembly and viewer are derived from the same model.
+Use Python 3.12 from the repository root. The build recreates all ten part meshes and both joint samples. The packing step checks the 3MF ZIP/XML and reconstructed volumes. The assembly and viewer are derived from the same model.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -118,6 +123,6 @@ python source/wing_study.py
 
 [Mesh checks](evidence/mesh-checks.txt) · [Fixtures](evidence/fixtures.txt) · [Clearances](evidence/clearances.txt) · [Aerodynamics and balance](evidence/aero.txt) · [Viewer test](evidence/preview-check.txt)
 
-The clearance script checks 35 static solids, pack and servo insertion, a continuous annulus around six bores and 101 linkage positions per side. The static overlap threshold is 0.00001 mm³. Nominal gauges omit manufacturing tolerances, solder joints, moving wire loops, actual retaining clips and detailed clevis shapes. The viewer shows the rod and servo arm at neutral only.
+The clearance script checks 33 static solids, pack and servo insertion, a continuous annulus around six bores and 101 linkage positions per side. The static overlap threshold is 0.00001 mm³. Nominal gauges omit manufacturing tolerances, solder joints, moving wire loops, actual retaining clips and detailed clevis shapes. The viewer shows the rod and servo arm at neutral only.
 
 For the optional browser check, install Playwright and its Chromium browser, then run `python source/test_preview.py`. Set `CHROMIUM_EXECUTABLE` for a local browser. To regenerate the independent section sweep install `requirements-analysis.txt` and run `python source/screen_airfoil.py`.

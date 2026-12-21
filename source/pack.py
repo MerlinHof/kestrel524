@@ -59,11 +59,10 @@ data = {
 }
 from build import mesh, M, md, loft, mirror
 
-for name in ("01_center", "left_panel", "right_panel"):
-    m = S[name]
+for name, m in tr.load("preview.glb").geometry.items():
     s = M(md.Mesh64(np.array(m.vertices), np.array(m.faces, dtype=np.uint64)))
     slope = 0 if name == "01_center" else (0.055 if name == "left_panel" else -0.055)
-    if slope:
+    if name.endswith("_panel"):
         # Keep the section within the rising wing all the way to the cap.
         clip = loft(
             [
@@ -73,8 +72,20 @@ for name in ("01_center", "left_panel", "right_panel"):
             ]
         )
         cut = mesh(s ^ (clip if slope > 0 else mirror(clip)))
+    elif name.endswith("_elevon"):
+        from build import E0, E1, wing
+
+        # The integral horn would bias a simple bounding-box midpoint upward.
+        start, end = [wing.point(y, 0.90, 0)[2] for y in (E0, E1)]
+        slope = (end - start) / (E1 - E0)
+        normal = (0, slope if name.startswith("left") else -slope, -1)
+        cut = mesh(
+            s.trim_by_plane(normal, (slope * E0 - start) / np.linalg.norm(normal))
+        )
     else:
-        cut = mesh(s.trim_by_plane((0, 0, -1), -1))
+        height = 1 if name == "01_center" else np.mean(m.bounds[:, 2])
+        cut = mesh(s.trim_by_plane((0, 0, -1), -height))
+    assert 0 < cut.volume < m.volume and cut.is_volume, name
     data[name + "_section"] = [cut.vertices.round(4).tolist(), cut.faces.tolist()]
 os.makedirs("docs", exist_ok=True)
 open("docs/index.html", "w").write(

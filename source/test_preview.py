@@ -14,7 +14,8 @@ with sync_playwright() as p:
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.goto(Path("docs/index.html").resolve().as_uri())
     assert (
-        page.evaluate('Object.keys(parts).filter(k=>k.includes("_dowel_")).length') == 6
+        page.evaluate('Object.keys(parts).filter(k=>k.includes("_dowel_")).length')
+        == 12
     )
     frame = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
     page.get_by_role("button", name="Explode").click()
@@ -29,18 +30,25 @@ with sync_playwright() as p:
     page.locator("#surface").select_option("xray")
     xray = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
     assert xray != solid
-    page.locator("#surface").select_option("wire")
-    assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") not in [solid, xray]
-    page.locator("#surface").select_option("solid")
+    assert page.locator("#surface option").all_text_contents() == [
+        "Solid",
+        "X-ray",
+        "Cutaway",
+    ]
+    assert page.evaluate(
+        'Object.keys(parts).filter(k=>k.endsWith("_section")).length*2===Object.keys(parts).length'
+    )
     page.get_by_role("button", name="Explode").click()
     page.get_by_role("button", name="Center", exact=True).click()
-    page.locator("#cut").click()
+    page.locator("#surface").select_option("cut")
+    page.get_by_role("button", name="Lift lids").click()
     cut = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
     page.locator("canvas").screenshot(path="docs/grid.png")
     page.locator("#kit").click()
     assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") != cut
     page.locator("canvas").screenshot(path="docs/cutaway.png")
-    page.locator("#cut").click()
+    page.locator("#surface").select_option("solid")
+    page.get_by_role("button", name="Lift lids").click()
     page.locator("#mount").click()
     page.get_by_role("button", name="Explode").click()
     page.locator("canvas").screenshot(path="docs/mount.png")
