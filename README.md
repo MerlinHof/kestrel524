@@ -183,36 +183,37 @@ R20 adds 12.34 g of modeled PLA relative to R19 after thickening the walls and t
 
 ## Reproduce the checks
 
-Use Python 3.12 from the repository root. The build recreates all eleven part meshes and four joint samples. The packing step checks the 3MF ZIP/XML and reconstructed volumes. The assembly and viewer are derived from the same model.
+Use Python 3.12. Install the pinned build dependencies once, then run the single entry point from the repository root:
 
 ```sh
 python -m pip install -r requirements.txt
-python source/build.py
-python source/check_nose.py
-python source/fixtures.py
-python source/verify.py
-python source/pack.py
-python source/wing_study.py
-python source/bed.py
-python source/drawing.py
-python -m pip install -r requirements-analysis.txt
-python source/r13.py
-python source/endurance.py
-python source/balance.py evidence/reference-mass.csv
+python build.py
 ```
+
+This regenerates the eleven print meshes, fit fixtures, 3MF archives, offline viewer and technical drawing; checks the exported nose, geometry, clearances and print envelope; and stops immediately if a step fails. It uses the same source modules as before and does not change design parameters. You can also invoke it from another working directory by supplying the path to `build.py`.
+
+Optional modes:
+
+| Command | Purpose |
+|---|---|
+| `python build.py --dry-run` | List the ordered steps without changing files |
+| `python build.py --analysis` | Build and repeat the documented analytical studies |
+| `python build.py --test` | Build and run the numerical and browser regression tests |
+| `python build.py --all` | Run both optional groups after the build |
+
+For analysis and tests, install the additional dependencies once:
+
+```sh
+python -m pip install -r requirements-analysis.txt -r requirements-validation.txt
+python -m playwright install chromium
+python build.py --all
+```
+
+Individual scripts remain available under `source/` for targeted work. The entry point does not install dependencies, commit files or push to GitHub automatically.
 
 [Mesh checks](evidence/mesh-checks.txt) · [Fixtures](evidence/fixtures.txt) · [Clearances](evidence/clearances.txt) · [Aerodynamics and balance](evidence/aero.txt) · [Viewer test](evidence/preview-check.txt)
 
 The clearance script checks 48 static solids, pack and servo insertion, a continuous annulus around nine bores and 101 linkage positions per side. It also checks the actual exported STL envelope and an independent circle/sphere linkage calculation. [Shared design inputs](source/design.py) supply the production geometry, reference equipment, print envelope and viewer surface metadata. 3MF ZIP timestamps are fixed so an identical build can produce identical archives. The static overlap threshold is 0.00001 mm³. Nominal gauges omit manufacturing tolerances, solder joints, moving wire loops, actual retaining clips and detailed clevis shapes. The viewer solves the arm angle at fixed pushrod length as the elevon moves. Explode hides the disconnected rods.
-
-To run the regression suite, install `requirements-analysis.txt` and
-`requirements-validation.txt`, then run:
-
-```sh
-python -m pytest -q source/test_aero.py source/test_balance.py source/test_linkage_reference.py source/test_optimization.py
-python -m playwright install chromium
-python source/test_preview.py
-```
 
 Set `CHROMIUM_EXECUTABLE` for a local browser. The included GitHub Actions
 workflow runs the checks, repeats packaging and runs the offline viewer test.

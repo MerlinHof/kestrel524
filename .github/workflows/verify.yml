@@ -25,14 +25,9 @@ jobs:
             requirements*.txt
       - run: python -m pip install -r requirements-analysis.txt -r requirements-validation.txt
       - name: Independent solver and ledger cases
-        run: python -m pytest -q source/test_aero.py source/test_balance.py source/test_linkage_reference.py source/test_optimization.py
+        run: python -m pytest -q source/test_aero.py source/test_balance.py source/test_linkage_reference.py source/test_optimization.py source/test_build_entry.py
       - name: Regenerate and verify the actual exported airframe
-        run: |
-          python source/build.py
-          python source/check_nose.py
-          python source/fixtures.py
-          python source/verify.py
-          python source/pack.py
+        run: python build.py
       - name: Check repeat packaging is byte-identical
         run: |
           sha256sum 3MF/*.3mf Assembly_reference.3mf docs/index.html > "$RUNNER_TEMP/kestrel-pack.sha"
