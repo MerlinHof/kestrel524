@@ -1,5 +1,5 @@
 """Measure print-plane skin on the exported STL, independently of slicer paths."""
-from design import PRINT_WALL_MM
+from design import PRINT_WALL_MM, SEAM_CAP_MM, DOWEL_BORE_DEPTH_MM
 from pathlib import Path
 import sys
 import manifold3d as md
@@ -31,6 +31,14 @@ def inspect(path):
     mesh = md.Manifold(md.Mesh64(np.array(part.vertices), np.array(part.faces,dtype=np.uint64)))
     assert mesh.status() == md.Error.NoError
     panel = path.stem.endswith('panel')
+    # Probe both faces of each transverse dowel diaphragm in bed coordinates.
+    d = DOWEL_BORE_DEPTH_MM + 1.25
+    half = SEAM_CAP_MM / 2
+    for z in ([d] if panel else [d, part.extents[2]-d]):
+        areas = [mesh.slice(z+u).area() for u in (-half-.02,-half+.02,half-.02,half+.02)]
+        a,b,c,e = areas
+        assert min(b,c) > max(a,e)+8, (path,z,areas)
+        print(path, 'diaphragm at', z, 'mm, outer/inner/inner/outer areas mm²', np.round(areas,2))
     sign = 1 if path.stem.startswith('left') else -1
     # Skip the lens aperture and solid tip. Check at layer midplanes.
     values = [(i, gauge(mesh, i*.2+.1, sign))

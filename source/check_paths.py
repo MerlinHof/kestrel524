@@ -53,11 +53,11 @@ if __name__ == '__main__':
     part,old,new = sys.argv[1:]
     a,b = audit(old,part),audit(new,part)
     assert a.keys()==b.keys()
-    with open(f'evidence/r19-{part}-paths.csv','w',newline='') as f:
+    with open(f'evidence/r20-{part}-paths.csv','w',newline='') as f:
         writer=csv.writer(f,lineterminator='\n')
-        writer.writerow(['layer_z_mm','R18_uninterrupted_depth_mm','R19_uninterrupted_depth_mm'])
+        writer.writerow(['layer_z_mm','R18_uninterrupted_depth_mm','R20_uninterrupted_depth_mm'])
         writer.writerows([z,round(a[z],3),round(b[z],3)] for z in a)
-    for name,q in [('R18',a),('R19',b)]:
+    for name,q in [('R18',a),('R20',b)]:
         misses=[k for k,v in q.items() if v<2]
         print(part,name,len(q)-len(misses),'/',len(q),'pass. First exceptions',misses[:24])
     assert min(b.values()) >= 2, part

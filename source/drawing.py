@@ -6,7 +6,7 @@ mesh = tr.load("layout.glb").geometry["03_motor"]
 svg = ['''<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="510" viewBox="0 0 1120 510">
 <rect width="1120" height="510" fill="#eff5f5" rx="22"/>
 <g font-family="DejaVu Sans, sans-serif" fill="#153841" text-anchor="middle">
-<text x="560" y="40" font-weight="bold" font-size="18" letter-spacing="3">KESTREL 620   /   R19     •     MOTOR CARRIER</text>
+<text x="560" y="40" font-weight="bold" font-size="18" letter-spacing="3">KESTREL 620   /   R20     •     MOTOR CARRIER</text>
 <path stroke="#b4caca" d="M560 75V470"/>''']
 for cx,station,side,title,label in [(280,157,1,'Airframe face','9 × 9 mm motor pattern   ·   Ø1.90'),
                                     (840,161,-1,'Motor face','20 × 17 mm carrier pattern   ·   Ø2.20')]:

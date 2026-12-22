@@ -15,12 +15,12 @@ for label, w in [
             B=264, slope=0.44, tip=17, ref=0.009, wash=2.2, thickness=0.115, wide=True
         ),
     ),
-    ("R19", wing),
+    ("R20", wing),
 ]:
     for n, k in [(26, 4), (32, 8), (42, 8)]:
-        r = study(w, cl, n=n, k=k, cg=CG if label == "R19" else 86)
+        r = study(w, cl, n=n, k=k, cg=CG if label == "R20" else 86)
         print(label, n, k, {key: round(float(v), 5) for key, v in r.items()})
-print("R19 static margin percent", round(100 * (r["NP"] - CG) / wing.mac, 2))
+print("R20 static margin percent", round(100 * (r["NP"] - CG) / wing.mac, 2))
 for lift in (0.35, 0.45, 0.52, 0.60):
     t = study(wing, lift, n=32, k=8, cg=CG)
     print(
