@@ -13,7 +13,7 @@ def endurance():
     tables = {s.name: polar_table(s, True) for s in sections}
     base = tables["R10"]  # Historical name of the current printed section law.
     rows = [evaluate(Candidate(s), tables[s.name], base, 42, 8) for s in sections]
-    write("r17-sections.csv", rows)
+    write("r18-sections.csv", rows)
     wing = current_wing()
     grid = lattice(wing, 42, 8)
     rows = []
@@ -26,7 +26,7 @@ def endurance():
                              alpha=trim["alpha"], trim_deg=trim["up"],
                              pack_wh=wh, watts=power, cruise_min=60*available/power,
                              three_hour_ceiling_w=available/3))
-    write("r17-energy.csv", rows)
+    write("r18-energy.csv", rows)
 
 
 if __name__ == "__main__":

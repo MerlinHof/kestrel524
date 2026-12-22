@@ -1,4 +1,4 @@
-"""Kestrel R17. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R18. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -272,7 +272,7 @@ def rib_windows():
                 tool = tool.transform(((1,0,0,0),(0,1,0,0),(slope,0,1,0)))
                 cuts.append(tool.rotate((0,0,45)).translate((x,y,mid[10])))
                 break
-    save("r17-webs.csv", candidates)
+    save("r18-webs.csv", candidates)
     print("Rib window tools", 2*len(cuts), flush=True)
     return both(union(cuts))
 
@@ -461,10 +461,7 @@ def aircraft(solid_webs=False):
     outer = loft([section(y) for y in ys], poles=[wing.point(y, 0.5) for y in (-B, B)])
     hollow = loft([section(y, True) for y in ys if abs(y) <= B - 2.9], offset=True)
     grid = lattice() if solid_webs else lattice() - rib_windows()
-    # Keep rib intersections off the return arc of the one-bead nose.
-    # Web ends still meet both skins, aft of the turn. No extra front spar.
-    nose = Polygon([(-2,-B), *[(le(y)+3.6,y) for y in ys], (-2,B)])
-    grid -= mask(nose, -32, 55)
+    # Extend the lattice to the entire outer skin, including the leading edge.
     # Hardpoints are local bearing surfaces. The only internal frame is the lattice.
     # Integral side stops and two end towers form each servo cradle.
     cradle = box(86.7, 108.9, 52.0, 74.4, -3.45, 4.7) - box(
