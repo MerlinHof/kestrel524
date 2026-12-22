@@ -7,7 +7,7 @@ PRINT_ENVELOPE_MM = (180, 180, 180)
 PRINT_WALL_MM = 0.42
 SEAM_CAP_MM = PRINT_WALL_MM
 HINGE_FACE_MM = PRINT_WALL_MM  # Normal to the fixed-wing hinge recess.
-DOWEL_BORE_DEPTH_MM = 18.0  # Per side of each seam.
+DOWEL_BORE_DEPTH_MM = 28.0  # Per side of each seam.
 DOWEL_COLLAR_DEPTH_MM = DOWEL_BORE_DEPTH_MM + 2.0
 DOWEL_COUPON_DEPTH_MM = DOWEL_COLLAR_DEPTH_MM + 1.0
 AIRFRAME_STEMS = ("right_panel", "right_center", "left_center", "left_panel")
@@ -41,7 +41,7 @@ ARM_BALL = (*ARM_PIVOT[:2], ARM_PIVOT[2] + ARM_RADIUS_MM)
 # Bounds are x/X, y/Y, z/Z, as in the CAD box constructor. These are
 # clearance gauges rather than vendor-certified fit guarantees.
 HARDWARE_BOXES = {
-    "pack": (24.75, 70.75, -38.55, 37.45, -11, 12.5),
+    "pack": (23.43, 69.43, -38.55, 37.45, -11, 12.5),
     "camera": (4.5, 18.5, -7, 7, -6, 8),
     "receiver": (72, 87, 9, 35, -11, -3),
     "esc": (89, 107, -15, 15, -11, -2),
@@ -49,7 +49,7 @@ HARDWARE_BOXES = {
 # Modeled masses and explicitly documented CG assumptions, not measurements.
 HARDWARE_BUDGET = {
     "2S": (160, round(sum(HARDWARE_BOXES["pack"][:2]) / 2, 2)),
-    "motor and prop": (17, 170.75),
+    "motor and prop": (17, 173),
     "ESC and BEC": (8, 98),
     "servo pair": (8.2, SERVO_CENTER_X),
     "camera": (5, sum(HARDWARE_BOXES["camera"][:2]) / 2),

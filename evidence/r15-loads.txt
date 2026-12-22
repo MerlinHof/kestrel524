@@ -1,0 +1,9 @@
+3g half-wing root V, M: (np.float64(5.297399999999999), np.float64(688.1299034455732)) outboard seam: (np.float64(2.1062789380698406), np.float64(129.5966592587019))
+graded four sections g 108.11946349814825
+step mm 2 peak nominal bending MPa 1.351420201324878 deflection at 270 mm 0.9944419760210165
+step mm 1 peak nominal bending MPa 1.3280412623428857 deflection at 270 mm 0.9962540680142338
+solid four sections g 111.50494736204729
+step mm 2 peak nominal bending MPa 1.351420215805533 deflection at 270 mm 0.9897884547102215
+step mm 1 peak nominal bending MPa 1.328041266013613 deflection at 270 mm 0.9916277924103634
+torsion model, deg 0.12057712337829972 max shear MPa 0.09806927617691479
+fine web cases 52 max abs stiffness delta % 6.5271846473111905 max VM99 MPa 4.348068535836348 max slip mm 0.06329261450885834 below stiffness floor 0

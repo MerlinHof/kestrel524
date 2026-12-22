@@ -19,7 +19,7 @@ ALPHA = np.arange(-8., 13.01, .25)
 TRANSITIONS = {"smooth": (8., 1.), "early": (3., .15)}
 RHO, G, NU = 1.225, 9.80665, 1.5e-5
 PACK_G = HARDWARE_BUDGET["2S"][0]
-MASS_G, CG = 353.23, TARGET_CG_MM
+MASS_G, CG = 358.69, TARGET_CG_MM
 LIFT_CASES = (.36, .44, .52, .60)
 GRID = ((14,4), (26,4), (32,8), (42,8), (58,12))
 LIMITS = dict(min_margin=.04, max_margin=.10, trim_deg=5., max_alpha_deg=11.,

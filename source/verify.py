@@ -55,13 +55,22 @@ for label, J, adjacent in zip(("right", "mid", "left"), SEAMS, zip(AIRFRAME_STEM
             return cylinder(J - (DOWEL_BORE_DEPTH_MM - .02), J + (DOWEL_BORE_DEPTH_MM - .02), r, "y", x, z)
 
         assert (gauge(1.15) ^ pair).volume() < 1e-5
-        assert ((gauge(2.40) - gauge(1.30)) - pair).volume() < 1e-5
+        assert ((gauge(2.06) - gauge(1.30)) - pair).volume() < 1e-5
         # A blind end must remain in both the panel and center.
         for direction in (-1, 1):
             y = J + direction * DOWEL_BORE_DEPTH_MM
             lo, hi = sorted((y + direction * .02, y + direction * 1.95))
             stop = cylinder(lo, hi, 1.15, "y", x, z)
             assert (stop - pair).volume() < 1e-5, (label, i, direction)
+            # Probe a continuous band through the blind end and into the
+            # chordwise rib on the side clear of the equipment bay.
+            rib_y = y + direction*1.25
+            dx = -4 if label=="mid" and i==1 else 4
+            x0,x1 = sorted((x,x+dx))
+            bridge = box(x0,x1,rib_y-.18,rib_y+.18,z-.34,z+.34)
+            assert (bridge-pair).volume()<1e-5, (label,i,direction,"end rib")
+            land = cylinder(lo,hi,2.45,"y",x,z)
+            assert (land-pair).volume()<1e-5,(label,i,direction,"full end land")
         print(label, i, "clear bore, blind ends and continuous collar verified")
 for name, side in [("left", 1), ("right", -1)]:
     panel = V[name + "_panel"] + V[name + "_center"]
@@ -142,11 +151,12 @@ for name, original in layout.items():
     if name == "03_motor":
         # In float32 GLB, X=156.6 rounds up 0.0000061 mm.
         # Check both flat faces before recovering the exact nominal planes.
-        for x in (156.6,159.75):
+        planes = [156.6,158.85,159.75,162.]
+        for x in planes:
             face = np.abs(comparison.vertices[:,0]-x)<8e-6
             assert face.any()
             comparison.vertices[face,0] = x
-        assert np.isin(comparison.vertices[:,0], [156.6,159.75]).all()
+        assert np.isin(comparison.vertices[:,0], planes).all()
     assert printable.is_volume and np.isclose(printable.volume, comparison.volume, rtol=2e-6), name
     assert np.all(printable.bounds[0] >= -1e-6), (name, printable.bounds)
     assert np.all(printable.bounds[1] <= np.asarray(PRINT_ENVELOPE_MM) + 1e-6), (name, printable.bounds)
@@ -235,8 +245,8 @@ for shift in range(0, 16):
     assert (V["03_motor"].translate((shift, 0, 0)) ^ center).volume() < 1e-5
 for y in [-4.5, 4.5]:
     for z in [-4.5, 4.5]:
-        assert (cylinder(143, 156.59, 1.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-5
-assert abs(S["03_motor"].extents[0]-3.15)<.001
+        assert (cylinder(143, 158.84, 2.15, "x", y, z) ^ V["03_motor"]).volume() < 1e-5
+assert abs(S["03_motor"].extents[0]-5.4)<.001
 assert (cylinder(154.5,156.59,8.5,"x") ^ center).volume() < 1e-5
 from build import CORNERS
 for y, z in CORNERS:
@@ -246,6 +256,7 @@ for y, z in CORNERS:
     assert ((axial(149.1,156.5,2.55)-axial(149,157,1.0))-center).volume() < 1e-5
     assert (axial(148.1,148.95,.95)-center).volume() < 1e-5
     assert (axial(156.7,160,1.07) ^ V["03_motor"]).volume() < 1e-5
+    assert (axial(159.76,162,2.16) ^ V["03_motor"]).volume() < 1e-5
     assert (axial(159.76,182,2.05) ^ (V["03_motor"]+V["motor_can"]+V["motor_lead"])).volume() < 1e-5
 print("Carrier insertion, four blind pilots, boss walls, through bores and driver paths clear.")
 
@@ -258,7 +269,7 @@ for label, J, adjacent in zip(("right", "mid", "left"), SEAMS, zip(AIRFRAME_STEM
             lo,hi = sorted((J + .3*d, J + (DOWEL_COLLAR_DEPTH_MM-.1)*d))
             ring = cylinder(lo,hi,3.2,"y",x,z) - cylinder(lo,hi,2.60,"y",x,z)
             assert (ring ^ V[part]).volume() > .2, (label, part, i)
-print("All 18 collar halves attach to their frame.")
+print("All 18 collar halves have closed ends integrated into transverse ribs.")
 
 
 # Read actual triangles from the exported build orientations.

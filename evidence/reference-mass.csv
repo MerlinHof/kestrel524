@@ -1,7 +1,7 @@
 component,mass_g,x_mm
-printed R14 frame,131.03,117.08
-battery,160,47.75
-motor and prop,17,170.75
+printed R15 frame,136.49,117.05
+battery,160,46.43
+motor and prop,17,173
 ESC and BEC,8,98
 servo pair,8.2,97.8
 camera,5,11.5
