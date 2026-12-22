@@ -138,7 +138,16 @@ for name, side in [("left", 1), ("right", -1)]:
 layout = tr.load("layout.glb").geometry
 for name, original in layout.items():
     printable = tr.load(Path("STL") / f"{name}.stl")
-    assert printable.is_volume and np.isclose(printable.volume, original.volume, rtol=2e-6), name
+    comparison = original.copy()
+    if name == "03_motor":
+        # In float32 GLB, X=156.6 rounds up 0.0000061 mm.
+        # Check both flat faces before recovering the exact nominal planes.
+        for x in (156.6,159.75):
+            face = np.abs(comparison.vertices[:,0]-x)<8e-6
+            assert face.any()
+            comparison.vertices[face,0] = x
+        assert np.isin(comparison.vertices[:,0], [156.6,159.75]).all()
+    assert printable.is_volume and np.isclose(printable.volume, comparison.volume, rtol=2e-6), name
     assert np.all(printable.bounds[0] >= -1e-6), (name, printable.bounds)
     assert np.all(printable.bounds[1] <= np.asarray(PRINT_ENVELOPE_MM) + 1e-6), (name, printable.bounds)
     assert abs(printable.bounds[0, 2]) < 1e-6, (name, printable.bounds)
@@ -163,13 +172,38 @@ assert len(cells) > 500 and max(cells) < 30
 print(
     "Planar grid generator:", len(cells), "closed cells, maximum %.4f mm" % max(cells)
 )
-for n, m in layout.items():
-    spans = [pdist(c.vertices[:, :2]).max() for c in m.split() if c.volume < 0]
-    if spans:
-        assert max(spans) < 30
-        print(
-            n, len(spans), "enclosed voids, largest projected span %.4f mm" % max(spans)
-        )
+# Neighboring voids now communicate. Test the web openings and flanges
+# directly on the exported model instead of bounding the whole air cavity.
+from build import rib_windows, CG, PHASE
+from design import HARDWARE_BUDGET, TARGET_CG_MM
+from balance import summarize
+opened = 0
+for window in rib_windows().decompose():
+    x,y,z = np.asarray(window.bounding_box()).reshape(2,3).mean(axis=0)
+    # A crossing is more than 10 mm from the tool center.
+    sign = 1 if abs((x-y-PHASE)/PITCH-round((x-y-PHASE)/PITCH))<.001 else -1
+    def across(height):
+        return airframe.ray_cast((x-.48,y+sign*.48,height),(x+.48,y-sign*.48,height))
+    if not across(z):
+        opened += 1
+        for direction in (-1,1):
+            surface = surf(x,y,direction)
+            assert across(surface-direction*.95), (x,y,z,surface)
+print(opened,"through windows with upper and lower web material at midspan")
+assert opened >= 100
+for y in (-26,26):
+    hits = center.ray_cast((CG,y,-16),(CG,y,-11))
+    assert len(hits)>=2 and abs(hits[0].position[2]+12.73)<.02
+    for side in (-1,1):
+        edge = center.ray_cast((CG+side*1.1,y,-16),(CG+side*1.1,y,-11))
+        assert abs(edge[0].position[2]+13)<.01
+frame = tr.util.concatenate(list(layout.values()))
+ledger = [("frame",frame.volume*.00124,frame.center_mass[0])]
+ledger += [("battery" if name=="2S" else name,m,x) for name,(m,x) in HARDWARE_BUDGET.items()]
+mass,cg,needed = summarize(ledger,TARGET_CG_MM)
+assert abs(cg-CG)<.02 and abs(needed-S["pack"].center_mass[0])<.05
+print("Belly dimples at X %.2f and Y ±26. Budget %.2f g, CG %.3f, pack X %.3f" %
+      (CG,mass,cg,needed))
 floor = center.trim_by_plane((0, 0, -1), 11.54).project()
 missing = (mask(bay).project() - floor).area()
 print("Bay projection %.2f mm2, missing floor %.6f mm2" % (bay.area, missing))
@@ -196,12 +230,14 @@ for y in [E0, (E0 + E1) / 2, E1]:
             )
         ],
     )
-# Insert bare keyed motor carrier along X, then check four independent driver paths.
+# Insert flat carrier along X, then check four independent driver paths.
 for shift in range(0, 16):
     assert (V["03_motor"].translate((shift, 0, 0)) ^ center).volume() < 1e-5
 for y in [-4.5, 4.5]:
     for z in [-4.5, 4.5]:
-        assert (cylinder(143, 160.55, 1.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-5
+        assert (cylinder(143, 156.59, 1.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-5
+assert abs(S["03_motor"].extents[0]-3.15)<.001
+assert (cylinder(154.5,156.59,8.5,"x") ^ center).volume() < 1e-5
 from build import CORNERS
 for y, z in CORNERS:
     def axial(a,b,r):
@@ -240,7 +276,7 @@ for n in [*AIRFRAME_STEMS, "left_elevon", "right_elevon"]:
         assert face > core + 8
 for y in [-4.5, 4.5]:
     for z in [-4.5, 4.5]:
-        assert (cylinder(160, 164, 0.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-6
+        assert (cylinder(156, 161, 0.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-6
 for y in (RECESS_Y, RECESS_END):
     d = -1 if y == RECESS_Y else 1
     for name in ("left_panel","right_panel"):

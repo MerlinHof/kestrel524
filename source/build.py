@@ -1,4 +1,4 @@
-"""Kestrel R13. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R14. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -194,6 +194,53 @@ WIDTH = PRINT_WALL_MM
 PHASE = 3.23
 
 
+def rib_windows():
+    """One rounded opening between crossings. Only cut the grid, never the skins."""
+    cuts = []
+    # x - y = phase + i*pitch. Crossings at multiples of half pitch in Y.
+    # Mirror the finished tool set for the other family of ribs.
+    for i in range(-12, 17):
+        for j in range(-19, 19):
+            y = (j + .5)*PITCH/2
+            x = PHASE + i*PITCH + y
+            if abs(y) < 16 or abs(y) > wing.T-5 or min(abs(y-k) for k in SEAMS)<7:
+                continue
+            if not le(y)+7 < x < te(y)-6:
+                continue
+            if (abs(y)<58 and x<113) or (abs(y)<25 and x>123):
+                continue
+            if 49<abs(y)<86 and 76<x<118:
+                continue
+            # Find a continuous run of full-depth web away from the LE and
+            # hinge. The chord of each ellipse follows the local camber.
+            def limits(t):
+                X,Y = x+t/sqrt(2), y+t/sqrt(2)
+                if X < le(Y)+3 or X > te(Y)-4:
+                    return None
+                if abs(Y)>RECESS_Y-1 and X>hx(Y)-2:
+                    return None
+                return surf(X,Y,-1)+1.85, surf(X,Y)-1.85
+            for radius in (8.35, 6.0, 4.0):
+                bounds = [limits(t) for t in np.linspace(-radius,radius,21)]
+                if None in bounds:
+                    continue
+                bottom,top = np.array(bounds).T
+                # Slope the major axis with the section. Keep continuous
+                # upper/lower flanges and at least 4.5 mm between windows.
+                mid = (bottom+top)/2
+                slope = (mid[-1]-mid[0])/(2*radius)
+                axis = mid[10]+slope*np.linspace(-radius,radius,21)
+                height = min(min(top-axis),min(axis-bottom),radius)
+                if height < 1.25:
+                    continue
+                tool = cylinder(-.6,.6,1).scale((radius,1,height))
+                tool = tool.transform(((1,0,0,0),(0,1,0,0),(slope,0,1,0)))
+                cuts.append(tool.rotate((0,0,45)).translate((x,y,mid[10])))
+                break
+    print("Rib window tools", 2*len(cuts), flush=True)
+    return both(union(cuts))
+
+
 def lattice():
     # Extrude a planar union once, before clipping against any part.
     strips = []
@@ -253,10 +300,10 @@ def both(s):
 def motor_route(radius):
     # Radial exit turns through a carrier notch into the covered spine.
     points = [
-        (165.6, 0, 10.2),
-        (165.6, 0, 12.4),
-        (164, 0, 13.8),
-        (162, 0, 13.5),
+        (162.35, 0, 10.2),
+        (162.35, 0, 12.4),
+        (161, 0, 13.8),
+        (160, 0, 13.5),
         (159, 0, 10),
         (157, 0, 8.95),
         (113, 0, 8.95),
@@ -353,7 +400,7 @@ def aircraft():
     ys = np.r_[-ys[:0:-1], ys]
     outer = loft([section(y) for y in ys], poles=[wing.point(y, 0.5) for y in (-B, B)])
     hollow = loft([section(y, True) for y in ys if abs(y) <= B - 2.9])
-    grid = lattice()
+    grid = lattice() - rib_windows()
     # Hardpoints are local bearing surfaces. The only internal frame is the lattice.
     # Integral side stops and two end towers form each servo cradle.
     cradle = box(86.7, 108.9, 52.0, 74.4, -3.45, 4.7) - box(
@@ -362,7 +409,7 @@ def aircraft():
     cradle -= box(83.45, 112.15, 67.75, 69.75, -2.47, 6.45)
     cradle -= box(98.4, 105.8, 72.8, 75.0, -2.47, 6.45)
     seats = both(cradle)
-    socket = box(143, 158, -6.8, 6.8, -6, 6)
+    head_space = cylinder(154.35, 158, 8.65, "x")
     # Taper the four load paths into the fairing. Leave the underside closed.
     mounts = union([M.batch_hull([
         cylinder(136, 137, 1.8, "x", .67*y, .62*z),
@@ -371,11 +418,10 @@ def aircraft():
     hard = union(
         [
             seats,
-            box(112, 157, -3.25, 3.25, 6.10, 17),
-            socket,
+            box(112, 157, -3.0, 3.0, 6.10, 11.8),
 
             box(0, 14, -9, 9, -8, 10),
-            box(154, 158, -12, 12, -16, 16),
+            box(153.8, 158, -12, 12, -16, 16),
         ]
     )
     skin = outer - hollow
@@ -456,7 +502,7 @@ def aircraft():
         cylinder(-2, 6, 6.6, "x", 0, 1),
         box(109, 158, -2.4, 2.4, 6.7, 11.2),
         box(156.6, 170, -12.1, 12.1, -19, 20),
-        box(144.7, 160, -5.25, 5.25, -4.25, 4.25),
+        head_space,
         corner_bores(149, 160, SCREW),
         both(recess_strip(recess_y, recess_end)),
     ])
@@ -470,14 +516,14 @@ def aircraft():
     body -= box(4, 21, -8.1, 8.1, -7.1, 9.1)
     body -= cylinder(-2, 6, 6.6, "x", 0, 1)
     body -= both(recess_strip(recess_y, recess_end))
-    # End the fairing at the thrust shoulder. The keyed pocket takes torque.
+    # End the fairing at the thrust shoulder. The four screws carry torque.
     body -= box(156.6, 170, -12.1, 12.1, -19, 20)
-    body -= box(144.7, 160, -5.25, 5.25, -4.25, 4.25)
+    body -= head_space
     body -= corner_bores(149, 160, SCREW)
     for x, y in [(CG, 26), (CG, -26), (30, 0), (96, 0)]:
         body -= M.sphere(1.65, 24).translate((x, y, -14.38))
 
-    # Elevons share the exact same globally phased lattice.
+    # Keep the thin elevon webs solid. The tools stop before the hinge.
     def core(y):
         return [
             (t, y, surf(t, y, d) - d * PRINT_WALL_MM)
@@ -541,29 +587,21 @@ if __name__ == "__main__":
     add("02_hatch", hatch, "X")
     add("left_cover", lid)
     add("right_cover", mirror(lid), "Y")
-    plate = (
-        cylinder(156.75, 163, 11.4, "x")
-        - cylinder(157.85, 160.6, 9.25, "x")
-        - cylinder(157.8, 164, 3.1, "x")
-    )
+    # Single flat flange with continuous material between bolt patterns.
+    plate = M.batch_hull([cylinder(156.6,159.75,11.4,"x")] + [
+        cylinder(156.6,159.75,2.65,"x",y,z) for y,z in CORNERS])
+    # Side scallops clear the trailing edge beside the four mounting pads.
+    plate -= both(cylinder(155,161,6,"x",17.5,0))
+    plate -= cylinder(155,161,3.1,"x")
     for y in (-4.5, 4.5):
         for z in (-4.5, 4.5):
-            plate -= cylinder(157.8, 164, SCREW, "x", y, z)
-    plate = (plate + box(145, 157, -5, 5, -4, 4))
+            plate -= cylinder(155,161,SCREW,"x",y,z)
+            hardware[f"bolt_{y}_{z}"] = cylinder(154.6,156.59,1.9,"x",y,z)
     for i, (y, z) in enumerate(CORNERS):
-        plate += M.batch_hull([
-            cylinder(156.60, 159.75, 2.65, "x", y, z),
-            cylinder(156.60, 159.75, 2.65, "x", .81*y, .81*z)
-        ])
-        # Pilot core and head gauges. The thread cuts into the pilot wall.
         hardware[f"corner_{i}"] = (cylinder(149.75, 159.75, .90, "x", y, z)
                                    + cylinder(159.75, 161.45, 1.9, "x", y, z))
-    for y in (-4.5, 4.5):
-        for z in (-4.5, 4.5):
-            plate -= cylinder(144, 160.6, 2.1, "x", y, z)
     plate -= box(156, 164, -2.4, 2.4, 6.7, 16)
     plate -= corner_bores(155, 164, 1.1)
-    plate -= corner_bores(159.75, 164, 2.15)
     add("03_motor", plate, "X")
     split_and_socket(body, outer, keepout)
     outline = np.array(
@@ -617,9 +655,9 @@ if __name__ == "__main__":
         lens=cylinder(-1, 4.5, 5.8, "x", 0, 1),
         receiver=box(*HARDWARE_BOXES["receiver"]),
         esc=box(*HARDWARE_BOXES["esc"]),
-        motor_lead=motor_route(1.95) - cylinder(162, 170, 10.15, "x"),
-        motor_can=cylinder(163.2, 181, 10, "x"),
-        prop_disc=cylinder(182, 185, 63.5, "x"),
+        motor_lead=motor_route(1.95) - cylinder(159.8, 170, 10.15, "x"),
+        motor_can=cylinder(159.95, 177.75, 10, "x"),
+        prop_disc=cylinder(178.75, 181.75, 63.5, "x"),
     )
     Path("viewer-geometry.json").write_text(
         json.dumps(

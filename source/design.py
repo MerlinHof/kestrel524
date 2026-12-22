@@ -41,7 +41,7 @@ ARM_BALL = (*ARM_PIVOT[:2], ARM_PIVOT[2] + ARM_RADIUS_MM)
 # Bounds are x/X, y/Y, z/Z, as in the CAD box constructor. These are
 # clearance gauges rather than vendor-certified fit guarantees.
 HARDWARE_BOXES = {
-    "pack": (22, 68, -38, 38, -11, 12.5),
+    "pack": (24.75, 70.75, -38.55, 37.45, -11, 12.5),
     "camera": (4.5, 18.5, -7, 7, -6, 8),
     "receiver": (72, 87, 9, 35, -11, -3),
     "esc": (89, 107, -15, 15, -11, -2),
@@ -49,7 +49,7 @@ HARDWARE_BOXES = {
 # Modeled masses and explicitly documented CG assumptions, not measurements.
 HARDWARE_BUDGET = {
     "2S": (160, round(sum(HARDWARE_BOXES["pack"][:2]) / 2, 2)),
-    "motor and prop": (17, 174),
+    "motor and prop": (17, 170.75),
     "ESC and BEC": (8, 98),
     "servo pair": (8.2, SERVO_CENTER_X),
     "camera": (5, sum(HARDWARE_BOXES["camera"][:2]) / 2),
