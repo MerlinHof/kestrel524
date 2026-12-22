@@ -1,0 +1,8 @@
+R18/left_center.stl 725 sections, minimum 0.35816 mm at Z 68.9 mm
+R18/left_panel.stl 755 sections, minimum 0.35885 mm at Z 151.9 mm
+R18/right_center.stl 725 sections, minimum 0.35800 mm at Z 68.9 mm
+R18/right_panel.stl 755 sections, minimum 0.35863 mm at Z 151.9 mm
+R19/left_center.stl 725 sections, minimum 0.35847 mm at Z 11.3 mm
+R19/left_panel.stl 755 sections, minimum 0.35885 mm at Z 151.9 mm
+R19/right_center.stl 725 sections, minimum 0.35840 mm at Z 10.3 mm
+R19/right_panel.stl 755 sections, minimum 0.35863 mm at Z 151.9 mm

@@ -1,4 +1,4 @@
-"""Kestrel R18. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R19. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -14,7 +14,7 @@ from design import (
     SERVO_EAR_HOLE_PITCH_MM, SERVO_SHAFT_TIP_FROM_BASE_MM,
     TARGET_CG_MM, AIRFRAME_STEMS, current_wing, print_seams,
 )
-from shapely import Polygon, constrained_delaunay_triangles
+from shapely import LineString, Polygon, constrained_delaunay_triangles
 
 M = md.Manifold
 wing = current_wing()
@@ -272,7 +272,7 @@ def rib_windows():
                 tool = tool.transform(((1,0,0,0),(0,1,0,0),(slope,0,1,0)))
                 cuts.append(tool.rotate((0,0,45)).translate((x,y,mid[10])))
                 break
-    save("r18-webs.csv", candidates)
+    save("r19-webs.csv", candidates)
     print("Rib window tools", 2*len(cuts), flush=True)
     return both(union(cuts))
 
@@ -283,6 +283,16 @@ def lattice():
     for slope in (-1, 1):
         for i in range(-20, 36):
             x = PHASE + i * PITCH
+            if i == -1:
+                # This pair tracks the swept shoulder almost tangentially.
+                # Bend it aft instead of losing the entire rib to the nose trim.
+                # Rejoin the straight line before the first lightening window.
+                stations = [-B-6, 25, 38, 65, 73, 82, 90, B+6]
+                offsets = [0, 0, 6.5, 6.5, 5, 2, 0, 0]
+                line = LineString([(x+t+d, slope*t) for t,d in zip(stations,offsets)])
+                strip = line.buffer(WIDTH/2, cap_style="flat", join_style="mitre")
+                strips.append(md.CrossSection([list(orient(strip).exterior.coords)[:-1]]))
+                continue
             w = WIDTH / sqrt(2)
             points = [
                 (x + slope * y + dx, y)
@@ -461,7 +471,12 @@ def aircraft(solid_webs=False):
     outer = loft([section(y) for y in ys], poles=[wing.point(y, 0.5) for y in (-B, B)])
     hollow = loft([section(y, True) for y in ys if abs(y) <= B - 2.9], offset=True)
     grid = lattice() if solid_webs else lattice() - rib_windows()
-    # Extend the lattice to the entire outer skin, including the leading edge.
+    # Reserve the one-line return for the skin. The fuselage has a much
+    # broader turn than the wing. Blend the setback through the shoulder.
+    def setback(y):
+        return np.interp(abs(y), [43, 87], [6.5, 3.6])
+    nose = Polygon([(-2,-B), *[(le(y)+setback(y), y) for y in ys], (-2,B)])
+    grid -= mask(nose, -32, 55)
     # Hardpoints are local bearing surfaces. The only internal frame is the lattice.
     # Integral side stops and two end towers form each servo cradle.
     cradle = box(86.7, 108.9, 52.0, 74.4, -3.45, 4.7) - box(

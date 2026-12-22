@@ -29,6 +29,7 @@ jobs:
       - name: Regenerate and verify the actual exported airframe
         run: |
           python source/build.py
+          python source/check_nose.py
           python source/fixtures.py
           python source/verify.py
           python source/pack.py

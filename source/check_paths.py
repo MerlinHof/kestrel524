@@ -42,8 +42,9 @@ def audit(path,part):
     for i,layer in enumerate(layers):
         z = float(re.search(r';Z:([\d.]+)',layer).group(1))
         assert abs(z-.2*(i+1))<.001
-        # Exclude skins at the bed and tip closure, and the camera hardpoint.
-        if (1 <= z <= 152 if is_panel else 10 <= z <= 154):
+        # Check every center layer, including the foremost run at the lens.
+        # The solid panel tip tapers away and cannot support this depth test.
+        if not is_panel or z <= 152:
             results[z] = depth(runs(layer),1 if part.startswith('left') else -1)
     return results
 
@@ -52,10 +53,11 @@ if __name__ == '__main__':
     part,old,new = sys.argv[1:]
     a,b = audit(old,part),audit(new,part)
     assert a.keys()==b.keys()
-    with open(f'evidence/{part}-paths.csv','w',newline='') as f:
+    with open(f'evidence/r19-{part}-paths.csv','w',newline='') as f:
         writer=csv.writer(f,lineterminator='\n')
-        writer.writerow(['layer_z_mm','R15_uninterrupted_depth_mm','R16_uninterrupted_depth_mm'])
+        writer.writerow(['layer_z_mm','R18_uninterrupted_depth_mm','R19_uninterrupted_depth_mm'])
         writer.writerows([z,round(a[z],3),round(b[z],3)] for z in a)
-    for name,q in [('R15',a),('R16',b)]:
+    for name,q in [('R18',a),('R19',b)]:
         misses=[k for k,v in q.items() if v<2]
         print(part,name,len(q)-len(misses),'/',len(q),'pass. First exceptions',misses[:24])
+    assert min(b.values()) >= 2, part

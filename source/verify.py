@@ -174,13 +174,20 @@ nominal = PITCH - sqrt(2) * WIDTH
 assert nominal < 30
 print("Plan-view theoretical clear diagonal %.4f mm" % nominal)
 grid = lattice().slice(0)
+# The shoulder dogleg enlarges cells ahead of the aircraft. Measure
+# each cell up to the leading edge, keeping the 30 mm limit inboard.
+from build import B, le
+forward = Polygon([(le(y),y) for y in np.linspace(-B,B,2481)]
+                  + [(2*B,B),(2*B,-B)])
 cells = []
 for loop in grid.to_polygons():
     if not Polygon(loop).exterior.is_ccw:
-        cells.append(pdist(loop).max())
+        inside = Polygon(loop).intersection(forward)
+        if not inside.is_empty:
+            cells.append(pdist(inside.convex_hull.exterior.coords).max())
 assert len(cells) > 500 and max(cells) < 30
 print(
-    "Planar grid generator:", len(cells), "closed cells, maximum %.4f mm" % max(cells)
+    "Planar grid aft of leading edge:", len(cells), "closed cells, maximum %.4f mm" % max(cells)
 )
 # Neighboring voids now communicate. Test the web openings and flanges
 # directly on the exported model instead of bounding the whole air cavity.

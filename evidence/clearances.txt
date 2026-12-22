@@ -15,11 +15,11 @@ right 101 angles clear of panel, nominal rod centers 42.66 mm, servo -15.49..15.
 Verified the exported print envelope and volume for all 11 production STLs.
 Independent crank circle/sphere intersections match both linkage sweeps.
 Plan-view theoretical clear diagonal 29.4909 mm
-Planar grid generator: 1835 closed cells, maximum 29.4909 mm
+Planar grid aft of leading edge: 806 closed cells, maximum 29.4909 mm
 Rib window tools 104
 102 through windows with upper and lower web material at midspan
 Reference placement deliberately unchanged; required balance position is an estimate, not a fit claim.
-Belly dimples at X 84.50 and Y ±26. Budget 338.24 g, CG 82.952, pack X 52.142
+Belly dimples at X 84.50 and Y ±26. Budget 338.18 g, CG 82.957, pack X 52.131
 Bay projection 8955.47 mm2, missing floor 0.000000 mm2
 All eight lid holes and pilot bosses checked.
 Station 93 mm. Thickness at 82, 90, 98 and 100 percent chord 6.316 4.104 1.653 1.0
@@ -30,11 +30,11 @@ All 18 collar halves have closed ends integrated into transverse ribs.
 right_panel face 0 area 854.92
   cross-section mm2 before/after cap 854.5 136.77
 right_center face 0 area 1242.59
-  cross-section mm2 before/after cap 1242.47 271.0
+  cross-section mm2 before/after cap 1242.47 268.55
 right_center face 155.0 area 854.92
   cross-section mm2 before/after cap 855.35 135.98
 left_center face 0 area 1242.59
-  cross-section mm2 before/after cap 1242.47 271.0
+  cross-section mm2 before/after cap 1242.47 268.54
 left_center face 155.0 area 854.92
   cross-section mm2 before/after cap 855.36 136.0
 left_panel face 0 area 854.92
@@ -54,6 +54,6 @@ right_panel 269 recess before/after cap mm2 82.61 15.82
 Motor plate bores and fixed elevon recess cheeks verified.
 left 1275 probe paths confirm a closed fixed-wing hinge face
 right 1275 probe paths confirm a closed fixed-wing hinge face
-left_panel 39046 triangles, one apex, no flat terminal face
-right_panel 39714 triangles, one apex, no flat terminal face
-center 121752 triangles
+left_panel 39080 triangles, one apex, no flat terminal face
+right_panel 39514 triangles, one apex, no flat terminal face
+center 120312 triangles

@@ -1,20 +1,20 @@
-# Kestrel 620 · R18
+# Kestrel 620 · R19
 
-**A 620 mm flying wing designed around two 21700 cells, a removable pusher and four equal A1 mini prints.** The design target is three hours of level cruise with a landing reserve. The CAD nominal wall thickness is reduced from 0.42 to 0.36 mm. Printability, structural strength, hand launch and endurance still need physical testing.
+**A 620 mm flying wing designed around two 21700 cells, a removable pusher and four equal A1 mini prints.** The design target is three hours of level cruise with a landing reserve. R19 keeps the 0.36 mm skin and moves rib junctions away from the rounded leading edge. Printability, structural strength, hand launch and endurance still need physical testing.
 
 [Explore in 3D](https://merlinhof.github.io/kestrel524/) · [Offline viewer](docs/index.html) · [Print 3MF](3MF/) · [STL](STL/) · [Fit samples](fit/) · [R12 archive](https://github.com/MerlinHof/kestrel524/tree/058a9109501313987f300ae334a45385174dcbee)
 
-![Kestrel R18 cutaway showing the transverse battery, centered motor and diagonal webs](docs/cutaway.png)
+![Kestrel R19 cutaway showing the transverse battery, centered motor and diagonal webs](docs/cutaway.png)
 
-| Design requirement | R18 result | What must be established on the bench |
+| Design requirement | R19 result | What must be established on the bench |
 |---|---|---|
 | Fit a 180 mm cube | 11 parts and 7 samples fit individually. Tallest print 174 mm | Check brim, purge, supports and exclusion zones in the actual slicer profile |
 | Carry a finished 2S pack | 46 × 76 × 23.5 mm gauge, 160 g budget | Check insulation, strain relief, connectors and positive retention |
-| Keep the shell light | 116.04 g modeled PLA including hatch, controls, grip and carrier | Weigh the sliced and finished parts. The complete reference build is **338.24 g**, above 250 g |
+| Keep the shell light | 115.98 g modeled PLA including hatch, controls, grip and carrier | Weigh the sliced and finished parts. The complete reference build is **338.18 g**, above 250 g |
 | Tolerate a removable motor | Round plate with four rear corner screws | Prove thread retention, vibration resistance, temperature and thrust |
 | Cruise for three hours | 11.81 W maximum average cruise draw under the stated assumptions | Log battery-side Wh and all auxiliary loads. The [energy model](#flight-and-energy-budget) spans both sides of the target |
 
-Use **Cutaway** to inspect the lattice, **Hardware** for the installation and **Motor → Explode** for the four red carrier screws. [Assembly_reference.3mf](Assembly_reference.3mf) preserves full-size flight coordinates for inspection only. Print the individual files at 100%. Keep all mating parts on R18.
+Use **Cutaway** to inspect the lattice, **Hardware** for the installation and **Motor → Explode** for the four red carrier screws. [Assembly_reference.3mf](Assembly_reference.3mf) preserves full-size flight coordinates for inspection only. Print the individual files at 100%. Keep all mating parts on R19.
 
 ## Motor interface
 
@@ -31,28 +31,30 @@ The corner screws now carry mounting torque. There is no keyed tongue. Check the
 
 ## Leading-edge toolpaths
 
-The original 1.15 mm flat cavity cutoff made a thick nose and narrowed the adjacent wall. R18 offsets the whole closed airfoil inward 0.36 mm in the print plane. R18 removes the previous 3.6 mm leading-edge exclusion. The diagonal lattice now joins the skin wherever it naturally intersects the airfoil, including the leading edge. The elevons use the same inset on their actual beveled profile with a local solid horn pad. The outer aerodynamic surfaces remain unchanged.
+R18 brought diagonal ribs back into the single-line nose. One rib on each shoulder followed the leading edge for several centimetres. The slicer repeatedly ended the extrusion at these junctions even though the [sampled skin](evidence/r19-nose.txt) was close to 0.36 mm. R19 bends those ribs aft by up to 6.5 mm and keeps lattice intersections at least 6.5 mm behind the nose through |Y| = 43 mm. This setback tapers to 3.6 mm at |Y| = 87 mm and remains there outboard. The external profile, camera aperture, seam diaphragms and nominal skin thickness are unchanged.
 
-In the previous revision, R15 and R16 were compared with PrusaSlicer 2.9.0 (WASM), Arachne, 0.4 mm nozzle, 0.42 mm perimeter widths, one perimeter, 0.20 mm layers, one top and bottom layer and 0% sparse infill. The [path checker](source/check_paths.py) follows one extrusion across the leading edge for at least 2 mm of chord on each side before any travel. The sample excludes the first layers, camera hardpoint and tip closure.
+The [path checker](source/check_paths.py) tracks a single extrusion through the foremost point and at least 2 mm aft on both sides before travel. Both versions used PrusaSlicer 2.9.0 WASM, Arachne, 0.4 mm nozzle, 0.36 mm perimeter widths, one perimeter, 0.20 mm layers, one top and bottom layer and 0% sparse infill.
 
-| Continuous leading-edge turns | R15 | R16 |
+| Continuous leading-edge turns | R18 | R19 |
 |---|---:|---:|
-| [Left outer panel](evidence/left_panel-paths.csv), Z 1–152 mm | 2 / 756 | 756 / 756 |
-| [Left center](evidence/left_center-paths.csv), Z 10–154 mm | 4 / 721 | 721 / 721 |
+| [Left center](evidence/r19-left_center-paths.csv) | 612 / 775 | 775 / 775 |
+| [Right center](evidence/r19-right_center-paths.csv) | 615 / 775 | 775 / 775 |
+| [Left panel](evidence/r19-left_panel-paths.csv) | 729 / 760 | 760 / 760 |
+| [Right panel](evidence/r19-right_panel-paths.csv) | 729 / 760 | 760 / 760 |
 
-This historical test covers R16 with clipping enabled, not R18 with clipping removed. Other rib junctions, seam placement and cap layers can still introduce starts and stops. Inspect your own Bambu Studio profile. Slice fresh STLs or 3MFs and check the new web ends and the horn before printing. The [previous structural study](evidence/structure.md) applies to R15. R18 needs physical print and load tests.
+The center check includes every layer. At the lens it checks only the foremost extrusion, leaving the intended opening clear. Outside the camera surround (print Z ≥ 9.2 mm), both center halves also pass at 6 mm depth. The last 3 mm of each panel taper into a solid tip and are excluded. The independent [STL gauge](source/check_nose.py) samples the first 2 mm of the return in the print plane, skipping the camera and closures. It cannot guarantee a minimum wall everywhere. Re-slice fresh files in Bambu Studio and inspect the nose, tip and glue faces before printing. The [structural study](evidence/structure.md) covers R15. R19 still needs print and load tests.
 
 ## Balance from geometry
 
 Measure X aft from the nose. The [aerodynamic solver](source/aero.py) calculates the controls-fixed neutral point from the pitching-moment and lift slopes before solving trim. On the 42 × 8 grid it gives X = 90.599 mm and mean aerodynamic chord 116.947 mm. A 5% static margin places the CG at 84.751 mm. Rounding toward the nose to the next half millimetre gives **84.50 mm**, a 5.21% margin. This independent [geometry check](source/test_aero.py) confirms the existing marks. The design margin is a prototype assumption and needs glide testing.
 
-Support the aircraft at the two dimples **X = 84.5, Y = ±26 mm**. The centerline marks are for alignment. The [mass ledger](evidence/reference-mass.csv) uses the sum of mass × station divided by total mass. The 160 g reference pack is still modeled at X = 48.87 mm; the thinner printed frame changes the mass balance. The actual installation must be balanced against the existing target before use. Its center is 0.55 mm to starboard to offset the receiver under the symmetric wiring assumption. The receiver gauge begins at X = 73.8, leaving 1.93 mm behind the pack. Confirm the finished installation with all connectors, restraints, propeller and wiring. The geometry of the equipment bay and all hardware gauges is unchanged.
+Support the aircraft at the two dimples **X = 84.5, Y = ±26 mm**. The centerline marks are for alignment. The [mass ledger](evidence/reference-mass.csv) uses the sum of mass × station divided by total mass. The 160 g reference pack is still modeled at X = 48.87 mm. The resulting CG is X = 82.96 mm. Moving the pack alone to the calculated X = 52.13 mm would overlap the receiver gauge by 1.33 mm, so the displayed installation still needs a balance adjustment. The actual installation must be balanced against the existing target before use. Its center is 0.55 mm to starboard to offset the receiver under the symmetric wiring assumption. The receiver gauge begins at X = 73.8, leaving 1.93 mm behind the pack. Confirm the finished installation with all connectors, restraints, propeller and wiring. The geometry of the equipment bay and all hardware gauges is unchanged.
 
 ## Geometry and trade-offs
 
 The center blends a thick equipment section into a swept, reflexed wing. The elevons move together for pitch and differentially for roll. Aft reflex helps offset the pitching moment without a tail. Washout lowers the incidence toward the tips to moderate outboard loading. Dihedral and the upturned tips contribute to the modeled response to sideslip. These are small-angle predictions. They cannot establish stall progression or recovery.
 
-| Parameter | R12 | R18 |
+| Parameter | R12 | R19 |
 |---|---:|---:|
 | Projected area | 7.025 dm² | 6.978 dm² |
 | Aspect ratio | 5.47 | 5.51 |
@@ -63,11 +65,11 @@ The center blends a thick equipment section into a swept, reflexed wing. The ele
 | Static pitch margin at X = 84.5 mm | ~4.7% | 5.21% |
 | Induced drag coefficient at CL 0.52 | ~0.0154 | 0.01525 |
 | Hatch opening in plan | 80.18 cm² | 89.55 cm² |
-| Printed mass at 1.24 g/cm³ | 138.86 g | 116.04 g |
+| Printed mass at 1.24 g/cm³ | 138.86 g | 115.98 g |
 
 The [54-case screen](evidence/r13-screen.csv) varied sweep, tip rise, washout and reflex around R12. It retained the chord taper and 1.5° dihedral from the [wider study](evidence/kestrel620-coarse.csv). The [ranking](source/study_620.py) screens pitch margin, trim, area, tip load and lateral derivatives before scoring induced drag with trim and tip-load penalties. The winning geometry gives up 0.67% of area. Its small calculated drag advantage is within modeling uncertainty. The main benefits are trim and margin. The [42 × 8 lattice](evidence/aero.txt) gives a neutral point of 90.60 mm, mean aerodynamic chord of 116.95 mm and 0.15° up trim at CL 0.52.
 
-**Airfoil choice.** The [section generator](source/aero.py) transitions from a 12.5% to an 11.5% thickness law over Y = 87–132 mm, with a 1 mm printable trailing edge before the tip fade. Camber adds 0.009 × chord × (x/chord)⁵. The [five-section comparison](evidence/r18-sections.csv) retains the historical label R10 for this law. NACA 0012 saved under 0.05 W on the two-case average but required 2.53° up trim. NACA 2412 required 8.47°, beyond the 5° screen. The current section keeps trim near neutral for essentially the same modeled power as the best alternatives. Neither the 2-D polars nor the lattice resolves the complete nose, surface texture, propwash or hinge leakage.
+**Airfoil choice.** The [section generator](source/aero.py) transitions from a 12.5% to an 11.5% thickness law over Y = 87–132 mm, with a 1 mm printable trailing edge before the tip fade. Camber adds 0.009 × chord × (x/chord)⁵. The [five-section comparison](evidence/r19-sections.csv) retains the historical label R10 for this law. NACA 0012 saved under 0.05 W on the two-case average but required 2.53° up trim. NACA 2412 required 8.47°, beyond the 5° screen. The current section keeps trim near neutral for essentially the same modeled power as the best alternatives. Neither the 2-D polars nor the lattice resolves the complete nose, surface texture, propwash or hinge leakage.
 
 ## Equipment bay
 
@@ -77,9 +79,9 @@ The pack sits across the wing close to the nose to counter the pusher and aft sh
 
 ## Print joints
 
-The airframe and continuous ±45° diagonal lattice are generated first. Only the manufacturing step adds identical **0.36 mm closure faces**, three Ø2.44 × 28 mm blind sockets per mating side and their collars, then cuts at **Y = −155, 0 and +155 mm**. The centerline joint uses the same system but locates the sockets around the equipment openings. All four sections are **155 mm tall** on their supplied flat faces. The central joint sees higher bending load than either outboard seam; using the same joint type does not establish an equal safety margin. Test a spare bonded center joint before flight.
+The airframe and nominal ±45° diagonal lattice are generated first. Only the manufacturing step adds identical **0.36 mm closure faces**, three Ø2.44 × 28 mm blind sockets per mating side and their collars, then cuts at **Y = −155, 0 and +155 mm**. The centerline joint uses the same system but locates the sockets around the equipment openings. All four sections are **155 mm tall** on their supplied flat faces. The central joint sees higher bending load than either outboard seam; using the same joint type does not establish an equal safety margin. Test a spare bonded center joint before flight.
 
-The main skins, elevon skins, hatch, covers, internal lattice, recess walls, closure faces and dowel end diaphragms target **0.36 mm nominal** thickness. The leading and trailing edges, blended tips, rib junctions and local hardpoints can be thicker. Solid control horns, fastener bosses, dowel collars, the motor carrier and the grip are not single-wall shells. No physical print or flight validation has been completed for R18. The smaller wall thickness reduces material and stiffness; the R15 structural results are not release evidence for R18.
+The main skins, elevon skins, hatch, covers, internal lattice, recess walls, closure faces and dowel end diaphragms target **0.36 mm nominal** thickness. The leading and trailing edges, blended tips, rib junctions and local hardpoints can be thicker. Solid control horns, fastener bosses, dowel collars, the motor carrier and the grip are not single-wall shells. No physical print or flight validation has been completed for R19. The smaller wall thickness reduces material and stiffness; the R15 structural results are not release evidence for R19.
 
 ## Parts and installation
 
@@ -87,7 +89,7 @@ Dimensions below follow X × Y × Z in the assembled aircraft unless specified. 
 
 | Qty | Item | Interface and retention | Budget |
 |---:|---|---|---:|
-| 1 set | Eleven printed pieces | PLA reference at 1.24 g/cm³, modeled volume | 116.04 g |
+| 1 set | Eleven printed pieces | PLA reference at 1.24 g/cm³, modeled volume | 115.98 g |
 | 1 | Professionally assembled 2S1P Li-ion pack | Two transverse Molicel M65A 21700 cells, insulated pack ≤46 × 76 × 23.5 mm, leads routed separately. Thin bonded retention patches and fitted foam stops | 160 g |
 | 1 | Brushless pusher and propeller | 2S-compatible 1404-class candidate, Ø20 × 17.8 mm motor gauge, four M2 holes on a **9 × 9 mm square**. Propeller clearance gauge Ø127 mm | 17 g |
 | 1 | ESC with regulated BEC | 2S, ≤18 × 30 × 9 mm, insulated floor mounting, adequately rated for measured peak current and simultaneous servo load | 8 g |
@@ -115,7 +117,7 @@ Start with the **[Gemfan LR 4024 PC two-blade](https://www.gemfanhobby.com/lr-40
 
 The modest pitch and diameter make this a useful first candidate for comparing cruise watts. Its 102.3 mm disc leaves 12.35 mm per side inside the 127 mm reference circle. Measure actual clearance to the airframe with the prop installed and the blades flexed. Fit the leading edges for the selected rotation, with the front of the prop facing the nose and airflow directed aft.
 
-[Rotorama](https://www.rotorama.de/product/gemfan-toothpick-4024-2) lists 1404 and larger motors. Gemfan specifies a 1505 at 3600 KV as its reference. The exact Kestrel motor and KV are still open. Require a compatible 2S load curve before running it. On a restrained stand, check whether it reaches **1.72 N (176 gf)** without exceeding motor, ESC or pack limits. Compare total electrical power at the same trimmed airspeed before choosing a cruise prop. Record battery voltage, thrust and watts across the usable pack voltage range. Static thrust alone cannot predict propeller efficiency in cruise.
+[Rotorama](https://www.rotorama.de/product/gemfan-toothpick-4024-2) lists 1404 and larger motors. Gemfan specifies a 1505 at 3600 KV as its reference. The exact Kestrel motor and KV are still open. Require a compatible 2S load curve before running it. On a restrained stand, check whether it reaches **1.66 N (176 gf)** without exceeding motor, ESC or pack limits. Compare total electrical power at the same trimmed airspeed before choosing a cruise prop. Record battery voltage, thrust and watts across the usable pack voltage range. Static thrust alone cannot predict propeller efficiency in cruise.
 
 ### Dry fit in this order
 
@@ -123,10 +125,10 @@ The modest pitch and diameter make this a useful first candidate for comparing c
 2. **Servo installation.** Print [the servo sample](fit/servo_fit.stl) and a matching screw-down cover before the center. The 28 mm ear envelope is a fit allowance; the spline offset, hub/arm interface and lead exit are estimates. Check the actual servo against the sample rather than treating the CAD gauge as an exact replica.
    - Nominal pocket is 20.4 × 20.35 mm with a separate flange relief. Lower the servo into the cradle with the spline outward. Fit thin bottom shims and cover liners until the case stays still without binding. The compression cover retains the servo; the ears don't need screws. If the plug does not pass, route or re-pin it without cutting into the skin or damaging the cable.
    - Servo cover screws sit at X = 84 and 110.65, Y = ±62. Hatch screws sit at (40, ±47) and (93, ±36). All eight printed lid holes, matching pilot bores and four motor screw bores are Ø1.90 mm for M2. A 1.90 mm bore is undersize for free passage of an M2 thread. Check fit with the sample and open the through-holes if a screw binds before clamping. Check thread purchase in the printed bosses. The dowel, linkage and carrier through-bores retain their own diameters.
-3. **Joints.** Pair all three mating faces with **Ø2 × 50 mm straight, untapered wooden pins**, three per joint. Mark the midpoint for 25 mm insertion per side. Each Ø2.44 mm blind bore is 28 mm deep, leaving 3 mm end clearance. The collar extends 30 mm per side with Ø5.1 mm lands, a Ø4.16 mm waist and 2.5 mm transitions. A 0.36 mm chordwise rib crosses each solid stop 29.25 mm from the seam. The center rib is split around the equipment bay. All 18 connections are probed in the mesh. The forward center bore moved to X = 14.8, Z = −9.75 to accommodate the longer tube. Use matching R18 halves. Reject loose, tapered, split or bottomed pins. Use compatible structural adhesive on collars, dowels, exposed web edges and both skin perimeters. Fixture incidence and dihedral through cure.
+3. **Joints.** Pair all three mating faces with **Ø2 × 50 mm straight, untapered wooden pins**, three per joint. Mark the midpoint for 25 mm insertion per side. Each Ø2.44 mm blind bore is 28 mm deep, leaving 3 mm end clearance. The collar extends 30 mm per side with Ø5.1 mm lands, a Ø4.16 mm waist and 2.5 mm transitions. A 0.36 mm chordwise rib crosses each solid stop 29.25 mm from the seam. The center rib is split around the equipment bay. All 18 connections are probed in the mesh. The forward center bore moved to X = 14.8, Z = −9.75 to accommodate the longer tube. Use matching R19 halves. Reject loose, tapered, split or bottomed pins. Use compatible structural adhesive on collars, dowels, exposed web edges and both skin perimeters. Fixture incidence and dihedral through cure.
 4. **Controls.** Tape the upper hinge. The horn is integral at the inboard print face, with its hole centered at Y = ±94.15. Keep the 1.3 mm hole clear and inspect the horn root after printing. Use a compatible servo arm with a 13 mm effective radius (measure the supplied arms; source a compatible arm if needed), 9 mm horn lever and 42.66 mm pin-center distance. The rods run diagonally. Use articulated ends to accommodate the changing side angle. The model requires approximately ±15° servo rotation for ±25° elevon movement. Check real joint articulation, backlash and slot clearance. These are geometric limits, not recommended flight rates. For nose-up both trailing edges rise. For right roll the right edge rises and the left drops.
 5. **Motor carrier.** Fit the motor to the plate before docking. The four inner holes are on a 9 × 9 mm square. Seat the inner heads in the four recesses facing the aircraft. Check actual head diameter, driver clearance and winding depth. Clock the radial exit upward. Thread the unterminated leads through the carrier relief into the enclosed 4.8 × 4.5 mm tunnel on the upper centerline. The gauge represents a 3.9 mm bundle. The tunnel exits inside the electronics bay, beneath the continuous hatch. Protect the entry and check actual wire bend radius and bell clearance. Seat the round plate against the rear face. Secure the carrier **from the rear at all four corners**, parallel to X at Y = ±10 and Z = ±8.5 mm. There is no underside pin. Each recessed corner has a Ø2.20 clearance hole over a Ø1.90 × 7.6 mm blind pilot. M2 × 10 gives 6.85 mm nominal engagement and 0.75 mm bottom clearance. The modeled head is Ø3.8 × 2.0 mm. The pilot gauge represents the screw core. Check head, driver, point length and thread pullout with the socket coupon. Tighten diagonally and inspect for splitting or loosening. Remove the prop before servicing.
-6. **Propulsion and balance.** The propeller disk begins at X = 181. Confirm the real swept volume under flex. Select pitch, KV and current limits from a matched 2S test curve. Verify thrust, current, temperatures and loaded voltage on a restrained stand. Half the reference weight corresponds to about 1.72 N static thrust. No drive combination has demonstrated that here. Align the four corners of the grip base with the shallow belly crosses at X = 42 and 80, Y = ±6. Dry-fit, then bond and allow to cure. Balance at X = 84.5 and Y = ±26. The other dimples indicate the centerline. The reference mass model gives 338.24 g at the unchanged hardware placement; it is not balanced at the target. Recheck with the actual installation.
+6. **Propulsion and balance.** The propeller disk begins at X = 181. Confirm the real swept volume under flex. Select pitch, KV and current limits from a matched 2S test curve. Verify thrust, current, temperatures and loaded voltage on a restrained stand. Half the reference weight corresponds to about 1.66 N static thrust. No drive combination has demonstrated that here. Align the four corners of the grip base with the shallow belly crosses at X = 42 and 80, Y = ±6. Dry-fit, then bond and allow to cure. Balance at X = 84.5 and Y = ±26. The other dimples indicate the centerline. The reference mass model gives 338.18 g at the unchanged hardware placement; it is not balanced at the target. Recheck with the actual installation.
 
 **Why the elevons look thin.** They use the trailing 23% of the reflexed airfoil with a beveled hinge edge. At the inboard station, the profile is 6.32 mm thick at 82% chord, 4.10 mm at 90%, 1.65 mm at 98% and 1.00 mm at the trailing edge. The loft interpolates between the end sections. The airfoil shape is retained, with a shortened lower leading edge for hinge travel.
 
@@ -177,7 +179,7 @@ The [29-file bed audit](evidence/print-fit.csv) includes all eleven STL/3MF pair
 
 **Three-hour test criterion.** The 2S1P reference provides 46.8 Wh typical. Hold 20% in reserve and budget 2 Wh for launch, climb and approach. That leaves 35.44 Wh for cruise, or **11.81 W** over three hours. At the 46 Wh minimum rating the limit falls to 11.60 W. A 36 Wh pack under the same rules allows 8.93 W. Capacity at the real load, temperature and cutoff may be lower. Replace both allowances with measurements.
 
-R18 retains the R17 nominal 0.36 mm thickness and removes the leading-edge exclusion only. The previous R16 energy estimates are historical and not measured flight performance. See the [updated mass ledger](evidence/reference-mass.csv) and [model output](evidence/aero.txt). The reference pack placement is unchanged and the finished aircraft must be independently balanced and structurally assessed. No endurance, strength or launch capability is established by this revision.
+R19 retains the R18 wall thickness and updates the rib layout. The previous R16 energy estimates are historical and not measured flight performance. See the [updated mass ledger](evidence/reference-mass.csv) and [model output](evidence/aero.txt). The reference pack placement is unchanged and the finished aircraft must be independently balanced and structurally assessed. No endurance, strength or launch capability is established by this revision.
 
 ## Reproduce the checks
 
@@ -186,6 +188,7 @@ Use Python 3.12 from the repository root. The build recreates all eleven part me
 ```sh
 python -m pip install -r requirements.txt
 python source/build.py
+python source/check_nose.py
 python source/fixtures.py
 python source/verify.py
 python source/pack.py
@@ -213,7 +216,7 @@ python source/test_preview.py
 
 Set `CHROMIUM_EXECUTABLE` for a local browser. The included GitHub Actions
 workflow runs the checks, repeats packaging and runs the offline viewer test.
-The [R10 comparison](evidence/optimization.md) and kestrel620 CSV files are historical. R18 retains the R13 planform screen. The r18 CSV files use the updated mass.
+The [R10 comparison](evidence/optimization.md) and kestrel620 CSV files are historical. R19 retains the R13 planform screen. The r19 CSV files use the updated mass.
 
 ## From digital prototype to proven airframe
 
