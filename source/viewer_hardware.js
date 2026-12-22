@@ -35,12 +35,12 @@ function board(name,x,y,z,L,W,color){
     block(name+'_pad_'+i,x+L-2.2,u,z+1,x+L-.5,u+.8,z+1.18,[220,172,78]);
   }
 }
-for(const [i,x] of [33.7,55.6].entries()){
-  across('show_pack_cell'+i,-35,35,x,.45,10.55,[44,111,178]);
+for(const [i,x] of [34,56].entries()){
+  across('show_pack_cell'+i,-35.5,35.5,x,.75,10.85,[44,111,178]);
   across('show_pack_end'+i,34.8,35.6,x,.45,8.8,[169,188,198]);
   across('show_pack_cap'+i,-35.7,-34.9,x,.45,9.1,[32,65,112]);
 }
-block('show_pack_band',24,-7,8.7,65,7,10.95,[32,61,97]);
+block('show_pack_band',24,-7,8.7,66,7,10.95,[32,61,97]);
 for(let i=0;i<2;i++)across('show_pack_wire'+i,35.15,38.5,35+i*2.35,.8,.67,i?[38,44,52]:[203,65,48],12,.13);
 block('show_pack_plug',32.7,38.2,-1.2,40,42.4,2.4,[249,177,49]);
 board('show_esc',89,-14,-9,17,28,[34,80,81]);

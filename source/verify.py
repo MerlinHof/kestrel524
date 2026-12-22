@@ -196,14 +196,23 @@ for y in [E0, (E0 + E1) / 2, E1]:
             )
         ],
     )
-# Insert bare keyed motor carrier along X, then pass the pin down the bore.
+# Insert bare keyed motor carrier along X, then check four independent driver paths.
 for shift in range(0, 16):
     assert (V["03_motor"].translate((shift, 0, 0)) ^ center).volume() < 1e-5
 for y in [-4.5, 4.5]:
     for z in [-4.5, 4.5]:
         assert (cylinder(143, 160.55, 1.93, "x", y, z) ^ V["03_motor"]).volume() < 1e-5
-assert (cylinder(-20, 6.4, 1, "z", 150, 0) ^ (center + V["03_motor"])).volume() < 1e-5
-print("Motor carrier insertion samples, screw access and cross-pin clear.")
+from build import CORNERS
+for y, z in CORNERS:
+    def axial(a,b,r):
+        return cylinder(a,b,r,"x",y,z)
+    assert (axial(149.1,157,.93) ^ center).volume() < 1e-5
+    assert ((axial(149.1,156.5,2.55)-axial(149,157,1.0))-center).volume() < 1e-5
+    assert (axial(148.1,148.95,.95)-center).volume() < 1e-5
+    assert (axial(156.7,160,1.07) ^ V["03_motor"]).volume() < 1e-5
+    assert (axial(159.76,182,2.05) ^ (V["03_motor"]+V["motor_can"]+V["motor_lead"])).volume() < 1e-5
+print("Carrier insertion, four blind pilots, boss walls, through bores and driver paths clear.")
+
 
 # Verify exposed collars attach to the surrounding frame on all three joints.
 for label, J, adjacent in zip(("right", "mid", "left"), SEAMS, zip(AIRFRAME_STEMS, AIRFRAME_STEMS[1:])):

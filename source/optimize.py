@@ -19,7 +19,7 @@ ALPHA = np.arange(-8., 13.01, .25)
 TRANSITIONS = {"smooth": (8., 1.), "early": (3., .15)}
 RHO, G, NU = 1.225, 9.80665, 1.5e-5
 PACK_G = HARDWARE_BUDGET["2S"][0]
-MASS_G, CG = 349.06, TARGET_CG_MM
+MASS_G, CG = 361.98, TARGET_CG_MM
 LIFT_CASES = (.36, .44, .52, .60)
 GRID = ((14,4), (26,4), (32,8), (42,8), (58,12))
 LIMITS = dict(min_margin=.04, max_margin=.10, trim_deg=5., max_alpha_deg=11.,
@@ -226,11 +226,11 @@ def main(argv=None):
     if a.only_polar:
         return
     base = tables["R10"]
-    baseline=("R10",0.,2.5,14.,2.2)
+    baseline=("R10",0.,WING_PARAMETERS["dih"],WING_PARAMETERS["tip"],WING_PARAMETERS["wash"])
     if a.smoke:
-        specs=[baseline,("NACA0012",0.,2.5,14.,2.2)]
+        specs=[baseline,("NACA0012",*baseline[1:])]
     else:
-        specs=list(product(s,(-4.,0.,4.),(1.,2.5,4.),(0.,14.,21.),(0.8,2.2,3.6)))
+        specs=[baseline]+list(product(s,(-4.,0.,4.),(1.,2.5,4.),(0.,14.,21.),(0.8,2.2,3.6)))
     def eval_spec(spec,n,k,**kwargs):
         return evaluate(Candidate(s[spec[0]],*spec[1:]),tables[spec[0]],base,n,k,**kwargs)
     first=[]
@@ -275,9 +275,9 @@ def main(argv=None):
     for spec in top:
         w=Candidate(s[spec[0]],*spec[1:])
         h=lattice(w,*GRID[-1])
-        for battery,extra,case in product((120,150,180,210),(0,15),TRANSITIONS):
+        for battery,extra,case in product((120,150,160,180,210),(0,15),TRANSITIONS):
             mass=MASS_G-PACK_G+battery+extra
-            e=36/PACK_G*battery
+            e=46.8/PACK_G*battery
             scores=[(cl,*trimmed_power(w,h,cl,mass,tables[spec[0]],base,case)) for cl in LIFT_CASES]
             eligible = [q for q in scores if q[2]>=.91 and abs(q[3]["up"])<=LIMITS["trim_deg"]
                         and q[3]["alpha"]<=LIMITS["max_alpha_deg"]]

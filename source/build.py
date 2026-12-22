@@ -1,4 +1,4 @@
-"""Kestrel R11. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R13. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -228,18 +228,10 @@ def mask(p, z=-25, Z=40):
 
 # Curvature-continuous shoulder and tail instead of polygon offsets.
 def outline_bay():
-    side = [
-        (10.8, 0),
-        (12.3, 15),
-        (15.5, 31),
-        (19.8, 41),
-        (33, 45.5),
-        (56, 46.6),
-        (77, 43.2),
-        (94, 34.8),
-        (107, 22),
-        (113, 10),
-        (114, 0),
+    # Follow the rounded leading edge past the camera and around the pack.
+    side = [(le(y) + 9.4, y) for y in range(0, 41, 4)] + [
+        (25.5, 45), (33, 50), (47, 52), (66, 51), (78, 48),
+        (94, 40), (105, 31), (111, 21), (113, 12), (114, 0),
     ]
     points = np.array(side + [(x, -y) for x, y in side[-2::-1]])
     arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
@@ -249,7 +241,7 @@ def outline_bay():
 
 bay = outline_bay()
 pocket = rect(83, 53.2, 112.6, 76).buffer(2.4, quad_segs=8)
-HATCH_POSTS = [(x, y * s) for x, y in [(38, 42.6), (93, 30.5)] for s in (-1, 1)]
+HATCH_POSTS = [(x, y * s) for x, y in [(40, 47), (93, 36)] for s in (-1, 1)]
 SERVO_POSTS = [(84, 62), (110.65, 62)]
 HORN_Y = E0 + 1.15
 
@@ -341,6 +333,14 @@ def linkage(end):
     return arm, rod, stud, pin
 
 
+# Separate the motor bolt circle from the removable carrier attachment.
+CORNERS = [(y, z) for y in (-10, 10) for z in (-8.5, 8.5)]
+
+
+def corner_bores(start, end, radius):
+    return union([cylinder(start, end, radius, "x", y, z) for y, z in CORNERS])
+
+
 def aircraft():
     # One nose-to-tip skin loft across BOTH wings, no seam datum or root condition.
     # Resolve the nose, motor blend and rapidly changing tip curvature.
@@ -363,13 +363,17 @@ def aircraft():
     cradle -= box(98.4, 105.8, 72.8, 75.0, -2.47, 6.45)
     seats = both(cradle)
     socket = box(143, 158, -6.8, 6.8, -6, 6)
-    pinboss = cylinder(-18, 18, 2.7, "z", 150, 0)
+    # Taper the four load paths into the fairing. Leave the underside closed.
+    mounts = union([M.batch_hull([
+        cylinder(136, 137, 1.8, "x", .67*y, .62*z),
+        cylinder(148, 156.6, 2.7, "x", y, z)
+    ]) for y, z in CORNERS])
     hard = union(
         [
             seats,
             box(112, 157, -3.25, 3.25, 6.10, 17),
             socket,
-            pinboss,
+
             box(0, 14, -9, 9, -8, 10),
             box(154, 158, -12, 12, -16, 16),
         ]
@@ -396,9 +400,12 @@ def aircraft():
         cap = mask(poly.buffer(-0.30), lower)
         return (cap ^ lined) - (outer.translate((0, 0, -PRINT_WALL_MM)))
 
-    hatch = cover(bay, 6) - box(0, 11.55, -50, 50, 0, 25)
+    # A short aft landing provides a printable edge without clipping the nose.
+    hatch = (mask(bay.buffer(-.30), 6) ^ outer) - outer.translate((0, 0, -PRINT_WALL_MM))
+    hatch -= box(113.35, 120, -50, 50, 0, 25)
     lid = cover(pocket, 3) - box(97, 107.2, 73.96, 78.9, 0, 20)
-    body = lined + (outer ^ hard)
+    rim = mask(bay.buffer(PRINT_WALL_MM), 10) - mask(bay)
+    body = lined + (outer ^ (hard + rim)) + mounts
     body -= mask(bay, -11.55)
     body -= both(mask(pocket, -2.52))
     body += seats
@@ -450,7 +457,7 @@ def aircraft():
         box(109, 158, -2.4, 2.4, 6.7, 11.2),
         box(156.6, 170, -12.1, 12.1, -19, 20),
         box(144.7, 160, -5.25, 5.25, -4.25, 4.25),
-        cylinder(-20, 6.55, 1.18, "z", 150, 0),
+        corner_bores(149, 160, SCREW),
         both(recess_strip(recess_y, recess_end)),
     ])
     body -= both(box(89, 98.5, 19, SY, -1.3, 3.55))
@@ -466,7 +473,7 @@ def aircraft():
     # End the fairing at the thrust shoulder. The keyed pocket takes torque.
     body -= box(156.6, 170, -12.1, 12.1, -19, 20)
     body -= box(144.7, 160, -5.25, 5.25, -4.25, 4.25)
-    body -= cylinder(-20, 6.55, 1.18, "z", 150, 0)
+    body -= corner_bores(149, 160, SCREW)
     for x, y in [(CG, 26), (CG, -26), (30, 0), (96, 0)]:
         body -= M.sphere(1.65, 24).translate((x, y, -14.38))
 
@@ -531,8 +538,7 @@ def split_and_socket(body, outer, keepout):
 if __name__ == "__main__":
     body, outer, hatch, lid, elevon, keepout = aircraft()
     print("whole airframe", body.status(), body.volume(), flush=True)
-    split_and_socket(body, outer, keepout)
-    add("02_hatch", hatch, "x")
+    add("02_hatch", hatch, "X")
     add("left_cover", lid)
     add("right_cover", mirror(lid), "Y")
     plate = (
@@ -543,12 +549,23 @@ if __name__ == "__main__":
     for y in (-4.5, 4.5):
         for z in (-4.5, 4.5):
             plate -= cylinder(157.8, 164, SCREW, "x", y, z)
-    plate = (plate + box(145, 157, -5, 5, -4, 4)) - cylinder(-6, 6, 1.18, "z", 150, 0)
+    plate = (plate + box(145, 157, -5, 5, -4, 4))
+    for i, (y, z) in enumerate(CORNERS):
+        plate += M.batch_hull([
+            cylinder(156.60, 159.75, 2.65, "x", y, z),
+            cylinder(156.60, 159.75, 2.65, "x", .81*y, .81*z)
+        ])
+        # Pilot core and head gauges. The thread cuts into the pilot wall.
+        hardware[f"corner_{i}"] = (cylinder(149.75, 159.75, .90, "x", y, z)
+                                   + cylinder(159.75, 161.45, 1.9, "x", y, z))
     for y in (-4.5, 4.5):
         for z in (-4.5, 4.5):
             plate -= cylinder(144, 160.6, 2.1, "x", y, z)
     plate -= box(156, 164, -2.4, 2.4, 6.7, 16)
+    plate -= corner_bores(155, 164, 1.1)
+    plate -= corner_bores(159.75, 164, 2.15)
     add("03_motor", plate, "X")
+    split_and_socket(body, outer, keepout)
     outline = np.array(
         [(43, -13.3), (79, -13.3), (78, -18), (72, -25.5), (55, -26), (47, -21)]
     )
@@ -601,7 +618,6 @@ if __name__ == "__main__":
         receiver=box(*HARDWARE_BOXES["receiver"]),
         esc=box(*HARDWARE_BOXES["esc"]),
         motor_lead=motor_route(1.95) - cylinder(162, 170, 10.15, "x"),
-        lock_pin=cylinder(-14, 6.40, 1, "z", 150, 0),
         motor_can=cylinder(163.2, 181, 10, "x"),
         prop_disc=cylinder(182, 185, 63.5, "x"),
     )

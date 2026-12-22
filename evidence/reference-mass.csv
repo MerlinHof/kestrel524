@@ -1,9 +1,9 @@
 component,mass_g,x_mm
-printed R12 frame,138.86,117.06
-battery,150,44.72
+printed R13 frame,139.78,117.76
+battery,160,45
 motor and prop,17,174
 ESC and BEC,8,98
 servo pair,8.2,97.8
 camera,5,11.5
 receiver,4,80
-"consumables, retention and wiring",18,100
+"consumables, retention and wiring",20,100

@@ -12,7 +12,7 @@ def load(name):
 
 center = load("joined")
 add("servo_fit", center ^ box(79.5, 116, 46.6, 83.8, -20, 20), coupon=True)
-add("motor_socket_fit", center ^ box(141.4, 156.9, -11.8, 11.8, -20, 20), "X", True)
+add("motor_socket_fit", center ^ box(141.4, 156.9, -13.5, 13.5, -20, 20), "x", True)
 
 # Compare real screw fit and layer splitting before touching a flight part.
 # Each slot is paired: upper through-hole tile and lower blind pilot block.
