@@ -1,4 +1,4 @@
-"""Kestrel R15. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R16. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -94,26 +94,49 @@ def add(n, s, axis="y", coupon=False):
     assert sum(i.volume() > 1e-6 for i in s.decompose()) == 1, (n, [(i.volume(),i.bounding_box()) for i in s.decompose() if i.volume()>1e-6])
 
 
-def loft(rows, poles=None):
+def loft(rows, poles=None, *, offset=False):
     # Identical vertex order in each XZ section. Triangulate concave ends.
-    rows = np.array(rows)
-    n = len(rows[0])
+    # Inward offsets shed vertices at tight bends. Join ordered contours
+    # directly, keeping the exterior facets and every offset corner intact.
+    starts = np.cumsum([0]+[len(r) for r in rows])
     faces = []
-    for i in range(len(rows) - 1):
-        for j in range(n):
-            a = i * n + j
-            b = i * n + (j + 1) % n
-            faces.extend([(a, b, b + n), (a, b + n, a + n)])
-    vertices = rows.reshape(-1, 3)
+    for k,(a,b) in enumerate(zip(rows,rows[1:])):
+        if not offset:
+            assert len(a)==len(b)
+            for j in range(len(a)):
+                p,q = starts[k]+j, starts[k]+(j+1)%len(a)
+                faces.extend([(p,q,q+len(a)),(p,q+len(a),p+len(a))])
+            continue
+        def parameters(r):
+            # Anchor both sides of the trailing edge so no triangles
+            # span from the top surface to the underside.
+            end = np.argmax(r[:,0])
+            assert end and abs(r[end,0]-r[end+1,0])<1e-6
+            def arc(v):
+                d = np.linalg.norm(np.diff(v,axis=0),axis=1).cumsum()
+                return d/d[-1]
+            return np.r_[0,arc(r[:end+1]),2,2+arc(np.vstack([r[end+1:],r[0]])),np.inf]
+        u,v = parameters(a),parameters(b)
+        i=j=0
+        while i<len(a) or j<len(b):
+            p,q = starts[k]+i%len(a), starts[k+1]+j%len(b)
+            if u[i+1]<v[j+1]:
+                i+=1
+                faces.append((p,starts[k]+i%len(a),q))
+            else:
+                j+=1
+                faces.append((p,starts[k+1]+j%len(b),q))
+    vertices = np.vstack(rows)
     for end, k in enumerate([0, len(rows) - 1]):
+        n = len(rows[k])
         if poles is not None:
             # One fan per extremum, without a zero-area cap or coincident ring.
             apex = len(vertices)
             vertices = np.vstack([vertices, poles[end]])
-            faces.extend((k * n + i, k * n + (i + 1) % n, apex) for i in range(n))
+            faces.extend((starts[k] + i, starts[k] + (i + 1) % n, apex) for i in range(n))
             continue
-        p = rows[k][:, [0, 2]]
-        index = {tuple(q): k * n + j for j, q in enumerate(p)}
+        p = np.asarray(rows[k])[:, [0, 2]]
+        index = {tuple(q): starts[k] + j for j, q in enumerate(p)}
         poly = Polygon(p)
         assert poly.is_valid, rows[k][0]
         for t in constrained_delaunay_triangles(poly).geoms:
@@ -132,21 +155,20 @@ def surf(x, y, d=1):
     return wing.point(y, (x - le(y)) / (te(y) - le(y)), d)[2]
 
 
+def inset_section(points, y):
+    """Erode the closed print-plane profile by one line width, including its ends."""
+    profile = Polygon(np.asarray(points)[:,[0,2]])
+    inside = profile.buffer(-PRINT_WALL_MM,join_style="mitre")
+    assert inside.geom_type=="Polygon" and not inside.is_empty and inside.is_valid
+    xz = np.asarray(orient(inside,sign=-1).exterior.coords)[:-1]
+    xz = np.roll(xz,-np.argmin(xz[:,0]),axis=0)
+    return np.column_stack((xz[:,0],np.full(len(xz),y),xz[:,1]))
+
+
 def section(y, inside=False):
-    c = te(y) - le(y)
     us = 0.5 - 0.5 * np.cos(np.linspace(0, pi, 81))
-    if inside:
-        us = (1.15 + us * (c - 3.8)) / c
-
-    def point(u, d):
-        x, _, z = wing.point(y, u, d)
-        if inside:
-            z -= d * PRINT_WALL_MM
-        return x, y, z
-
-    return [point(u, 1) for u in us] + [
-        point(u, -1) for u in (us[::-1] if inside else us[:0:-1])
-    ]
+    row = [wing.point(y,u,1) for u in us] + [wing.point(y,u,-1) for u in us[:0:-1]]
+    return inset_section(row,y) if inside else row
 
 
 def hx(y):
@@ -437,8 +459,12 @@ def aircraft(solid_webs=False):
     ])
     ys = np.r_[-ys[:0:-1], ys]
     outer = loft([section(y) for y in ys], poles=[wing.point(y, 0.5) for y in (-B, B)])
-    hollow = loft([section(y, True) for y in ys if abs(y) <= B - 2.9])
+    hollow = loft([section(y, True) for y in ys if abs(y) <= B - 2.9], offset=True)
     grid = lattice() if solid_webs else lattice() - rib_windows()
+    # Keep rib intersections off the return arc of the one-bead nose.
+    # Web ends still meet both skins, aft of the turn. No extra front spar.
+    nose = Polygon([(-2,-B), *[(le(y)+3.6,y) for y in ys], (-2,B)])
+    grid -= mask(nose, -32, 55)
     # Hardpoints are local bearing surfaces. The only internal frame is the lattice.
     # Integral side stops and two end towers form each servo cradle.
     cradle = box(86.7, 108.9, 52.0, 74.4, -3.45, 4.7) - box(
@@ -563,14 +589,15 @@ def aircraft(solid_webs=False):
 
     # Keep the thin elevon webs solid. The tools stop before the hinge.
     def core(y):
-        return [
-            (t, y, surf(t, y, d) - d * PRINT_WALL_MM)
-            for d in (1, -1)
-            for t in np.linspace(hx(y) + 5.2, te(y) - 3.4, 13)[::d]
-        ]
+        # The outer elevon is a ruled loft, not the uncut wing profile.
+        t = (y-E0)/(E1-E0)
+        row = (1-t)*np.asarray(aft(E0)) + t*np.asarray(aft(E1))
+        return inset_section(row,y)
 
+    # Retain a short, full-depth pad at the integral control horn.
+    pad = box(hx(E0), hx(E0)+14.4, E0, E0+2.8, -20, 20)
     moving = loft([aft(y) for y in (E0, E1)]) - (
-        loft([core(y) for y in (E0 + CAP, E1 - CAP)]) - grid
+        loft([core(y) for y in (E0 + CAP, E1 - CAP)], offset=True) - (grid + pad)
     )
     return body, outer, hatch, lid, moving, keepout
 
