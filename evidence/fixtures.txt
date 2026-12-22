@@ -1,3 +1,3 @@
-servo_fit [28.98 36.5  37.2 ] bed mm2 66.5 watertight True PLA g 3.71
-motor_socket_fit [29.13 27.   15.5 ] bed mm2 136.0 watertight True PLA g 3.75
+servo_fit [28.98 36.5  37.2 ] bed mm2 57.2 watertight True PLA g 3.48
+motor_socket_fit [29.13 27.   15.5 ] bed mm2 129.0 watertight True PLA g 3.63
 m2_fastener_fit [40.  18.   7.3] bed mm2 699.9 watertight True PLA g 2.25

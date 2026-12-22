@@ -1,4 +1,4 @@
-"""Kestrel R16. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R17. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -272,7 +272,7 @@ def rib_windows():
                 tool = tool.transform(((1,0,0,0),(0,1,0,0),(slope,0,1,0)))
                 cuts.append(tool.rotate((0,0,45)).translate((x,y,mid[10])))
                 break
-    save("r15-webs.csv", candidates)
+    save("r17-webs.csv", candidates)
     print("Rib window tools", 2*len(cuts), flush=True)
     return both(union(cuts))
 

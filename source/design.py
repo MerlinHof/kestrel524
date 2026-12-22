@@ -4,7 +4,7 @@ TARGET_CG_MM = 84.5
 BELLY_Z_MM = -13.0
 PRINT_ENVELOPE_MM = (180, 180, 180)
 # Manufacturing only; never used by the aerodynamic model.
-PRINT_WALL_MM = 0.42
+PRINT_WALL_MM = 0.36
 SEAM_CAP_MM = PRINT_WALL_MM
 HINGE_FACE_MM = PRINT_WALL_MM  # Normal to the fixed-wing hinge recess.
 DOWEL_BORE_DEPTH_MM = 28.0  # Per side of each seam.

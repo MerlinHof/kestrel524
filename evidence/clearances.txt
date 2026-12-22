@@ -14,11 +14,12 @@ right pack and servo vertical insertion clear
 right 101 angles clear of panel, nominal rod centers 42.66 mm, servo -15.49..15.37 deg
 Verified the exported print envelope and volume for all 11 production STLs.
 Independent crank circle/sphere intersections match both linkage sweeps.
-Plan-view theoretical clear diagonal 29.4060 mm
-Planar grid generator: 1835 closed cells, maximum 29.4060 mm
+Plan-view theoretical clear diagonal 29.4909 mm
+Planar grid generator: 1835 closed cells, maximum 29.4909 mm
 Rib window tools 104
 102 through windows with upper and lower web material at midspan
-Belly dimples at X 84.50 and Y ±26. Budget 351.42 g, CG 84.499, pack X 48.872
+Reference placement deliberately unchanged; required balance position is an estimate, not a fit claim.
+Belly dimples at X 84.50 and Y ±26. Budget 337.20 g, CG 83.090, pack X 51.841
 Bay projection 8955.47 mm2, missing floor 0.000000 mm2
 All eight lid holes and pilot bosses checked.
 Station 93 mm. Thickness at 82, 90, 98 and 100 percent chord 6.316 4.104 1.653 1.0
@@ -27,32 +28,32 @@ Station 267 mm. Thickness at 82, 90, 98 and 100 percent chord 5.271 3.495 1.525 
 Carrier insertion, four blind pilots, boss walls, through bores and driver paths clear.
 All 18 collar halves have closed ends integrated into transverse ribs.
 right_panel face 0 area 854.92
-  cross-section mm2 before/after cap 854.42 151.26
+  cross-section mm2 before/after cap 854.5 136.77
 right_center face 0 area 1242.59
-  cross-section mm2 before/after cap 1242.45 287.2
+  cross-section mm2 before/after cap 1242.47 269.55
 right_center face 155.0 area 854.92
-  cross-section mm2 before/after cap 855.42 150.19
+  cross-section mm2 before/after cap 855.35 135.98
 left_center face 0 area 1242.59
-  cross-section mm2 before/after cap 1242.44 287.19
+  cross-section mm2 before/after cap 1242.47 269.55
 left_center face 155.0 area 854.92
-  cross-section mm2 before/after cap 855.43 150.19
+  cross-section mm2 before/after cap 855.36 136.0
 left_panel face 0 area 854.92
-  cross-section mm2 before/after cap 854.42 151.26
+  cross-section mm2 before/after cap 854.49 136.77
 left_elevon face 0 area 163.01
-  cross-section mm2 before/after cap 162.7 143.74
+  cross-section mm2 before/after cap 162.75 142.23
 left_elevon face 174.0 area 70.94
-  cross-section mm2 before/after cap 71.01 21.45
+  cross-section mm2 before/after cap 71.0 18.5
 right_elevon face 0 area 163.01
-  cross-section mm2 before/after cap 162.7 143.74
+  cross-section mm2 before/after cap 162.75 142.23
 right_elevon face 174.0 area 70.94
-  cross-section mm2 before/after cap 71.01 21.45
-left_panel 91 recess before/after cap mm2 111.52 25.95
-right_panel 91 recess before/after cap mm2 111.52 25.95
-left_panel 269 recess before/after cap mm2 82.68 18.45
-right_panel 269 recess before/after cap mm2 82.68 18.45
+  cross-section mm2 before/after cap 71.0 18.5
+left_panel 91 recess before/after cap mm2 111.6 22.37
+right_panel 91 recess before/after cap mm2 111.6 22.36
+left_panel 269 recess before/after cap mm2 82.61 15.81
+right_panel 269 recess before/after cap mm2 82.61 15.82
 Motor plate bores and fixed elevon recess cheeks verified.
 left 1275 probe paths confirm a closed fixed-wing hinge face
 right 1275 probe paths confirm a closed fixed-wing hinge face
-left_panel 38710 triangles, one apex, no flat terminal face
-right_panel 39260 triangles, one apex, no flat terminal face
-center 119890 triangles
+left_panel 39068 triangles, one apex, no flat terminal face
+right_panel 39514 triangles, one apex, no flat terminal face
+center 120082 triangles
