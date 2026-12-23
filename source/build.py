@@ -900,7 +900,7 @@ if __name__ == "__main__":
     center = np.array([horn_x,eye_z])
     for yy, inset in [(E0,.12),(E0+.10,.045),(E0+.24,0),
                       (E0+2.06,0),(E0+2.20,.045),(E0+2.30,.12)]:
-        xa,xb = x + 1.6, x + 13.8
+        xa,xb = x + 3.2, x + 13.8
         za,zb = elevon_top(xa,yy),elevon_top(xb,yy)
         da = (elevon_top(xa+.03,yy)-elevon_top(xa-.03,yy))/.06
         db = (elevon_top(xb+.03,yy)-elevon_top(xb-.03,yy))/.06
@@ -913,7 +913,7 @@ if __name__ == "__main__":
                                 rear+[0,-3.1],rear)
         profile += bezier(rear,rear+[0,1.05],crown+[.96,0],crown)
         profile += bezier(crown,crown+[-.90,0],front+[0,1.05],front)
-        profile += bezier(front,front+[0,-3],a+[-1.4,-1.4*da],a)
+        profile += bezier(front,front+[0,-3],a+[-1.0,-1.0*da],a)
         profile.append(a)
         points = np.array(profile)
         fade = np.clip((points[:,1]-za-.2)/3,0,1)

@@ -111,7 +111,8 @@ for name, side in [("left", 1), ("right", -1)]:
     for deg in np.arange(-25, 25.1, 0.5):
         r = tr.transformations.rotation_matrix(np.deg2rad(deg * side), b - a, a)
         transformed = moving.transform(r[:3])
-        assert (panel ^ transformed).volume() < 1e-6, (name, deg)
+        overlap = panel ^ transformed
+        assert overlap.volume() < 1e-6, (name, deg, overlap.volume(), overlap.bounding_box())
         end = (r @ np.r_[hole, 1])[:3]
         theta = brentq(lambda t: np.linalg.norm(end - arm(t)) - length, -0.9, 0.9)
         assert abs(np.linalg.norm(end - arm(theta)) - length) < 1e-8
