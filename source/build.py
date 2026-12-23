@@ -877,16 +877,9 @@ if __name__ == "__main__":
     horn_top = (surf(x,y,1)+surf(x+.95,y,1))/2
     horn_x = hx(y)+.475
 
-    def base(t):
-        return surf(t, y) - 0.70
-
-    # Sculpt the eye and the root as a single tapered fin. The visible
-    # outline is drawn from tangent cubic curves rather than chamfered
-    # polygon corners; the root returns into the original buried foot.
+    # Use the actual rounded elevon surface, not the untrimmed wing
+    # airfoil. Draw the exposed fin as a continuous tangent spline.
     eye_z = horn_top + 9
-    root_a = np.array([x + 1.6, base(x + 1.6)])
-    root_b = np.array([x + 13, base(x + 13)])
-    foot = np.array([x + 13, base(x + 13) + 1.4])
     front = np.array([horn_x - 1.6, eye_z])
     crown = np.array([horn_x, eye_z + 1.9])
     rear = np.array([horn_x + 1.7, eye_z])
@@ -894,26 +887,36 @@ if __name__ == "__main__":
     def bezier(a, b, c, d):
         a,b,c,d = map(np.asarray,(a,b,c,d))
         return [(1-t)**3*a+3*(1-t)**2*t*b+3*(1-t)*t*t*c+t**3*d
-                for t in np.linspace(0,1,25,endpoint=False)]
+                for t in np.linspace(0,1,36,endpoint=False)]
 
-    profile = [root_a, root_b]
-    profile += bezier(root_b, root_b + [0,.45], foot + [0,-.35], foot)
-    profile += bezier(foot, foot + [-.6,.02],
-                      [horn_x+3.1, eye_z-5.0], rear)
-    profile += bezier(rear, rear+[0,1.05], crown+[.96,0], crown)
-    profile += bezier(crown, crown+[-.90,0], front+[0,1.05], front)
-    profile += bezier(front, front+[0,-2.35],
-                      [root_a[0]-.2,root_a[1]+1.0],root_a)
-    # Omit the duplicated root vertices between the explicit foot and arc.
-    profile = np.array(profile[0:2]+profile[3:])
-    # Gently crown the two faces, keeping a flat central eye for the screw.
-    # All rings retain the same root positions in the solid buried foot.
+    def elevon_top(xx, yy):
+        ring = aft(yy)[:,[0,2]]
+        values = [a[1]+(xx-a[0])/(b[0]-a[0])*(b[1]-a[1])
+                  for a,b in zip(ring,np.roll(ring,-1,axis=0))
+                  if a[0]!=b[0] and min(a[0],b[0])<=xx<=max(a[0],b[0])]
+        return max(values)
+
     rows = []
     center = np.array([horn_x,eye_z])
     for yy, inset in [(E0,.12),(E0+.10,.045),(E0+.24,0),
                       (E0+2.06,0),(E0+2.20,.045),(E0+2.30,.12)]:
-        points = profile.copy()
-        fade = np.clip((points[:,1]-root_a[1])/3,0,1)
+        xa,xb = x + 1.6, x + 13.8
+        za,zb = elevon_top(xa,yy),elevon_top(xb,yy)
+        da = (elevon_top(xa+.03,yy)-elevon_top(xa-.03,yy))/.06
+        db = (elevon_top(xb+.03,yy)-elevon_top(xb-.03,yy))/.06
+        # The spline begins just inside the skin with its derivative
+        # parallel to that skin. No exposed vertical foot remains.
+        a = np.array([xa,za-.025])
+        b = np.array([xb,zb-.025])
+        root = [a-[0,.60],b-[0,.60]]
+        profile = root + bezier(b,b+[-3.4,-3.4*db],
+                                rear+[0,-3.1],rear)
+        profile += bezier(rear,rear+[0,1.05],crown+[.96,0],crown)
+        profile += bezier(crown,crown+[-.90,0],front+[0,1.05],front)
+        profile += bezier(front,front+[0,-3],a+[-1.4,-1.4*da],a)
+        profile.append(a)
+        points = np.array(profile)
+        fade = np.clip((points[:,1]-za-.2)/3,0,1)
         radial = points-center
         lengths = np.linalg.norm(radial,axis=1)
         points -= (inset*fade/np.maximum(lengths,1e-8))[:,None]*radial
