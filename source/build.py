@@ -1,4 +1,4 @@
-"""Kestrel R20. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R21. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ import manifold3d as md
 from design import (
     ARM_BALL as ARM_BALL_MM, ARM_PIVOT, BELLY_Z_MM, HARDWARE_BOXES,
     PRINT_ENVELOPE_MM, PRINT_WALL_MM, SEAM_CAP_MM, HINGE_FACE_MM,
-    DOWEL_BORE_DEPTH_MM, DOWEL_COLLAR_DEPTH_MM, DOWEL_COUPON_DEPTH_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
+    DOWEL_BORE_DEPTH_MM, DOWEL_COLLAR_DEPTH_MM, DOWEL_COUPON_DEPTH_MM, DOWEL_DIAPHRAGM_MM, DOWEL_PIN_HALF_MM, HINGE_PIN_INSERT_MM, HINGE_PIN_RADIUS_MM, HINGE_BORE_RADIUS_MM, HINGE_NOSE_RADIUS_MM, HINGE_CLEARANCE_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
     SERVO_CENTER_X, SERVO_EAR_WIDTH_MM, SERVO_EAR_Y_MM, SERVO_OUTPUT_X,
     SERVO_EAR_HOLE_PITCH_MM, SERVO_SHAFT_TIP_FROM_BASE_MM,
     TARGET_CG_MM, AIRFRAME_STEMS, current_wing, print_seams,
@@ -22,7 +22,7 @@ B = wing.B
 E0, E1 = wing.e0, wing.e1
 le, te = wing.le, wing.te
 SEAMS = print_seams(B)
-RECESS_Y, RECESS_END = E0 - 2, E1 + 2
+RECESS_Y, RECESS_END = E0 - 3.5, E1 + 3.5
 CG = TARGET_CG_MM
 A = {}
 hardware = {}
@@ -175,22 +175,118 @@ def hx(y):
     return le(y) + 0.77 * (te(y) - le(y))
 
 
+def _axis_endpoint(y):
+    # Circular nose center, midway between the real upper and lower skin.
+    x = hx(y)+2.5
+    return np.array([x, y, (surf(x,y,1)+surf(x,y,-1))/2])
+
+
+HINGE_ORIGIN, HINGE_END = (_axis_endpoint(y) for y in (E0,E1))
+HINGE_DIR = (HINGE_END-HINGE_ORIGIN)
+HINGE_DIR /= np.linalg.norm(HINGE_DIR)
+HINGE_U = np.array([1.,0.,0.])-HINGE_DIR*HINGE_DIR[0]
+HINGE_U /= np.linalg.norm(HINGE_U)
+HINGE_V = np.cross(HINGE_U,HINGE_DIR)
+HINGE_ROT = np.column_stack((HINGE_U,HINGE_DIR,HINGE_V))
+HINGE_FRAME = np.column_stack((HINGE_ROT,HINGE_ORIGIN))
+HINGE_LENGTH = np.linalg.norm(HINGE_END-HINGE_ORIGIN)
+
+
 def hinge(y):
-    x = hx(y)
-    return np.array([x + 0.475, y, (surf(x, y) + surf(x + 0.95, y)) / 2])
+    return HINGE_ORIGIN + HINGE_DIR*((y-E0)/HINGE_DIR[1])
+
+
+def hinge_local(solid):
+    return solid.transform(HINGE_FRAME)
+
+
+def axle_cylinder(a,b,r):
+    return hinge_local(cylinder(a,b,r))
+
+
+def axle_position(y):
+    return (y-E0)/HINGE_DIR[1]
+
+
+def round_profile(y):
+    # Intersect the actual XZ airfoil with a round nose and tangent tail.
+    # Convert the circular axis-normal section into an ellipse on Y=constant.
+    center = hinge(y)
+    r = HINGE_NOSE_RADIUS_MM
+    # Plane-normal radius from the shared 3D straight axis.
+    T = HINGE_ROT[[0,2],:][:,[0,2]] - np.outer(HINGE_DIR[[0,2]],HINGE_ROT[1,[0,2]]/HINGE_DIR[1])
+    points = np.column_stack((np.cos(np.linspace(0,2*pi,81)[:-1]),np.sin(np.linspace(0,2*pi,81)[:-1])))
+    disk = Polygon(center[[0,2]]+r*points@T.T)
+    trailing = np.asarray([wing.point(y,1,d) for d in (1,-1)])[:,[0,2]]
+    envelope = disk.union(LineString(trailing)).convex_hull
+    bracket = Polygon(np.asarray(section(y))[:,[0,2]])
+    poly = envelope.intersection(bracket)
+    assert poly.geom_type == "Polygon" and poly.is_valid
+    # Consistent contour count and order for the ruled loft. The aft tip
+    # remains a vertical edge; identify the upper and lower trailing points.
+    ring = np.asarray(orient(poly,sign=-1).exterior.coords)[:-1]
+    tip = np.where(np.isclose(ring[:,0],ring[:,0].max()))[0]
+    assert len(tip)==2, (y,tip)
+    hi = tip[np.argmax(ring[tip,1])]
+    lo = tip[np.argmin(ring[tip,1])]
+    # Walk from lower tail along the nose to upper tail, in either direction.
+    step = 1 if (lo+1)%len(ring)!=hi else -1
+    ids=[lo]
+    while ids[-1]!=hi:
+        ids.append((ids[-1]+step)%len(ring))
+    path=ring[ids]
+    # Anchor the actual nose and each trailing corner; avoid resampling
+    # across the abrupt closing edge.
+    n=int(np.argmin(path[:,0]))
+    def sample(a):
+        u=np.r_[0,np.cumsum(np.linalg.norm(np.diff(a,axis=0),axis=1))]
+        t=np.linspace(0,u[-1],65)
+        return np.column_stack([np.interp(t,u,a[:,k]) for k in (0,1)])
+    row=np.vstack([sample(path[:n+1]),sample(path[n:])[1:]])
+    return np.column_stack((row[:,0],np.full(len(row),y),row[:,1]))
 
 
 def aft(y):
-    c = te(y) - le(y)
-    return [
-        wing.point(y, u, d)
-        for d in (1, -1)
-        for u in (
-            np.linspace(0.77 + 0.95 / c, 1, 23)
-            if d == 1
-            else np.linspace(1, 0.77 + 4 / c, 23)
-        )
-    ]
+    return round_profile(y)
+
+
+def hinge_cavity(extra=0., end_extra=0.):
+    # A circular recess at the axle with a flared opening for the rotating
+    # trailing surface. It is generated in the same frame as the pin.
+    from shapely import Point
+    r=HINGE_NOSE_RADIUS_MM+HINGE_CLEARANCE_MM
+    f=tan(radians(28))
+    profile=Point(0,0).buffer(r,quad_segs=32).union(
+        Polygon([(0,0),(-40*f,40),(100,40),(100,-40),(-40*f,-40)]))
+    profile=profile.buffer(extra,quad_segs=12)
+    # Exact Y limits preserve the bed-parallel end cheeks.
+    solid=hinge_local(prism(list(orient(profile).exterior.coords)[:-1],-20,HINGE_LENGTH+20))
+    return solid ^ box(-5,350,RECESS_Y-end_extra,RECESS_END+end_extra,-40,70)
+
+
+def hinge_pin_geometry():
+    # Fixed bearing, moving bearing and an accessible under-side loading
+    # pocket. The short pin retracts into the moving part before assembly.
+    fixed_bosses, fixed_bores, moving_bosses, moving_bores, pins, pockets = [],[],[],[],[],[]
+    for name,y,sign in (("inner",E0,-1),("outer",E1,1)):
+        a=axle_position(y)
+        f=axle_position(RECESS_Y if sign<0 else RECESS_END)
+        # Exact extents along the same tilted axis, not parallel-to-Y holes.
+        # The pin crosses the gap and engages each bearing by 7 mm.
+        p0=a-sign*HINGE_PIN_INSERT_MM
+        p1=f+sign*HINGE_PIN_INSERT_MM
+        lo,hi=sorted((p0,p1))
+        pins.append((name,axle_cylinder(lo,hi,HINGE_PIN_RADIUS_MM)))
+        fixed_bosses.append(axle_cylinder(*sorted((f-sign*2,f+sign*(HINGE_PIN_INSERT_MM+1.4))),2.1))
+        fixed_bores.append(axle_cylinder(*sorted((f-sign*3,f+sign*(HINGE_PIN_INSERT_MM+.8))),HINGE_BORE_RADIUS_MM))
+        # A long retractable bore with a loading slot below the axis, aft
+        # of the 7 mm bearing. The slot allows a small tool to slide the pin outward.
+        reach=hi-lo+1.8
+        moving_bosses.append(axle_cylinder(*sorted((a+sign*2,a-sign*(reach+1))),2.1))
+        moving_bores.append(axle_cylinder(*sorted((a+sign*3,a-sign*reach)),HINGE_BORE_RADIUS_MM))
+        p,q=sorted((a-sign*(HINGE_PIN_INSERT_MM+.5),a-sign*reach))
+        pockets.append(hinge_local(box(-1.28,1.28,p,q,-12,.3)))
+    return tuple(map(union,(fixed_bosses,fixed_bores,moving_bosses,moving_bores))),pins,union(pockets)
 
 
 def web(points, width):
@@ -261,7 +357,7 @@ def rib_windows():
                 if height < 1.25:
                     continue
                 # Preserve the closed-end ribs, then size the opening from shear.
-                if min(abs(abs(y)-k) for k in (29.25,125.75,184.25)) < radius/sqrt(2)+.6:
+                if min(abs(abs(y)-k) for k in tuple(abs(j+d*DOWEL_DIAPHRAGM_MM) for j in SEAMS for d in (-1,1))) < radius/sqrt(2)+.6:
                     break
                 best, options = choose(x,y,top[10]-bottom[10]+2*(1.85-WIDTH),radius,height)
                 candidates.extend(options)
@@ -272,7 +368,7 @@ def rib_windows():
                 tool = tool.transform(((1,0,0,0),(0,1,0,0),(slope,0,1,0)))
                 cuts.append(tool.rotate((0,0,45)).translate((x,y,mid[10])))
                 break
-    save("r20-webs.csv", candidates)
+    save("r21-webs.csv", candidates)
     print("Rib window tools", 2*len(cuts), flush=True)
     return both(union(cuts))
 
@@ -502,21 +598,11 @@ def aircraft(solid_webs=False):
     )
     skin = outer - hollow
 
-    # Keep one shared cut plane: its forward edge is the long fixed-wing
-    # hinge face. Extend both rails past the cheeks and across the cut so
-    # the Boolean leaves a continuous wall without moving the hinge gap.
-    recess_y, recess_end = RECESS_Y, RECESS_END
-    slope = (hx(recess_end) - hx(recess_y)) / (recess_end - recess_y)
-    def recess_strip(start, end, shift=0.0, width=120.0):
-        return web([(y, hx(recess_y) + slope * (y - recess_y) + 60 + shift)
-                    for y in (start, end)], width)
-
-    dx = HINGE_FACE_MM * hypot(1, slope)
-    overlap = 0.10
-    hinge_wall = recess_strip(recess_y - CAP, recess_end + CAP,
-                              -60 + (overlap - dx) / 2, dx + overlap)
-    cheeks = recess_strip(recess_y - CAP, recess_end + CAP, -WIDTH * hypot(1, slope))
-    lined = skin + (outer ^ (grid + both(cheeks + hinge_wall)))
+    # The concave hinge lining is the offset of the same cutter used
+    # for the opening, including its bed-parallel end faces.
+    recess = hinge_cavity()
+    lining = hinge_cavity(HINGE_FACE_MM,CAP) - recess
+    lined = skin + (outer ^ (grid + both(lining)))
 
     def cover(poly, lower):
         cap = mask(poly.buffer(-0.30), lower)
@@ -580,7 +666,7 @@ def aircraft(solid_webs=False):
         box(156.6, 170, -12.1, 12.1, -19, 20),
         head_space,
         corner_bores(149, 160, SCREW),
-        both(recess_strip(recess_y, recess_end)),
+        both(recess),
     ])
     body -= both(box(89, 98.5, 19, SY, -1.3, 3.55))
     body -= box(109, 158, -2.4, 2.4, 6.7, 11.2)
@@ -591,7 +677,7 @@ def aircraft(solid_webs=False):
             body -= box(x - 1.9, x + 1.9, y - 0.34, y + 0.34, -14, -12.76)
     body -= box(4, 21, -8.1, 8.1, -7.1, 9.1)
     body -= cylinder(-2, 6, 6.6, "x", 0, 1)
-    body -= both(recess_strip(recess_y, recess_end))
+    body -= both(recess)
     # End the fairing at the thrust shoulder. The four screws carry torque.
     body -= box(156.6, 170, -12.1, 12.1, -19, 20)
     body -= head_space
@@ -599,18 +685,21 @@ def aircraft(solid_webs=False):
     for x, y in [(CG, 26), (CG, -26), (30, 0), (96, 0)]:
         body -= M.sphere(1.65, 24).translate((x, y, -14.38))
 
-    # Keep the thin elevon webs solid. The tools stop before the hinge.
-    def core(y):
-        # The outer elevon is a ruled loft, not the uncut wing profile.
-        t = (y-E0)/(E1-E0)
-        row = (1-t)*np.asarray(aft(E0)) + t*np.asarray(aft(E1))
-        return inset_section(row,y)
+    # Add local fixed bearing lands before drilling coaxial sockets.
+    (fixed_boss,fixed_bore,moving_boss,moving_bore),pins,loading=hinge_pin_geometry()
+    body = (body + ((outer ^ both(fixed_boss)) - both(recess))) - both(fixed_bore)
+    for name,pin in pins:
+        hardware["left_hinge_axle_"+name] = pin
+        hardware["right_hinge_axle_"+name] = mirror(pin)
 
-    # Retain a short, full-depth pad at the integral control horn.
-    pad = box(hx(E0), hx(E0)+14.4, E0, E0+2.8, -20, 20)
-    moving = loft([aft(y) for y in (E0, E1)]) - (
-        loft([core(y) for y in (E0 + CAP, E1 - CAP)], offset=True) - (grid + pad)
-    )
+    # Keep the skin and lattice of the rounded moving part.
+    stations = np.linspace(E0,E1,45)
+    moving_outer=loft([aft(y) for y in stations])
+    inner_stations=np.r_[E0+CAP,stations[1:-1],E1-CAP]
+    inner=loft([inset_section(aft(y),y) for y in inner_stations],offset=True)
+    pad=box(hx(E0),hx(E0)+14.4,E0,E0+2.8,-20,20)
+    moving = (moving_outer - (inner-(grid+pad+moving_boss))) - (moving_bore+loading)
+
     return body, outer, hatch, lid, moving, keepout
 
 
@@ -626,7 +715,7 @@ def seam_stations(y):
 def collar_solid(y,x,z):
     # Broad bearing lands at the glue joint and end diaphragm. Between
     # them, a two-bead wall plus allowance with 2.5 mm transitions.
-    stations = [(0,2.55),(2,2.55),(4.5,2.08),(25.5,2.08),(28,2.55),(30,2.55)]
+    stations = [(0,2.55),(2,2.55),(4.5,2.08),(DOWEL_BORE_DEPTH_MM-2.5,2.08),(DOWEL_BORE_DEPTH_MM,2.55),(DOWEL_COLLAR_DEPTH_MM,2.55)]
     assert stations[-1][0] == DOWEL_COLLAR_DEPTH_MM
     steps = [(-d,r) for d,r in stations[:0:-1]]+stations
     return union([M.cylinder(b-a,r,R,quality=48).rotate((-90,0,0)).translate((x,y+a,z))
@@ -641,7 +730,7 @@ def split_and_socket(body, outer, keepout):
         # A chordwise diaphragm crosses all three blind ends within the
         # solid 2 mm stop. Trim it against all equipment openings.
         for sign in (-1, 1):
-            station = y + sign*(depth+1.25)
+            station = y + sign*(DOWEL_DIAPHRAGM_MM)
             diaphragm = box(0, 250, station-CAP/2, station+CAP/2, -25, 40)
             if y == 0:
                 diaphragm -= box(21, 100, -40, 40, -25, 40)
@@ -651,7 +740,7 @@ def split_and_socket(body, outer, keepout):
             if y == 0 and z < -8:
                 additions.append(box(x-2.2, x+2.2, -collar, collar, -17, z-1.6))
             holes.append(cylinder(y-depth, y+depth, 1.22, "y", x, z))
-            hardware[f"{label}_dowel_{i}"] = cylinder(y-25, y+25, 1, "y", x, z)
+            hardware[f"{label}_dowel_{i}"] = cylinder(y-DOWEL_PIN_HALF_MM, y+DOWEL_PIN_HALF_MM, 1, "y", x, z)
     joined = (body + (outer ^ union(additions))) - union(holes)
     tr.Scene({"joined": mesh(joined)}).export("joined.glb")
     rest = joined
@@ -698,23 +787,25 @@ if __name__ == "__main__":
     grip = prism(outline, -2.8, 2.8) + box(42, 80, -6, 6, -14.5, -13.06)
     add("04_grip", grip, "Z")
     x, y, z = hinge(HORN_Y)
+    horn_top = (surf(x,y,1)+surf(x+.95,y,1))/2
+    horn_x = hx(y)+.475
 
     def base(t):
-        return surf(t, y) - 0.48
+        return surf(t, y) - 0.70
 
     horn = prism(
         [
             (x + 1.6, base(x + 1.6)),
             (x + 13, base(x + 13)),
             (x + 13, base(x + 13) + 1.4),
-            (x + 4, z + 4),
-            (x + 1.7, z + 11),
-            (x - 1.6, z + 11),
-            (x - 1.6, z + 8),
+            (x + 4, horn_top + 4),
+            (horn_x + 1.7, horn_top + 11),
+            (horn_x - 1.6, horn_top + 11),
+            (horn_x - 1.6, horn_top + 8),
         ],
         E0,
         E0 + 2.3,
-    ) - cylinder(E0 - 1, E0 + 3, 0.65, "y", x, z + 9)
+    ) - cylinder(E0 - 1, E0 + 3, 0.65, "y", horn_x, horn_top + 9)
     elevon += horn
     for name, side in [("left", 1), ("right", -1)]:
         add(
@@ -728,7 +819,7 @@ if __name__ == "__main__":
 
         hardware[name + "_servo"] = handed(servo())
         hardware[name + "_lead"] = handed(box(89.75, 97.75, 24, SY, -1, 3))
-        end = np.array([x, HORN_Y - 2.85, z + 9])
+        end = np.array([horn_x, HORN_Y - 2.85, horn_top + 9])
         for key, m in zip(("arm", "rod", "stud", "pin"), linkage(end)):
             hardware[name + "_" + key] = handed(m)
     hardware.update(

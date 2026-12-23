@@ -1,18 +1,18 @@
-Rib window tools 104
-whole airframe No error 76688.6017759562
+Rib window tools 110
+whole airframe No error 77056.40628563054
 02_hatch [  4.48 103.43 103.65] bed mm2 5.6 watertight True PLA g 4.68
 left_cover [ 9.1 33.8 27. ] bed mm2 12.4 watertight True PLA g 0.82
 right_cover [ 9.1 33.8 27. ] bed mm2 12.4 watertight True PLA g 0.82
 03_motor [23.4 26.4  5.4] bed mm2 398.6 watertight True PLA g 2.71
-Pre-cut volume 76688.6017759562 jointed 84936.77644138248 split delta 0.0
-right_panel [ 34.01 135.   155.  ] bed mm2 854.9 watertight True PLA g 19.42
-right_center [ 31.25 167.19 155.  ] bed mm2 1242.6 watertight True PLA g 33.24
-left_center [ 31.25 167.19 155.  ] bed mm2 1242.6 watertight True PLA g 33.24
-left_panel [ 34.01 135.   155.  ] bed mm2 854.9 watertight True PLA g 19.42
-left_root_fit [13.48 90.65 31.  ] bed mm2 854.9 watertight True PLA g 5.38
-center_root_fit [13.79 92.56 31.  ] bed mm2 854.9 watertight True PLA g 5.55
-mid_left_fit [ 30.71 157.96  31.  ] bed mm2 1225.2 watertight True PLA g 9.26
-mid_right_fit [ 30.71 157.96  31.  ] bed mm2 1242.6 watertight True PLA g 9.25
+Pre-cut volume 77056.40628563054 jointed 84449.44444470115 split delta 0.0
+right_panel [ 34.01 135.   155.  ] bed mm2 855.2 watertight True PLA g 19.32
+right_center [ 31.25 166.86 155.  ] bed mm2 1242.6 watertight True PLA g 33.04
+left_center [ 31.25 166.86 155.  ] bed mm2 1242.6 watertight True PLA g 33.04
+left_panel [ 34.01 135.   155.  ] bed mm2 855.2 watertight True PLA g 19.32
+left_root_fit [13.36 90.51 26.  ] bed mm2 855.2 watertight True PLA g 4.61
+center_root_fit [13.59 92.11 26.  ] bed mm2 855.2 watertight True PLA g 4.75
+mid_left_fit [ 30.57 157.53  26.  ] bed mm2 1225.2 watertight True PLA g 8.28
+mid_right_fit [ 30.57 157.53  26.  ] bed mm2 1225.4 watertight True PLA g 8.28
 04_grip [38.   12.   12.72] bed mm2 456.0 watertight True PLA g 2.93
-left_elevon [ 18.06  65.14 174.  ] bed mm2 163.0 watertight True PLA g 5.52
-right_elevon [ 18.06  65.14 174.  ] bed mm2 163.0 watertight True PLA g 5.52
+left_elevon [ 17.15  65.14 174.  ] bed mm2 159.8 watertight True PLA g 5.91
+right_elevon [ 17.15  65.14 174.  ] bed mm2 159.8 watertight True PLA g 5.91

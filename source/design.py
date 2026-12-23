@@ -7,9 +7,16 @@ PRINT_ENVELOPE_MM = (180, 180, 180)
 PRINT_WALL_MM = 0.42
 SEAM_CAP_MM = 0.25  # Bed-parallel end faces and dowel diaphragms only.
 HINGE_FACE_MM = PRINT_WALL_MM  # Normal to the fixed-wing hinge recess.
-DOWEL_BORE_DEPTH_MM = 28.0  # Per side of each seam.
+DOWEL_BORE_DEPTH_MM = 23.0  # Per side of each seam.
 DOWEL_COLLAR_DEPTH_MM = DOWEL_BORE_DEPTH_MM + 2.0
 DOWEL_COUPON_DEPTH_MM = DOWEL_COLLAR_DEPTH_MM + 1.0
+DOWEL_DIAPHRAGM_MM = DOWEL_COLLAR_DEPTH_MM - SEAM_CAP_MM / 2
+DOWEL_PIN_HALF_MM = 20.0
+HINGE_PIN_INSERT_MM = 7.0
+HINGE_PIN_RADIUS_MM = 1.0
+HINGE_BORE_RADIUS_MM = 1.22
+HINGE_NOSE_RADIUS_MM = 2.65
+HINGE_CLEARANCE_MM = 0.40
 AIRFRAME_STEMS = ("right_panel", "right_center", "left_center", "left_panel")
 
 def print_seams(half_span):

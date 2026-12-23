@@ -1,6 +1,6 @@
 import trimesh as tr, numpy as np, manifold3d as md, itertools
 from pathlib import Path
-from design import (AIRFRAME_STEMS, ARM_RADIUS_MM, DOWEL_BORE_DEPTH_MM, DOWEL_COLLAR_DEPTH_MM,
+from design import (AIRFRAME_STEMS, ARM_RADIUS_MM, DOWEL_BORE_DEPTH_MM, DOWEL_COLLAR_DEPTH_MM, DOWEL_DIAPHRAGM_MM,
                     HINGE_FACE_MM, PRINT_ENVELOPE_MM)
 from linkage_reference import verify_angle
 
@@ -64,7 +64,7 @@ for label, J, adjacent in zip(("right", "mid", "left"), SEAMS, zip(AIRFRAME_STEM
             assert (stop - pair).volume() < 1e-5, (label, i, direction)
             # Probe a continuous band through the blind end and into the
             # chordwise rib on the side clear of the equipment bay.
-            rib_y = y + direction*1.25
+            rib_y = J + direction*DOWEL_DIAPHRAGM_MM
             dx = -4 if label=="mid" and i==1 else 4
             x0,x1 = sorted((x,x+dx))
             bridge = box(x0,x1,rib_y-CAP/2+.001,rib_y+CAP/2-.001,z-.34,z+.34)
@@ -307,27 +307,47 @@ for y in (RECESS_Y, RECESS_END):
         assert face>core+8
 print("Motor plate bores and fixed elevon recess cheeks verified.")
 
-# Probe the actual fixed-wing surface from the recess into the hollow wing.
-# Missing faces show up as no hit at the recess plane; isolated webs cannot
-# pass the span-and-height sweep. Allow slightly for rounded mesh export.
-recess_start, recess_end = RECESS_Y, RECESS_END
-slope = (hx(recess_end) - hx(recess_start)) / (recess_end - recess_start)
-normal_scale = np.hypot(1, slope)
+# Independently probe the exported fixed-wing wall against the common
+# rounded cutter. The reference gives the first expected cavity boundary;
+# the offset cutter gives the inner boundary of the lining.
+from build import hinge, hinge_cavity, mirror, axle_cylinder, axle_position
+cut = hinge_cavity()
+thick = hinge_cavity(HINGE_FACE_MM,CAP)
 for name, side in (("left", 1), ("right", -1)):
-    panel = airframe
+    c = cut if side == 1 else mirror(cut)
+    t = thick if side == 1 else mirror(thick)
     count = 0
-    for y in np.linspace(recess_start + .75, recess_end - .75, 255):
-        x = hx(recess_start) + slope * (y - recess_start)
-        floor, roof = surf(x, y, -1), surf(x, y)
-        for u in (.12, .30, .50, .70, .88):
-            z = floor + u * (roof - floor)
-            hits = panel.ray_cast((x + .4, side * y, z), (x - 6, side * y, z))
-            assert hits and abs(hits[0].position[0] - x) <= .015, (name, y, u)
-            if len(hits) > 1:
-                thickness = (hits[0].position[0] - hits[1].position[0]) / normal_scale
-                assert thickness >= HINGE_FACE_MM - .015, (name, y, u, thickness)
-            count += 1
-    print(name, count, "probe paths confirm a closed fixed-wing hinge face")
+    for y in np.linspace(E0+1, E1-1, 200):
+        x,_,z0 = hinge(y)
+        for dz in (-2.0,-1.,0.,1.,2.):
+            start,end = (x+12,side*y,z0+dz),(x-12,side*y,z0+dz)
+            ref=c.ray_cast(start,end)
+            depth=t.ray_cast(start,end)
+            hits=airframe.ray_cast(start,end)
+            assert ref and depth and hits
+            expected=ref[0].position[0]
+            assert abs(hits[0].position[0]-expected)<.025,(name,y,dz,expected,hits[0].position)
+            if len(hits)>1:
+                assert hits[1].position[0]<=depth[0].position[0]+.025,(name,y,dz)
+            count+=1
+    print(name,count,"probe paths confirm a closed circular hinge lining")
+    # Gauge each end's socket and the coaxial pin in the reference assembly.
+    side_solid=lambda s: s if side==1 else mirror(s)
+    elevon=V[name+"_elevon"]
+    for end,y,d in (("inner",E0,-1),("outer",E1,1)):
+        a=axle_position(y)
+        f=axle_position(RECESS_Y if d<0 else RECESS_END)
+        def probe(lo,hi,r):
+            return side_solid(axle_cylinder(*sorted((lo,hi)),r))
+        pin=V[name+"_hinge_axle_"+end]
+        assert (pin ^ (elevon+airframe)).volume()<1e-5
+        for shell,lo,hi in ((elevon,a-d*.75,a-d*6.8),(airframe,f+d*.75,f+d*6.8)):
+            assert (probe(lo,hi,1.10)^shell).volume()<1e-5
+            ring=probe(lo,hi,1.95)-probe(lo,hi,1.30)
+            assert (ring-shell).volume()<1e-4,(name,end,"bearing ring",(ring-shell).volume())
+        stop=probe(f+d*7.9,f+d*8.15,1.1)
+        assert (stop-airframe).volume()<1e-5,(name,end,"blind stop")
+    print(name,"two coaxial hinge gauges, full bearing rings and blind stops checked")
 
 # Compare the real end sections, not a shaded silhouette.
 for part in ("left_panel", "right_panel"):
