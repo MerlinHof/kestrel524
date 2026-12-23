@@ -34,9 +34,16 @@ try:
         page.locator('#explode').click();page.wait_for_function('explosion===0')
         page.locator('#lids').click();page.wait_for_function('lift===1')
         page.locator('#lids').click();page.wait_for_function('lift===0')
+        page.evaluate("() => {window.strokeCount=0; const c=document.querySelector('canvas').getContext('2d');const original=c.stroke.bind(c); c.stroke=(...args)=>{window.strokeCount++;return original(...args)}; }")
+        page.evaluate("draw()")
+        assert page.evaluate("strokeCount") == 0, "Solid must not draw through-shell outlines"
         before=canvas.evaluate('(c)=>c.toDataURL()')
         page.locator('#pins').click()
-        assert canvas.evaluate('(c)=>c.toDataURL()')!=before
+        assert page.evaluate("strokeCount") == 0
+        # Hidden pins may make no visible difference at this angle.
+        page.locator('#surface').select_option('xray')
+        assert page.evaluate("strokeCount") > 0
+        page.locator('#surface').select_option('solid')
         page.locator('#pins').click()
         page.get_by_role('button',name='Fit view').click()
         assert page.evaluate('panX===0&&panY===0')

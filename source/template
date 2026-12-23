@@ -8,7 +8,7 @@ nav>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 <canvas id="cv" width=1250 height=603 tabindex="0" aria-label="Interactive 3D model"></canvas>
 <nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;explosion=0;view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;panX=panY=0;kitOn=true;draw()">Motor</button></div><div><button id="spin" aria-pressed="true" onclick="toggleProp()">Pause prop</button> <button id="kit" aria-pressed="true" onclick="kitOn=!kitOn;draw()">Hardware</button> <button id="lids" onclick="toggleLids()">Lift lids</button> <button id="explode" onclick="toggleExplode()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div><div><button id="pan" aria-pressed="false" onclick="togglePan()">Pan</button><button onclick="view(.45,.82)">Fit view</button><button id="pins" aria-pressed="true" onclick="pinsOn=!pinsOn;draw()">Pins</button><button onclick="saveView()">Snapshot</button></div></nav>
 <footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ORBIT · SHIFT/RIGHT-DRAG TO PAN · SCROLL TO ZOOM</small></footer>
-<p><strong>Cutaway</strong> cuts the assembled aircraft on one horizontal plane: the lids disappear and the underside grip stays intact. Orbit to Belly to see the grip. In Explode, each part shows its own section, including the lids and grip; the wing sections follow the wing rise. The Pins toggle shows gold outlines of concealed pins in solid view. Gold pins show the 30 mm seam dowel gauges and short hinge axles. Four wing sections stand on their joint faces for printing.</p>
+<p><strong>Cutaway</strong> cuts the assembled aircraft on one horizontal plane: the lids disappear and the underside grip stays intact. Orbit to Belly to see the grip. In Explode, each part shows its own section, including the lids and grip; the wing sections follow the wing rise. Pins are depth-tested in Solid and Cutaway; use X-ray to see concealed pins. Gold pins show the 30 mm seam dowel gauges and short hinge axles. Four wing sections stand on their joint faces for printing.</p>
 <p><strong>Hardware</strong> shows the blue 2S pack, dark electronics, amber servo bodies and cable paths, lens, motor and a slowly rotating two-blade propeller. The battery, ESC, receiver, camera and optional flight controller are illustrative 3D models, not verified installation or clearance gauges. Lift the hatch or open the cutaway for a clear view. Choose Motor and Explode to see the round carrier and four red corner screws. Select Linkage and drag the slider to follow the servo and ball ends. Explode disconnects the rods. Travel is a clearance study. This prototype has no flight clearance.</p>
 <details><summary>Elevon hinge cross-section</summary>
 <svg viewBox="0 0 760 145" style="width:100%;margin-top:12px;background:#e4ecec;border-radius:12px">
@@ -143,7 +143,6 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{
 }).observe(cv);
 
 const idlePixels=new Uint8ClampedArray(pix.length), idleDepth=new Float32Array(zbuf.length);
-let idleOverlay=[];
 function sliceTriangle(a,b,c,height,project,segments){
  const face=[a,b,c], polygon=[], crossing=[];
  for(let i=0;i<3;i++){
@@ -274,14 +273,14 @@ for(const [i,j,k] of faces){
 }
 if(segments.length)drawSliceCap(segments,accessory?col.map(c=>c*.78):cutFace,se);
 }
-if(display==='xray'||(dowel&&display==='solid'&&!exp))overlay.push({pts,edges:edgesFor(key,faces),dowel,col});}
-if(display==='solid'&&kitOn&&!rotorOnly){idlePixels.set(pix);idleDepth.set(zbuf);idleOverlay=overlay;draw(true);return;}
+if(display==='xray')overlay.push({pts,edges:edgesFor(key,faces),dowel,col});}
+if(display==='solid'&&kitOn&&!rotorOnly){idlePixels.set(pix);idleDepth.set(zbuf);draw(true);return;}
 if(display==='xray')for(let i=3;i<pix.length;i+=4)if(pix[i])pix[i]=85;
 ctx.putImageData(buf,0,0);
-for(const {pts,edges,dowel,col} of (rotorOnly?idleOverlay:overlay).sort((a,b)=>a.dowel-b.dowel)){
+for(const {pts,edges,dowel,col} of overlay.sort((a,b)=>a.dowel-b.dowel)){
  ctx.beginPath();
- ctx.lineWidth=dowel?(display==='solid'?.8:1.8):1;
- ctx.strokeStyle=dowel?(display==='solid'?'rgba(181,108,27,.48)':'rgba(181,108,27,.66)'):'rgba(23,65,74,.18)';
+ ctx.lineWidth=dowel?1.8:1;
+ ctx.strokeStyle=dowel?'rgba(181,108,27,.66)':'rgba(23,65,74,.18)';
  for(const [i,j] of edges){ctx.moveTo(pts[i][0],pts[i][1]);ctx.lineTo(pts[j][0],pts[j][1]);}
  ctx.stroke();
 }
