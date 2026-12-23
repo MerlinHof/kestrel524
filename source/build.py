@@ -1,4 +1,4 @@
-"""Kestrel R21. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R22. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -22,7 +22,7 @@ B = wing.B
 E0, E1 = wing.e0, wing.e1
 le, te = wing.le, wing.te
 SEAMS = print_seams(B)
-RECESS_Y, RECESS_END = E0 - 3.5, E1 + 3.5
+RECESS_Y, RECESS_END = E0 - 1.5, E1 + 1.5
 CG = TARGET_CG_MM
 A = {}
 hardware = {}
@@ -368,7 +368,7 @@ def rib_windows():
                 tool = tool.transform(((1,0,0,0),(0,1,0,0),(slope,0,1,0)))
                 cuts.append(tool.rotate((0,0,45)).translate((x,y,mid[10])))
                 break
-    save("r21-webs.csv", candidates)
+    save("r22-webs.csv", candidates)
     print("Rib window tools", 2*len(cuts), flush=True)
     return both(union(cuts))
 

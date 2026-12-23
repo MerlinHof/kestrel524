@@ -1,0 +1,10 @@
+STL/left_center.stl diaphragm at 24.875 mm, outer/inner/inner/outer areas mm² [192.56 951.41 953.48 130.41]
+STL/left_center.stl diaphragm at 130.125 mm, outer/inner/inner/outer areas mm² [111.14 901.74 901.41 169.13]
+STL/left_center.stl 725 sections, minimum 0.41846 mm at Z 11.3 mm
+STL/right_center.stl diaphragm at 24.875 mm, outer/inner/inner/outer areas mm² [192.53 951.39 953.46 130.38]
+STL/right_center.stl diaphragm at 130.125 mm, outer/inner/inner/outer areas mm² [111.11 901.71 901.37 169.09]
+STL/right_center.stl 725 sections, minimum 0.41840 mm at Z 10.3 mm
+STL/left_panel.stl diaphragm at 24.875 mm, outer/inner/inner/outer areas mm² [164.44 838.15 837.89  91.44]
+STL/left_panel.stl 755 sections, minimum 0.41692 mm at Z 151.7 mm
+STL/right_panel.stl diaphragm at 24.875 mm, outer/inner/inner/outer areas mm² [164.42 838.13 837.87  91.42]
+STL/right_panel.stl 755 sections, minimum 0.41692 mm at Z 151.7 mm
