@@ -1,13 +1,26 @@
 No static pair overlaps above 1e-5 mm³ among 52 solids including gauges.
-right 1 clear bore, blind ends and continuous collar verified
-right 2 clear bore, blind ends and continuous collar verified
-right 3 clear bore, blind ends and continuous collar verified
-mid 1 clear bore, blind ends and continuous collar verified
-mid 2 clear bore, blind ends and continuous collar verified
-mid 3 clear bore, blind ends and continuous collar verified
-left 1 clear bore, blind ends and continuous collar verified
-left 2 clear bore, blind ends and continuous collar verified
-left 3 clear bore, blind ends and continuous collar verified
+hinge_fixed_inner minimum bore depth 12.08 mm; web stop verified
+hinge_moving_inner minimum bore depth 22.13 mm; web stop verified
+hinge_fixed_outer minimum bore depth 5.97 mm; web stop verified
+hinge_moving_outer minimum bore depth 23.61 mm; web stop verified
+right_dowel_1_-1 minimum bore depth 44.12 mm; web stop verified
+right_dowel_1_+1 minimum bore depth 24.12 mm; web stop verified
+right_dowel_2_-1 minimum bore depth 21.23 mm; web stop verified
+right_dowel_2_+1 minimum bore depth 31.23 mm; web stop verified
+right_dowel_3_-1 minimum bore depth 36.37 mm; web stop verified
+right_dowel_3_+1 minimum bore depth 16.37 mm; web stop verified
+mid_dowel_1_-1 minimum bore depth 37.75 mm; web stop verified
+mid_dowel_1_+1 minimum bore depth 37.75 mm; web stop verified
+mid_dowel_2_-1 minimum bore depth 18.25 mm; web stop verified
+mid_dowel_2_+1 minimum bore depth 18.25 mm; web stop verified
+mid_dowel_3_-1 minimum bore depth 25.25 mm; web stop verified
+mid_dowel_3_+1 minimum bore depth 25.25 mm; web stop verified
+left_dowel_1_-1 minimum bore depth 24.12 mm; web stop verified
+left_dowel_1_+1 minimum bore depth 44.12 mm; web stop verified
+left_dowel_2_-1 minimum bore depth 31.23 mm; web stop verified
+left_dowel_2_+1 minimum bore depth 21.23 mm; web stop verified
+left_dowel_3_-1 minimum bore depth 16.37 mm; web stop verified
+left_dowel_3_+1 minimum bore depth 36.37 mm; web stop verified
 left pack and servo vertical insertion clear
 left 101 angles clear of panel, nominal rod centers 42.67 mm, servo -20.47..22.11 deg
 right pack and servo vertical insertion clear
@@ -15,47 +28,46 @@ right 101 angles clear of panel, nominal rod centers 42.67 mm, servo -20.47..22.
 Verified the exported print envelope and volume for all 11 production STLs.
 Independent crank circle/sphere intersections match both linkage sweeps.
 Plan-view theoretical clear diagonal 29.4060 mm
-Planar grid aft of leading edge: 806 closed cells, maximum 29.4060 mm
+Planar grid aft of leading edge: 806 closed cells, maximum 30.2680 mm
 Rib window tools 110
 108 through windows with upper and lower web material at midspan
 Reference placement deliberately unchanged; required balance position is an estimate, not a fit claim.
-Belly dimples at X 84.50 and Y ±26. Budget 350.84 g, CG 84.444, pack X 48.993
+Belly dimples at X 84.50 and Y ±26. Budget 349.82 g, CG 84.349, pack X 49.200
 Bay projection 8955.47 mm2, missing floor 0.000000 mm2
 All eight lid holes and pilot bosses checked.
 Station 93 mm. Thickness at 82, 90, 98 and 100 percent chord 6.316 4.104 1.653 1.0
 Station 180.0 mm. Thickness at 82, 90, 98 and 100 percent chord 5.584 3.677 1.564 1.0
 Station 267 mm. Thickness at 82, 90, 98 and 100 percent chord 5.271 3.495 1.525 1.0
 Carrier insertion, four blind pilots, boss walls, through bores and driver paths clear.
-All 18 collar halves have closed ends integrated into transverse ribs.
 right_panel face 0 area 855.2
-  cross-section mm2 before/after cap 854.91 152.36
-right_center face 0 area 1242.59
-  cross-section mm2 before/after cap 1242.51 286.52
+  cross-section mm2 before/after cap 854.91 131.92
+right_center face 0 area 1229.33
+  cross-section mm2 before/after cap 1229.24 269.47
 right_center face 155.0 area 855.2
-  cross-section mm2 before/after cap 855.49 151.75
-left_center face 0 area 1242.59
-  cross-section mm2 before/after cap 1242.51 286.51
+  cross-section mm2 before/after cap 855.49 131.95
+left_center face 0 area 1229.34
+  cross-section mm2 before/after cap 1229.24 269.47
 left_center face 155.0 area 855.2
-  cross-section mm2 before/after cap 855.49 151.76
+  cross-section mm2 before/after cap 855.49 131.97
 left_panel face 0 area 855.2
-  cross-section mm2 before/after cap 854.91 152.36
+  cross-section mm2 before/after cap 854.91 131.91
 left_elevon face 0 area 159.8
   cross-section mm2 before/after cap 159.71 146.58
 left_elevon face 174.0 area 70.88
-  cross-section mm2 before/after cap 70.89 30.18
+  cross-section mm2 before/after cap 70.89 29.38
 right_elevon face 0 area 159.8
   cross-section mm2 before/after cap 159.71 146.58
 right_elevon face 174.0 area 70.88
-  cross-section mm2 before/after cap 70.89 30.18
-left_panel 91.5 recess before/after cap mm2 106.85 35.13
-right_panel 91.5 recess before/after cap mm2 106.84 35.12
-left_panel 268.5 recess before/after cap mm2 77.75 29.43
-right_panel 268.5 recess before/after cap mm2 77.75 29.44
+  cross-section mm2 before/after cap 70.89 29.37
+left_panel 91.5 recess before/after cap mm2 106.85 34.32
+right_panel 91.5 recess before/after cap mm2 106.84 34.31
+left_panel 268.5 recess before/after cap mm2 77.75 27.94
+right_panel 268.5 recess before/after cap mm2 77.75 27.94
 Motor plate bores and fixed elevon recess cheeks verified.
 left 1000 probe paths confirm a closed circular hinge lining
-left two coaxial hinge gauges, full bearing rings and blind stops checked
+left two coaxial hinge gauges checked
 right 1000 probe paths confirm a closed circular hinge lining
-right two coaxial hinge gauges, full bearing rings and blind stops checked
-left_panel 42436 triangles, one apex, no flat terminal face
-right_panel 43104 triangles, one apex, no flat terminal face
-center 124116 triangles
+right two coaxial hinge gauges checked
+left_panel 40930 triangles, one apex, no flat terminal face
+right_panel 42068 triangles, one apex, no flat terminal face
+center 117566 triangles

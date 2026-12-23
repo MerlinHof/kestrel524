@@ -5,13 +5,11 @@ BELLY_Z_MM = -13.0
 PRINT_ENVELOPE_MM = (180, 180, 180)
 # Manufacturing only; never used by the aerodynamic model.
 PRINT_WALL_MM = 0.42
-SEAM_CAP_MM = 0.25  # Bed-parallel end faces and dowel diaphragms only.
+SEAM_CAP_MM = 0.25  # Bed-parallel mating and end faces only.
 HINGE_FACE_MM = PRINT_WALL_MM  # Normal to the fixed-wing hinge recess.
-DOWEL_BORE_DEPTH_MM = 23.0  # Per side of each seam.
-DOWEL_COLLAR_DEPTH_MM = DOWEL_BORE_DEPTH_MM + 2.0
-DOWEL_COUPON_DEPTH_MM = DOWEL_COLLAR_DEPTH_MM + 1.0
-DOWEL_DIAPHRAGM_MM = DOWEL_COLLAR_DEPTH_MM - SEAM_CAP_MM / 2
-DOWEL_PIN_HALF_MM = 20.0
+DOWEL_MIN_DEPTH_MM = 15.0
+DOWEL_PIN_MIN_ENGAGEMENT_MM = 15.0
+HINGE_MIN_DEPTH_MM = 5.0
 HINGE_PIN_INSERT_MM = 7.0
 HINGE_PIN_RADIUS_MM = 1.0
 HINGE_BORE_RADIUS_MM = 1.22

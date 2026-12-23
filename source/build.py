@@ -1,4 +1,4 @@
-"""Kestrel R22. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R23. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ import manifold3d as md
 from design import (
     ARM_BALL as ARM_BALL_MM, ARM_PIVOT, BELLY_Z_MM, HARDWARE_BOXES,
     PRINT_ENVELOPE_MM, PRINT_WALL_MM, SEAM_CAP_MM, HINGE_FACE_MM,
-    DOWEL_BORE_DEPTH_MM, DOWEL_COLLAR_DEPTH_MM, DOWEL_COUPON_DEPTH_MM, DOWEL_DIAPHRAGM_MM, DOWEL_PIN_HALF_MM, HINGE_PIN_INSERT_MM, HINGE_PIN_RADIUS_MM, HINGE_BORE_RADIUS_MM, HINGE_NOSE_RADIUS_MM, HINGE_CLEARANCE_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
+    DOWEL_MIN_DEPTH_MM, DOWEL_PIN_MIN_ENGAGEMENT_MM, HINGE_MIN_DEPTH_MM, HINGE_PIN_INSERT_MM, HINGE_PIN_RADIUS_MM, HINGE_BORE_RADIUS_MM, HINGE_NOSE_RADIUS_MM, HINGE_CLEARANCE_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
     SERVO_CENTER_X, SERVO_EAR_WIDTH_MM, SERVO_EAR_Y_MM, SERVO_OUTPUT_X,
     SERVO_EAR_HOLE_PITCH_MM, SERVO_SHAFT_TIP_FROM_BASE_MM,
     TARGET_CG_MM, AIRFRAME_STEMS, current_wing, print_seams,
@@ -264,28 +264,101 @@ def hinge_cavity(extra=0., end_extra=0.):
     return solid ^ box(-5,350,RECESS_Y-end_extra,RECESS_END+end_extra,-40,70)
 
 
-def hinge_pin_geometry():
-    # Fixed bearing, moving bearing and an accessible under-side loading
-    # pocket. The short pin retracts into the moving part before assembly.
+socket_records = []
+
+
+def socket_frame(origin, direction):
+    v=np.asarray(direction,dtype=float)
+    v/=np.linalg.norm(v)
+    u=np.cross(v,[0.,0.,1.])
+    u/=np.linalg.norm(u)
+    w=np.cross(u,v)
+    return np.column_stack((u,v,w,np.asarray(origin)))
+
+
+def lattice_socket(origin,direction,radius,minimum,reference,envelope,
+                   web_solid, *, label, limit=70, mode="seam", minimum_full=True,
+                   permit_local_restore=False):
+    """Match the end of a tubular socket to an existing diagonal web.
+
+    Candidate planes come from the actual lattice, not a new cap. The
+    collar and bore terminate at the back and front planes respectively.
+    Only material inside the tube may be restored across a window.
+    """
+    a=np.asarray(origin,dtype=float)
+    frame=socket_frame(a,direction)
+    v=frame[:,1]
+    tool=lambda lo,hi,r: cylinder(lo,hi,r).transform(frame)
+    hits=web_solid.ray_cast(a,a+v*limit)
+    for h in hits:
+        t=h.distance*limit
+        n=-np.asarray(h.normal)
+        den=np.dot(n,v)
+        if den<.35 or abs(n[2])>.01:
+            continue
+        skew=sqrt(max(0,1-den**2))/den
+        if t-(1.22*skew if minimum_full else 0)<minimum:
+            continue
+        # The outward face of this same rib, even when crossing another rib.
+        p=np.dot(n,a+v*t)
+        exit_hit=next((k for k in web_solid.ray_cast(a+v*(t+.001),a+v*(t+6))
+                      if np.dot(k.normal,n)>.999),None)
+        if exit_hit is None:
+            continue
+        q=np.dot(n,exit_hit.position)
+        if not .25<q-p<1.6:
+            continue
+        reach=t+radius*skew+3
+        tube=tool(-.12,reach,radius).trim_by_plane(-n,-q)
+        bore=tool(-1,reach,1.22).trim_by_plane(-n,-p)
+        distal=tube.trim_by_plane(n,p-.002)
+        attached=(distal^reference).volume()/distal.volume()
+        outside=(tube-envelope).volume()
+        if outside>(3.0 if mode.startswith("hinge") else .10) or attached<(.05 if permit_local_restore else .50):
+            continue
+        # No local material beyond the far face; no freestanding end disc.
+        assert (tube.trim_by_plane(n,q+.001)).volume()<1e-6
+        depth=t-1.22*skew
+        rec=dict(name=label,origin=a.tolist(),direction=v.tolist(),normal=n.tolist(),
+                 near=float(p),far=float(q),axis_depth=float(t),clear_depth=float(depth),
+                 radius=radius,attachment=float(attached),mode=mode)
+        socket_records.append(rec)
+        print(label,"axis %.2f minimum %.2f attachment %.2f"%(t,depth,attached),flush=True)
+        return tube,bore,rec,tool
+    raise ValueError("No compatible existing lattice termination for "+label)
+
+
+def hinge_pin_geometry(body,outer,moving,moving_outer,web_solid):
     fixed_bosses, fixed_bores, moving_bosses, moving_bores, pins, pockets = [],[],[],[],[],[]
     for name,y,sign in (("inner",E0,-1),("outer",E1,1)):
-        a=axle_position(y)
-        f=axle_position(RECESS_Y if sign<0 else RECESS_END)
-        # Exact extents along the same tilted axis, not parallel-to-Y holes.
-        # The pin crosses the gap and engages each bearing by 7 mm.
-        p0=a-sign*HINGE_PIN_INSERT_MM
-        p1=f+sign*HINGE_PIN_INSERT_MM
-        lo,hi=sorted((p0,p1))
-        pins.append((name,axle_cylinder(lo,hi,HINGE_PIN_RADIUS_MM)))
-        fixed_bosses.append(axle_cylinder(*sorted((f-sign*2,f+sign*(HINGE_PIN_INSERT_MM+1.4))),2.1))
-        fixed_bores.append(axle_cylinder(*sorted((f-sign*3,f+sign*(HINGE_PIN_INSERT_MM+.8))),HINGE_BORE_RADIUS_MM))
-        # A long retractable bore with a loading slot below the axis, aft
-        # of the 7 mm bearing. The slot allows a small tool to slide the pin outward.
-        reach=hi-lo+1.8
-        moving_bosses.append(axle_cylinder(*sorted((a+sign*2,a-sign*(reach+1))),2.1))
-        moving_bores.append(axle_cylinder(*sorted((a+sign*3,a-sign*reach)),HINGE_BORE_RADIUS_MM))
-        p,q=sorted((a-sign*(HINGE_PIN_INSERT_MM+.5),a-sign*reach))
-        pockets.append(hinge_local(box(-1.28,1.28,p,q,-12,.3)))
+        f_y=RECESS_Y if sign<0 else RECESS_END
+        f=hinge(f_y); a=hinge(y)
+        # Limit the fixed outer socket to the first suitable tip web.
+        # The actual pin is a conservative reference gauge; retention must
+        # be physically established independently.
+        fb,fh,fr,_=lattice_socket(f,HINGE_DIR*sign,1.95 if name=="outer" else 2.1,HINGE_MIN_DEPTH_MM,
+                        body,outer,web_solid,label="hinge_fixed_"+name,
+                        limit=45,mode="hinge_fixed",minimum_full=True,
+                        permit_local_restore=True)
+        engagement=min(HINGE_PIN_INSERT_MM,fr["clear_depth"]-.2)
+        assert engagement>=4.8
+        # Moving slot permits a short pin to retract; the blind end follows
+        # the nearest web beyond the full loading travel.
+        gap=np.linalg.norm(a-f)
+        pin_length=engagement+gap+HINGE_MIN_DEPTH_MM
+        mb,mh,mr,mt=lattice_socket(a,-HINGE_DIR*sign,2.1,pin_length+1,
+                         moving,moving_outer,web_solid,label="hinge_moving_"+name,
+                         limit=55,mode="hinge_moving",permit_local_restore=True)
+        fixed_bosses.append(fb);fixed_bores.append(fh)
+        moving_bosses.append(mb);moving_bores.append(mh)
+        p0=axle_position(y)-sign*HINGE_MIN_DEPTH_MM
+        p1=axle_position(f_y)+sign*engagement
+        pins.append((name,axle_cylinder(*sorted((p0,p1)),HINGE_PIN_RADIUS_MM)))
+        # Retain five millimetres of complete bearing on the moving side.
+        loading_start=HINGE_MIN_DEPTH_MM+1.5
+        loading_end=pin_length+1
+        local=box(-1.28,1.28,loading_start,loading_end,-12,.3)
+        pockets.append(local.transform(socket_frame(a,-HINGE_DIR*sign)))
     return tuple(map(union,(fixed_bosses,fixed_bores,moving_bosses,moving_bores))),pins,union(pockets)
 
 
@@ -357,7 +430,7 @@ def rib_windows():
                 if height < 1.25:
                     continue
                 # Preserve the closed-end ribs, then size the opening from shear.
-                if min(abs(abs(y)-k) for k in tuple(abs(j+d*DOWEL_DIAPHRAGM_MM) for j in SEAMS for d in (-1,1))) < radius/sqrt(2)+.6:
+                if min(abs(abs(y)-k) for k in (24.875,130.125,179.875)) < radius/sqrt(2)+.6:
                     break
                 best, options = choose(x,y,top[10]-bottom[10]+2*(1.85-WIDTH),radius,height)
                 candidates.extend(options)
@@ -368,7 +441,7 @@ def rib_windows():
                 tool = tool.transform(((1,0,0,0),(0,1,0,0),(slope,0,1,0)))
                 cuts.append(tool.rotate((0,0,45)).translate((x,y,mid[10])))
                 break
-    save("r22-webs.csv", candidates)
+    save("r23-webs.csv", candidates)
     print("Rib window tools", 2*len(cuts), flush=True)
     return both(union(cuts))
 
@@ -379,6 +452,15 @@ def lattice():
     for slope in (-1, 1):
         for i in range(-20, 36):
             x = PHASE + i * PITCH
+            if i == -3:
+                # The existing tip web takes a short dogleg aft of the
+                # hinge socket, keeping the rest of the lattice unchanged.
+                stations=[-B-6,265,270,274,279,284,290,B+6]
+                offsets=[0,0,-1.7,-1.7,-1.7,0,0,0]
+                line=LineString([(x+t+d,slope*t) for t,d in zip(stations,offsets)])
+                strip=line.buffer(WIDTH/2,cap_style="flat",join_style="mitre")
+                strips.append(md.CrossSection([list(orient(strip).exterior.coords)[:-1]]))
+                continue
             if i == -1:
                 # This pair tracks the swept shoulder almost tangentially.
                 # Bend it aft instead of losing the entire rib to the nose trim.
@@ -685,21 +767,20 @@ def aircraft(solid_webs=False):
     for x, y in [(CG, 26), (CG, -26), (30, 0), (96, 0)]:
         body -= M.sphere(1.65, 24).translate((x, y, -14.38))
 
-    # Add local fixed bearing lands before drilling coaxial sockets.
-    (fixed_boss,fixed_bore,moving_boss,moving_bore),pins,loading=hinge_pin_geometry()
-    body = (body + ((outer ^ both(fixed_boss)) - both(recess))) - both(fixed_bore)
-    for name,pin in pins:
-        hardware["left_hinge_axle_"+name] = pin
-        hardware["right_hinge_axle_"+name] = mirror(pin)
-
-    # Keep the skin and lattice of the rounded moving part.
+    # Generate the moving shell with the same lattice before placing sockets.
     stations = np.linspace(E0,E1,45)
     moving_outer=loft([aft(y) for y in stations])
     inner_stations=np.r_[E0+CAP,stations[1:-1],E1-CAP]
     inner=loft([inset_section(aft(y),y) for y in inner_stations],offset=True)
     pad=box(hx(E0),hx(E0)+14.4,E0,E0+2.8,-20,20)
-    moving = (moving_outer - (inner-(grid+pad+moving_boss))) - (moving_bore+loading)
-
+    moving=moving_outer-(inner-(grid+pad))
+    (fixed_boss,fixed_bore,moving_boss,moving_bore),pins,loading=hinge_pin_geometry(
+        body,outer,moving,moving_outer,lattice())
+    body=(body+((outer^both(fixed_boss))-both(recess)))-both(fixed_bore)
+    moving=(moving+(moving_outer^moving_boss))-(moving_bore+loading)
+    for name,pin in pins:
+        hardware["left_hinge_axle_"+name]=pin
+        hardware["right_hinge_axle_"+name]=mirror(pin)
     return body, outer, hatch, lid, moving, keepout
 
 
@@ -707,41 +788,37 @@ def seam_stations(y):
     # Same cap, collar, bore and wood gauge at each seam. Layout alone adapts
     # to the local section and the existing equipment spaces.
     if y == 0:
-        return [(14.8, -9.75), (110, -9.75), (120, 0)]
+        return [(19.0, -9.75), (113.0, -9.75), (120, 0)]
     return [(le(y)+(te(y)-le(y))*u, wing.point(y,u)[2]+dz)
             for u, dz in ((.27,-1.25),(.44,1.35),(.58,-.8))]
 
 
-def collar_solid(y,x,z):
-    # Broad bearing lands at the glue joint and end diaphragm. Between
-    # them, a two-bead wall plus allowance with 2.5 mm transitions.
-    stations = [(0,2.55),(2,2.55),(4.5,2.08),(DOWEL_BORE_DEPTH_MM-2.5,2.08),(DOWEL_BORE_DEPTH_MM,2.55),(DOWEL_COLLAR_DEPTH_MM,2.55)]
-    assert stations[-1][0] == DOWEL_COLLAR_DEPTH_MM
-    steps = [(-d,r) for d,r in stations[:0:-1]]+stations
-    return union([M.cylinder(b-a,r,R,quality=48).rotate((-90,0,0)).translate((x,y+a,z))
-                  for (a,r),(b,R) in zip(steps,steps[1:])])
-
-
 def split_and_socket(body, outer, keepout):
-    collar, depth = DOWEL_COLLAR_DEPTH_MM, DOWEL_BORE_DEPTH_MM
-    additions, holes = [], []
-    for label, y in zip(("right", "mid", "left"), SEAMS):
-        additions.append(box(-1, 350, y-CAP, y+CAP, -40, 70) - keepout)
-        # A chordwise diaphragm crosses all three blind ends within the
-        # solid 2 mm stop. Trim it against all equipment openings.
-        for sign in (-1, 1):
-            station = y + sign*(DOWEL_DIAPHRAGM_MM)
-            diaphragm = box(0, 250, station-CAP/2, station+CAP/2, -25, 40)
-            if y == 0:
-                diaphragm -= box(21, 100, -40, 40, -25, 40)
-            additions.append(diaphragm - keepout)
-        for i, (x, z) in enumerate(seam_stations(y), 1):
-            additions.append(collar_solid(y,x,z))
-            if y == 0 and z < -8:
-                additions.append(box(x-2.2, x+2.2, -collar, collar, -17, z-1.6))
-            holes.append(cylinder(y-depth, y+depth, 1.22, "y", x, z))
-            hardware[f"{label}_dowel_{i}"] = cylinder(y-DOWEL_PIN_HALF_MM, y+DOWEL_PIN_HALF_MM, 1, "y", x, z)
-    joined = (body + (outer ^ union(additions))) - union(holes)
+    additions,holes=[],[]
+    raw=lattice()
+    coupon_depths={}
+    for label,y in zip(("right","mid","left"),SEAMS):
+        additions.append(box(-1,350,y-CAP,y+CAP,-40,70)-keepout)
+        for i,(x,z) in enumerate(seam_stations(y),1):
+            lengths=[]
+            for d in (-1,1):
+                key=f"{label}_dowel_{i}_{d:+d}"
+                tube,bore,rec,_=lattice_socket([x,y,z],[0,d,0],2.08,
+                    DOWEL_MIN_DEPTH_MM,body,outer,raw,label=key,
+                    permit_local_restore=False)
+                additions.append(tube)
+                # The two center floor sockets already require the local
+                # lower-skin bridge. Clip it by the same distal web plane.
+                if y==0 and z < -8:
+                    n=np.asarray(rec["normal"])
+                    foot=box(x-2.0,x+2.0,*sorted((y,y+d*(rec["axis_depth"]+5))),-17,z-1.6)
+                    additions.append(foot.trim_by_plane(-n,-rec["far"]))
+                holes.append(bore)
+                lengths.append(rec["clear_depth"])
+                coupon_depths[(y,d)]=max(coupon_depths.get((y,d),0),rec["axis_depth"]+5)
+            # Gauge the common 15 mm insertion on each side, not socket maximum.
+            hardware[f"{label}_dowel_{i}"]=cylinder(y-DOWEL_PIN_MIN_ENGAGEMENT_MM,y+DOWEL_PIN_MIN_ENGAGEMENT_MM,1,"y",x,z)
+    joined=(body+(outer^union(additions)))-union(holes)
     tr.Scene({"joined": mesh(joined)}).export("joined.glb")
     rest = joined
     parts = []
@@ -756,11 +833,11 @@ def split_and_socket(body, outer, keepout):
     for name, part in zip(AIRFRAME_STEMS, parts):
         add(name, part, "y" if name.startswith("left") else "Y")
     j = SEAMS[-1]
-    add("left_root_fit", parts[3] ^ box(0, 350, j, j+DOWEL_COUPON_DEPTH_MM, -40, 70), coupon=True)
-    add("center_root_fit", parts[2] ^ box(0, 350, j-DOWEL_COUPON_DEPTH_MM, j, -40, 70), "Y", True)
+    add("left_root_fit", parts[3] ^ box(0, 350, j, j+coupon_depths[(j,1)], -40, 70), coupon=True)
+    add("center_root_fit", parts[2] ^ box(0, 350, j-coupon_depths[(j,-1)], j, -40, 70), "Y", True)
     for name, part, lo, hi, axis in [
-        ("mid_left_fit", parts[2], 0, DOWEL_COUPON_DEPTH_MM, "y"),
-        ("mid_right_fit", parts[1], -DOWEL_COUPON_DEPTH_MM, 0, "Y"),
+        ("mid_left_fit", parts[2], 0, coupon_depths[(0,1)], "y"),
+        ("mid_right_fit", parts[1], -coupon_depths[(0,-1)], 0, "Y"),
     ]:
         add(name, part ^ box(0, 350, lo, hi, -40, 70), axis, True)
 
@@ -832,6 +909,7 @@ if __name__ == "__main__":
         motor_can=cylinder(162.2, 180, 10, "x"),
         prop_disc=cylinder(181, 184, 63.5, "x"),
     )
+    Path("evidence/socket-geometry.json").write_text(json.dumps(socket_records,indent=2)+"\n")
     Path("viewer-geometry.json").write_text(
         json.dumps(
             {
