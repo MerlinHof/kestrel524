@@ -76,16 +76,23 @@ let i0=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0]))),i1=Math.min(W-1,Math.floo
 for(let j=j0;j<=j1;j++){let dy=j-a[1];for(let i=i0;i<=i1;i++){let dx=i-a[0],p=dx*v-dy*u,q=dy*x-dx*y;if(p<-.00001||q<-.00001||p+q>d+.00001)continue;let Z=a[2]+(p*z+q*w)/d,k=j*W+i;if(Z<=zbuf[k])continue;zbuf[k]=Z;k*=4;const shade=l+dl*p+dm*q;pix[k]=col[0]*shade;pix[k+1]=col[1]*shade;pix[k+2]=col[2]*shade;pix[k+3]=255}}}
 const surface=document.getElementById('surface');
 const meshEdges=new Map();
-function edgesFor(name,faces){
+// CAD-style feature lines: retain boundaries and changes in surface
+// direction, but suppress coplanar triangulation diagonals.
+function edgesFor(name,verts,faces){
  if(!meshEdges.has(name)){
   const edges=new Map();
   for(const [a,b,c] of faces){
+   const u=minus(verts[b],verts[a]),v=minus(verts[c],verts[a]),n=cross(u,v);
+   const length=Math.hypot(...n);
+   if(length<1e-10)continue;
+   const normal=times(n,1/length);
    for(const [i,j] of [[a,b],[b,c],[c,a]]){
-    const u=Math.min(i,j),v=Math.max(i,j),k=u+':'+v;
-    if(!edges.has(k))edges.set(k,[u,v]);
+    const u=Math.min(i,j),v=Math.max(i,j),key=u+':'+v,old=edges.get(key);
+    if(!old)edges.set(key,{edge:[u,v],normal,count:1,crease:false});
+    else{old.count++;if(dot(old.normal,normal)<.94)old.crease=true;}
    }
   }
-  meshEdges.set(name,[...edges.values()]);
+  meshEdges.set(name,[...edges.values()].filter(e=>e.count!==2||e.crease).map(e=>e.edge));
  }
  return meshEdges.get(name);
 }
@@ -271,16 +278,16 @@ for(const [i,j,k] of faces){
 }
 if(segments.length)drawSliceCap(segments,accessory?col.map(c=>c*.78):cutFace,se);
 }
-if(display==='xray')overlay.push({pts,edges:edgesFor(key,faces),dowel,col});}
+if(display==='xray')overlay.push({pts,edges:edgesFor(key,verts,faces),dowel,col});}
 if(display==='solid'&&kitOn&&!rotorOnly){idlePixels.set(pix);idleDepth.set(zbuf);draw(true);return;}
 // Preserve the original translucent CAD-wireframe appearance. At the
 // smaller backing resolution, reduce line width proportionally.
-if(display==='xray')for(let i=3;i<pix.length;i+=4)if(pix[i])pix[i]=55;
+if(display==='xray')for(let i=3;i<pix.length;i+=4)if(pix[i])pix[i]=35;
 ctx.putImageData(buf,0,0);
 for(const {pts,edges,dowel,col} of overlay.sort((a,b)=>a.dowel-b.dowel)){
  ctx.beginPath();
- ctx.lineWidth=(dowel?1.8:1)*W/1700;
- ctx.strokeStyle=dowel?'rgba(181,108,27,.66)':'rgba(23,65,74,.18)';
+ ctx.lineWidth=(dowel?1.8:1.15)*W/1700;
+ ctx.strokeStyle=dowel?'rgba(181,108,27,.66)':'rgba(23,65,74,.53)';
  for(const [i,j] of edges){ctx.moveTo(pts[i][0],pts[i][1]);ctx.lineTo(pts[j][0],pts[j][1]);}
  ctx.stroke();
 }

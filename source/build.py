@@ -880,19 +880,31 @@ if __name__ == "__main__":
     def base(t):
         return surf(t, y) - 0.70
 
-    horn = prism(
-        [
-            (x + 1.6, base(x + 1.6)),
-            (x + 13, base(x + 13)),
-            (x + 13, base(x + 13) + 1.4),
-            (x + 4, horn_top + 4),
-            (horn_x + 1.7, horn_top + 11),
-            (horn_x - 1.6, horn_top + 11),
-            (horn_x - 1.6, horn_top + 8),
-        ],
-        E0,
-        E0 + 2.3,
-    ) - cylinder(E0 - 1, E0 + 3, 0.65, "y", horn_x, horn_top + 9)
+    # Round the visible silhouette with tangent quadratic curves. Retain the
+    # buried foot and the original eye center and bore independently.
+    outline = np.array([
+        (x + 1.6, base(x + 1.6)),
+        (x + 13, base(x + 13)),
+        (x + 13, base(x + 13) + 1.4),
+        (x + 4, horn_top + 4),
+        (horn_x + 1.7, horn_top + 11),
+        (horn_x - 1.6, horn_top + 11),
+        (horn_x - 1.6, horn_top + 8),
+    ])
+    rounded = []
+    for i, point in enumerate(outline):
+        # The two hidden base vertices retain the original attachment.
+        if i < 2:
+            rounded.append(point)
+            continue
+        before, after = outline[i-1], outline[(i+1)%len(outline)]
+        fraction = .32
+        a, b = point + fraction*(before-point), point + fraction*(after-point)
+        for t in np.linspace(0, 1, 13):
+            rounded.append((1-t)**2*a+2*t*(1-t)*point+t*t*b)
+    horn = prism(rounded, E0, E0 + 2.3) - cylinder(
+        E0 - 1, E0 + 3, 0.65, "y", horn_x, horn_top + 9
+    )
     elevon += horn
     for name, side in [("left", 1), ("right", -1)]:
         add(
