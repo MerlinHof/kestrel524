@@ -21,7 +21,7 @@
     "axis_depth": 14.061210789906358,
     "clear_depth": 12.075914595251795,
     "radius": 2.1,
-    "attachment": 0.9953556328573079,
+    "attachment": 0.9953556328573157,
     "mode": "hinge_fixed"
   },
   {
@@ -46,7 +46,7 @@
     "axis_depth": 24.1108028691559,
     "clear_depth": 22.125506674501338,
     "radius": 2.1,
-    "attachment": 0.9952606635071725,
+    "attachment": 0.9952606635071666,
     "mode": "hinge_moving"
   },
   {
@@ -71,7 +71,7 @@
     "axis_depth": 7.9568989187361705,
     "clear_depth": 5.971602724081599,
     "radius": 1.95,
-    "attachment": 0.9916184884501172,
+    "attachment": 0.9916613410505113,
     "mode": "hinge_fixed"
   },
   {
@@ -96,7 +96,7 @@
     "axis_depth": 24.36425376856282,
     "clear_depth": 23.61245566983019,
     "radius": 2.1,
-    "attachment": 0.9952606635071807,
+    "attachment": 0.9952606635071919,
     "mode": "hinge_moving"
   },
   {
@@ -121,7 +121,7 @@
     "axis_depth": 45.33791515190174,
     "clear_depth": 44.11791515190174,
     "radius": 2.08,
-    "attachment": 0.6807612561919263,
+    "attachment": 0.6807612561919374,
     "mode": "seam"
   },
   {
@@ -146,7 +146,7 @@
     "axis_depth": 25.337915151901655,
     "clear_depth": 24.117915151901656,
     "radius": 2.08,
-    "attachment": 0.9952606635070205,
+    "attachment": 0.9952606635070068,
     "mode": "seam"
   },
   {
@@ -196,7 +196,7 @@
     "axis_depth": 32.45021515190169,
     "clear_depth": 31.230215151901685,
     "radius": 2.08,
-    "attachment": 0.9952606635071437,
+    "attachment": 0.9952606635071556,
     "mode": "seam"
   },
   {
@@ -221,7 +221,7 @@
     "axis_depth": 37.588415151901586,
     "clear_depth": 36.36841515190159,
     "radius": 2.08,
-    "attachment": 0.775823686378292,
+    "attachment": 0.7758236863782993,
     "mode": "seam"
   },
   {
@@ -246,7 +246,7 @@
     "axis_depth": 17.588415151901614,
     "clear_depth": 16.368415151901615,
     "radius": 2.08,
-    "attachment": 0.6922727436338112,
+    "attachment": 0.6922727436338092,
     "mode": "seam"
   },
   {
@@ -271,7 +271,7 @@
     "axis_depth": 38.97301515190165,
     "clear_depth": 37.75301515190165,
     "radius": 2.08,
-    "attachment": 0.9587297001040418,
+    "attachment": 0.9587297001040394,
     "mode": "seam"
   },
   {
@@ -296,7 +296,7 @@
     "axis_depth": 38.97301515190165,
     "clear_depth": 37.75301515190165,
     "radius": 2.08,
-    "attachment": 0.9587297001040386,
+    "attachment": 0.9587297001040385,
     "mode": "seam"
   },
   {
@@ -321,7 +321,7 @@
     "axis_depth": 19.473015151901635,
     "clear_depth": 18.253015151901636,
     "radius": 2.08,
-    "attachment": 0.8538387886997686,
+    "attachment": 0.8538507648368188,
     "mode": "seam"
   },
   {
@@ -346,7 +346,7 @@
     "axis_depth": 19.4730151519016,
     "clear_depth": 18.2530151519016,
     "radius": 2.08,
-    "attachment": 0.8538387886997524,
+    "attachment": 0.8538499305201002,
     "mode": "seam"
   },
   {
@@ -371,7 +371,7 @@
     "axis_depth": 26.473015151901635,
     "clear_depth": 25.253015151901636,
     "radius": 2.08,
-    "attachment": 0.9952606635071308,
+    "attachment": 0.9952606635071336,
     "mode": "seam"
   },
   {
@@ -396,7 +396,7 @@
     "axis_depth": 26.473015151901603,
     "clear_depth": 25.253015151901604,
     "radius": 2.08,
-    "attachment": 0.9952606635071205,
+    "attachment": 0.9952606635071134,
     "mode": "seam"
   },
   {
@@ -421,7 +421,7 @@
     "axis_depth": 25.337915151901683,
     "clear_depth": 24.117915151901684,
     "radius": 2.08,
-    "attachment": 0.9952606635071598,
+    "attachment": 0.9952606635071826,
     "mode": "seam"
   },
   {
@@ -446,7 +446,7 @@
     "axis_depth": 45.33791515190171,
     "clear_depth": 44.11791515190171,
     "radius": 2.08,
-    "attachment": 0.680761256191936,
+    "attachment": 0.6807612561919384,
     "mode": "seam"
   },
   {
@@ -471,7 +471,7 @@
     "axis_depth": 32.45021515190166,
     "clear_depth": 31.23021515190166,
     "radius": 2.08,
-    "attachment": 0.9952606635070693,
+    "attachment": 0.9952606635070878,
     "mode": "seam"
   },
   {
@@ -496,7 +496,7 @@
     "axis_depth": 22.45021515190166,
     "clear_depth": 21.230215151901657,
     "radius": 2.08,
-    "attachment": 0.7500430746004676,
+    "attachment": 0.7500430746004715,
     "mode": "seam"
   },
   {
@@ -521,7 +521,7 @@
     "axis_depth": 17.588415151901643,
     "clear_depth": 16.368415151901644,
     "radius": 2.08,
-    "attachment": 0.6922727436338281,
+    "attachment": 0.6922727436338264,
     "mode": "seam"
   },
   {
@@ -546,7 +546,7 @@
     "axis_depth": 37.588415151901614,
     "clear_depth": 36.368415151901615,
     "radius": 2.08,
-    "attachment": 0.775823686378284,
+    "attachment": 0.7758236863782808,
     "mode": "seam"
   }
 ]

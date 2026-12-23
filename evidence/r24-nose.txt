@@ -1,0 +1,4 @@
+STL/left_center.stl 725 sections, minimum 0.43119 mm at Z 10.5 mm
+STL/right_center.stl 725 sections, minimum 0.43130 mm at Z 9.1 mm
+STL/left_panel.stl 755 sections, minimum 0.43300 mm at Z 113.3 mm
+STL/right_panel.stl 755 sections, minimum 0.43300 mm at Z 114.7 mm

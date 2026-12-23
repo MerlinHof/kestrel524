@@ -1,0 +1,2 @@
+left_center 4546 surface-normal measurements, minimum 0.42818 mm
+right_center 4530 surface-normal measurements, minimum 0.42856 mm

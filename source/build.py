@@ -1,4 +1,4 @@
-"""Kestrel R23. X aft, Y port, Z up. All dimensions in mm."""
+"""Kestrel R24. X aft, Y port, Z up. All dimensions in mm."""
 
 import json
 from pathlib import Path
@@ -155,20 +155,28 @@ def surf(x, y, d=1):
     return wing.point(y, (x - le(y)) / (te(y) - le(y)), d)[2]
 
 
-def inset_section(points, y):
-    """Erode the closed print-plane profile by one line width, including its ends."""
-    profile = Polygon(np.asarray(points)[:,[0,2]])
-    inside = profile.buffer(-PRINT_WALL_MM,join_style="mitre")
-    assert inside.geom_type=="Polygon" and not inside.is_empty and inside.is_valid
-    xz = np.asarray(orient(inside,sign=-1).exterior.coords)[:-1]
-    xz = np.roll(xz,-np.argmin(xz[:,0]),axis=0)
-    return np.column_stack((xz[:,0],np.full(len(xz),y),xz[:,1]))
-
-
-def section(y, inside=False):
+def section(y):
     us = 0.5 - 0.5 * np.cos(np.linspace(0, pi, 81))
-    row = [wing.point(y,u,1) for u in us] + [wing.point(y,u,-1) for u in us[:0:-1]]
-    return inset_section(row,y) if inside else row
+    return [wing.point(y,u,1) for u in us] + [wing.point(y,u,-1) for u in us[:0:-1]]
+
+
+def normal_hollow(outer, thickness=PRINT_WALL_MM):
+    """Erode the actual closed 3D surface, not separate planar contours.
+
+    A circumscribed convex sphere kernel guarantees the requested minimum
+    distance in every direction (up to Boolean/mesh tolerance). Its finite
+    faceting is deliberately conservative, rather than undersizing the skin.
+    """
+    kernel=M.sphere(1.,16)
+    data=kernel.to_mesh64()
+    tri=np.asarray(data.vert_properties)[np.asarray(data.tri_verts),:3]
+    normals=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
+    normals/=np.linalg.norm(normals,axis=1)[:,None]
+    inradius=np.min(np.abs(np.sum(normals*tri[:,0],axis=1)))
+    kernel=kernel.scale((thickness/inradius,)*3)
+    result=outer.minkowski_difference(kernel)
+    assert result.status()==md.Error.NoError and not result.is_empty()
+    return result
 
 
 def hx(y):
@@ -647,7 +655,7 @@ def aircraft(solid_webs=False):
     ])
     ys = np.r_[-ys[:0:-1], ys]
     outer = loft([section(y) for y in ys], poles=[wing.point(y, 0.5) for y in (-B, B)])
-    hollow = loft([section(y, True) for y in ys if abs(y) <= B - 2.9], offset=True)
+    hollow = normal_hollow(outer) ^ box(-5,350,-B+2.9,B-2.9,-40,70)
     grid = lattice() if solid_webs else lattice() - rib_windows()
     # Reserve the one-line return for the skin. The fuselage has a much
     # broader turn than the wing. Blend the setback through the shoulder.
@@ -688,10 +696,10 @@ def aircraft(solid_webs=False):
 
     def cover(poly, lower):
         cap = mask(poly.buffer(-0.30), lower)
-        return (cap ^ lined) - (outer.translate((0, 0, -PRINT_WALL_MM)))
+        return cap ^ skin
 
     # A short aft landing provides a printable edge without clipping the nose.
-    hatch = (mask(bay.buffer(-.30), 6) ^ outer) - outer.translate((0, 0, -PRINT_WALL_MM))
+    hatch = mask(bay.buffer(-.30), 6) ^ skin
     hatch -= box(113.35, 120, -50, 50, 0, 25)
     lid = cover(pocket, 3) - box(97, 107.2, 73.96, 78.9, 0, 20)
     rim = mask(bay.buffer(PRINT_WALL_MM), 10) - mask(bay)
@@ -770,8 +778,10 @@ def aircraft(solid_webs=False):
     # Generate the moving shell with the same lattice before placing sockets.
     stations = np.linspace(E0,E1,45)
     moving_outer=loft([aft(y) for y in stations])
-    inner_stations=np.r_[E0+CAP,stations[1:-1],E1-CAP]
-    inner=loft([inset_section(aft(y),y) for y in inner_stations],offset=True)
+    # Extend the end profiles before erosion so the separate horizontal
+    # print caps remain at their deliberate 0.25 mm specification.
+    extended=loft([aft(E0)-[0,1,0],*[aft(y) for y in stations],aft(E1)+[0,1,0]])
+    inner=normal_hollow(extended) ^ box(-5,350,E0+CAP,E1-CAP,-40,70)
     pad=box(hx(E0),hx(E0)+14.4,E0,E0+2.8,-20,20)
     moving=moving_outer-(inner-(grid+pad))
     (fixed_boss,fixed_bore,moving_boss,moving_bore),pins,loading=hinge_pin_geometry(

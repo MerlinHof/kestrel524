@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent
 BUILD = (
     ("Generate CAD and print meshes", ("source/build.py",)),
     ("Check exported leading-edge geometry", ("source/check_nose.py",)),
+    ("Check surface-normal shell thickness", ("source/check_shell.py",)),
     ("Generate fit fixtures", ("source/fixtures.py",)),
     ("Verify geometry and clearances", ("source/verify.py",)),
     ("Package 3MF and offline viewer", ("source/pack.py",)),
