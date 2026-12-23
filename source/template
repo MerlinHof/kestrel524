@@ -6,8 +6,8 @@ nav>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 </style>
 <header><div><small>REVISION R24 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>620</span></h1></div><small>620 MM &nbsp; • &nbsp; 6.98 DM² &nbsp; • &nbsp; 4 × 155 MM</small></header>
 <canvas id="cv" width=1250 height=603 tabindex="0" aria-label="Interactive 3D model"></canvas>
-<nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;explosion=0;view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;panX=panY=0;kitOn=true;draw()">Motor</button></div><div><button id="spin" aria-pressed="true" onclick="toggleProp()">Pause prop</button> <button id="kit" aria-pressed="true" onclick="kitOn=!kitOn;draw()">Hardware</button> <button id="lids" onclick="toggleLids()">Lift lids</button> <button id="explode" onclick="toggleExplode()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div><div><button id="pan" aria-pressed="false" onclick="togglePan()">Pan</button><button onclick="view(.45,.82)">Fit view</button><button id="pins" aria-pressed="true" onclick="pinsOn=!pinsOn;draw()">Pins</button><button onclick="saveView()">Snapshot</button></div></nav>
-<footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ORBIT · SHIFT/RIGHT-DRAG TO PAN · SCROLL TO ZOOM</small></footer>
+<nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;explosion=0;view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;panX=panY=0;kitOn=true;draw()">Motor</button></div><div><button id="spin" aria-pressed="true" onclick="toggleProp()">Pause prop</button> <button id="kit" aria-pressed="true" onclick="kitOn=!kitOn;draw()">Hardware</button> <button id="lids" onclick="toggleLids()">Lift lids</button> <button id="explode" onclick="toggleExplode()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div><div><button id="pan" aria-pressed="false" onclick="togglePan()">Pan</button><button onclick="view(.45,.82)">Fit view</button><button onclick="saveView()">Snapshot</button></div></nav>
+<footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ORBIT · SHIFT/RIGHT-DRAG TO PAN · SCROLL TO ZOOM AT CURSOR</small></footer>
 <p><strong>Cutaway</strong> cuts the assembled aircraft on one horizontal plane: the lids disappear and the underside grip stays intact. Orbit to Belly to see the grip. In Explode, each part shows its own section, including the lids and grip; the wing sections follow the wing rise. Pins are depth-tested in Solid and Cutaway; use X-ray to see concealed pins. Gold pins show the 30 mm seam dowel gauges and short hinge axles. Four wing sections stand on their joint faces for printing.</p>
 <p><strong>Hardware</strong> shows the blue 2S pack, dark electronics, amber servo bodies and cable paths, lens, motor and a slowly rotating two-blade propeller. The battery, ESC, receiver, camera and optional flight controller are illustrative 3D models, not verified installation or clearance gauges. Lift the hatch or open the cutaway for a clear view. Choose Motor and Explode to see the round carrier and four red corner screws. Select Linkage and drag the slider to follow the servo and ball ends. Explode disconnects the rods. Travel is a clearance study. This prototype has no flight clearance.</p>
 <details><summary>Elevon hinge cross-section</summary>
@@ -20,8 +20,8 @@ nav>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 <p>Section schematic, enlarged for clarity. The spanwise end gaps are 1.5 mm. Two short pin segments per elevon share one straight axis through the rounded nose. The fixed wing has matching recesses and bearing sockets. Socket ends follow the existing diagonal lattice. The underside access openings allow the pins to be retracted for fitting. The pins are provisional wooden gauges, not validated flight hardware.</p></details><script>
 const geom=DESIGN_DATA; const [origin,endpoint]=geom.hinge;
 const parts=MESH_DATA,ctx=cv.getContext('2d'),W=cv.width,H=cv.height,buf=ctx.createImageData(W,H),pix=buf.data,zbuf=new Float32Array(W*H);
-let mountView=false,kitOn=true,az=.45,el=.82,lid=false,exp=false,zoom=1,detail=false,panX=0,panY=0,panMode=false,pinsOn=true,explosion=0,lift=0,transitionRequest=0,drawRequest=0;
-function view(a,e,k=1){mountView=false;az=a;el=e;zoom=k;detail=k>1;panX=panY=0;draw()}
+let mountView=false,kitOn=true,az=.45,el=.82,lid=false,exp=false,zoom=1,detail=false,detailX=119,detailY=0,panX=0,panY=0,panMode=false,explosion=0,lift=0,transitionRequest=0,drawRequest=0;
+function view(a,e,k=1){mountView=false;az=a;el=e;zoom=k;detail=k>1;detailX=k>4.5?123:151;detailY=k>4.5?85:105;panX=panY=0;draw()}
 // Cache angle-weighted normals per triangle corner. Exclude adjacent
 // faces beyond 32 degrees to preserve cut edges, bores and mating planes.
 const shadeCache=new Map();
@@ -192,8 +192,6 @@ if(!rotorOnly){
  kitButton.setAttribute('aria-pressed',String(kitOn));
  document.getElementById('explode').classList.toggle('active',exp);
  lidButton.classList.toggle('active',lid);
- document.getElementById('pins').setAttribute('aria-pressed',String(pinsOn));
- document.getElementById('pins').classList.toggle('active',pinsOn);
  lidButton.disabled=display==='cut';
  syncProp();
 }
@@ -214,7 +212,7 @@ if(display==='solid'&&!rotorOnly&&rotating)continue;
 const accessory=visual||!/center|panel|hatch|cover|grip|03_motor|elevon|dowel|hinge_axle/.test(n);
 if(accessory&&(!kitOn||(exp&&n.endsWith('_rod'))))continue;
 const side=n.startsWith('left')?1:n.startsWith('right')?-1:0;
-const axle=n.includes('_hinge_axle_');const dowel=n.includes('_dowel_')||axle;if(dowel&&(!pinsOn||!kitOn))continue;
+const axle=n.includes('_hinge_axle_');const dowel=n.includes('_dowel_')||axle;if(dowel&&!kitOn)continue;
 let moving=/elevon|_pin$/.test(n)&&side!==0,col=dowel?[233,165,73]:/elevon/.test(n)?[39,169,160]:/motor/.test(n)?[244,170,58]:/hatch|cover/.test(n)?[187,210,215]:[251,252,254];
 if(accessory)col=n==='pack'?[63,139,220]:/servo|arm|lead/.test(n)?[241,151,55]:n==='prop_disc'?[132,165,183]:[55,78,95];
 if(/_arm$/.test(n))col=[39,59,76];
@@ -237,7 +235,7 @@ if(n.includes('cover'))z+=28*Math.max(explosion,lift);
 if(n.startsWith('corner_'))x+=52*explosion;
 return [x,y,z]});
 const project=([x,y,z])=>{
-x-=mountView?(150+16*explosion):detail?(zoom>4.5?123:151):119;y-=detail?(zoom>4.5?85:105):0;z-=detail?6:5;
+x-=mountView?(150+16*explosion):detail?detailX:119;y-=detail?detailY:0;z-=detail?6:5;
 let a=x*ca+y*sa,b=x*sa-y*ca;return [W/2+panX+s*b,H/2+panY+s*(a*se-z*ce),s*(a*ce+z*se)]};
 const pts=world.map(project);
 {
@@ -307,6 +305,17 @@ function toggleExplode(){exp=!exp;animateParts()}
 function toggleLids(){lid=!lid;animateParts()}
 function togglePan(){panMode=!panMode;document.getElementById('pan').setAttribute('aria-pressed',String(panMode));document.getElementById('pan').classList.toggle('active',panMode);cv.style.cursor=panMode?'move':'grab'}
 function saveView(){const a=document.createElement('a');a.download='Kestrel-view.png';a.href=cv.toDataURL();a.click()}
+// Scale about the pointer in backing-canvas coordinates, including pan.
+function zoomAt(factor,x=W/2,y=H/2){
+ const next=Math.max(.45,Math.min(6,zoom*factor)),r=next/zoom;
+ panX=x-W/2+(panX-(x-W/2))*r;
+ panY=y-H/2+(panY-(y-H/2))*r;
+ zoom=next;
+}
+function canvasPoint(x,y){
+ const rect=cv.getBoundingClientRect();
+ return [(x-rect.left)*W/rect.width,(y-rect.top)*H/rect.height];
+}
 const pointers=new Map();
 cv.oncontextmenu=e=>e.preventDefault();
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.style.cursor='grabbing'};
@@ -316,7 +325,7 @@ cv.onpointermove=e=>{
  if(pointers.size===2){
   const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];
   const before=Math.hypot(p.x-other.x,p.y-other.y),after=Math.hypot(e.clientX-other.x,e.clientY-other.y);
-  if(before>2)zoom=Math.max(.45,Math.min(6,zoom*after/before));
+  if(before>2)zoomAt(after/before,...canvasPoint((p.x+other.x)/2,(p.y+other.y)/2));
   panX+=dx*ratio/2;panY+=dy*ratio/2;
  }else if(panMode||e.shiftKey||(e.buttons&6)){panX+=dx*ratio;panY+=dy*ratio;}
  else{az+=dx*.01;el=Math.max(-1.571,Math.min(1.571,el+dy*.01));}
@@ -324,7 +333,7 @@ cv.onpointermove=e=>{
 };
 function releasePointer(e){pointers.delete(e.pointerId);if(!pointers.size)cv.style.cursor=panMode?'move':'grab'}
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=releasePointer;
-cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.45,Math.min(6,zoom*Math.exp(-e.deltaY*.002)));requestDraw()};
-cv.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key))return;e.preventDefault();if(e.key==='+'||e.key==='-')zoom=Math.max(.45,Math.min(6,zoom*(e.key==='+'?1.1:1/1.1)));else{panX+=(e.key==='ArrowRight'?18:e.key==='ArrowLeft'?-18:0);panY+=(e.key==='ArrowDown'?18:e.key==='ArrowUp'?-18:0)}requestDraw()};
+cv.onwheel=e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.002),...canvasPoint(e.clientX,e.clientY));requestDraw()};
+cv.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key))return;e.preventDefault();if(e.key==='+'||e.key==='-')zoomAt(e.key==='+'?1.1:1/1.1);else{panX+=(e.key==='ArrowRight'?18:e.key==='ArrowLeft'?-18:0);panY+=(e.key==='ArrowDown'?18:e.key==='ArrowUp'?-18:0)}requestDraw()};
 ang.oninput=mode.onchange=requestDraw;surface.onchange=()=>{draw();syncProp()};draw();syncProp();
 </script>

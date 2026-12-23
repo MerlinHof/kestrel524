@@ -26,6 +26,16 @@ try:
         page.mouse.move(x+80,y+30,steps=4);page.mouse.up(button='right')
         page.wait_for_timeout(300)
         assert page.evaluate('panX')>0
+        # Zoom must keep the cursor's world-space point fixed after panning.
+        anchor=[x+150,y+40]
+        old=page.evaluate('[zoom,panX,panY]')
+        pos=page.evaluate("(p)=>{const c=document.querySelector('canvas'),r=c.getBoundingClientRect();return [(p[0]-r.left)*c.width/r.width-c.width/2,(p[1]-r.top)*c.height/r.height-c.height/2]}",anchor)
+        page.mouse.move(*anchor);page.mouse.wheel(0,-120)
+        page.wait_for_timeout(300)
+        new=page.evaluate('[zoom,panX,panY]')
+        assert new[0]>old[0]
+        assert abs((pos[0]-old[1])/old[0]-(pos[0]-new[1])/new[0])<1.0
+        assert abs((pos[1]-old[2])/old[0]-(pos[1]-new[2])/new[0])<1.0
         camera=page.evaluate('[az,el,zoom,panX,panY]')
         page.locator('#surface').select_option('cut')
         assert page.evaluate('[az,el,zoom,panX,panY]')==camera
@@ -37,14 +47,10 @@ try:
         page.evaluate("() => {window.strokeCount=0; const c=document.querySelector('canvas').getContext('2d');const original=c.stroke.bind(c); c.stroke=(...args)=>{window.strokeCount++;return original(...args)}; }")
         page.evaluate("draw()")
         assert page.evaluate("strokeCount") == 0, "Solid must not draw through-shell outlines"
-        before=canvas.evaluate('(c)=>c.toDataURL()')
-        page.locator('#pins').click()
-        assert page.evaluate("strokeCount") == 0
-        # Hidden pins may make no visible difference at this angle.
+        assert page.locator('#pins').count()==0
         page.locator('#surface').select_option('xray')
         assert page.evaluate("strokeCount") > 0
         page.locator('#surface').select_option('solid')
-        page.locator('#pins').click()
         page.get_by_role('button',name='Fit view').click()
         assert page.evaluate('panX===0&&panY===0')
         assert not errors,errors
