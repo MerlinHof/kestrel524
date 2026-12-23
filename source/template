@@ -1,14 +1,14 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kestrel • 620 / R24</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:3%;font:15px system-ui;color:#172e37;background:#f5f6f4}small{font:600 11px ui-monospace,monospace;letter-spacing:.13em;color:#52686c}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.055em;font-weight:550;margin:.1em 0 .35em}h1 span{color:#889b9b}canvas{width:100%;background:radial-gradient(ellipse at 50% 40%,#edf3f4,#b7c8ce);border-radius:20px;touch-action:none;cursor:grab}nav,header,article,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding:10px 0}button,input,select{font:inherit;border:1px solid #d2dddd;padding:8px 12px;border-radius:10px;background:white;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default;background:white;color:inherit}button:hover,button.active{background:#183c46;color:white}input{width:76px;padding:6px}input[type=range]{width:170px;accent-color:#07817f;vertical-align:middle}p{line-height:1.55;color:#42575d}article{align-items:flex-start;gap:36px;margin-top:24px;border-top:1px solid #c5d0d2}section{flex:1;min-width:290px}table{width:100%;text-align:left}td,th{border-bottom:1px solid #d5deda;padding:4px}output{display:block;background:#153642;color:white;padding:18px;border-radius:14px;font-size:19px;margin:18px 0}label{display:inline-block;margin:4px 0}strong{color:#0a7677}h2{font-weight:550;letter-spacing:-.035em}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:3%;font:15px system-ui;color:#172e37;background:#f5f6f4}small{font:600 11px ui-monospace,monospace;letter-spacing:.13em;color:#52686c}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.055em;font-weight:550;margin:.1em 0 .35em}h1 span{color:#889b9b}canvas{width:100%;aspect-ratio:1250/603;background:radial-gradient(ellipse at 50% 40%,#edf3f4,#b7c8ce);border-radius:20px;touch-action:none;cursor:grab}nav,header,article,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding:10px 0}button,input,select{font:inherit;border:1px solid #d2dddd;padding:8px 12px;border-radius:10px;background:white;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default;background:white;color:inherit}button:hover,button.active{background:#183c46;color:white}input{width:76px;padding:6px}input[type=range]{width:170px;accent-color:#07817f;vertical-align:middle}p{line-height:1.55;color:#42575d}article{align-items:flex-start;gap:36px;margin-top:24px;border-top:1px solid #c5d0d2}section{flex:1;min-width:290px}table{width:100%;text-align:left}td,th{border-bottom:1px solid #d5deda;padding:4px}output{display:block;background:#153642;color:white;padding:18px;border-radius:14px;font-size:19px;margin:18px 0}label{display:inline-block;margin:4px 0}strong{color:#0a7677}h2{font-weight:550;letter-spacing:-.035em}
 nav>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 @media(max-width:720px){body{font-size:13px}button,select{padding:7px 9px}input[type=range]{width:105px}footer{gap:12px}small{font-size:10px}}
 </style>
 <header><div><small>REVISION R24 &nbsp; / &nbsp; AIRFRAME STUDY</small><h1>Kestrel <span>620</span></h1></div><small>620 MM &nbsp; • &nbsp; 6.98 DM² &nbsp; • &nbsp; 4 × 155 MM</small></header>
-<canvas id="cv" width=1700 height=820></canvas>
-<nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;document.getElementById('explode').classList.remove('active');view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;kitOn=true;draw()">Motor</button></div><div><button id="spin" aria-pressed="true" onclick="toggleProp()">Pause prop</button> <button id="kit" aria-pressed="false" onclick="kitOn=!kitOn;draw()">Hardware</button> <button id="lids" onclick="lid=!lid;this.classList.toggle('active');draw()">Lift lids</button> <button id="explode" onclick="exp=!exp;this.classList.toggle('active');draw()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div></nav>
-<footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ROTATE &nbsp; / &nbsp; SCROLL TO ZOOM</small></footer>
-<p><strong>Cutaway</strong> cuts the assembled aircraft on one horizontal plane: the lids disappear and the underside grip stays intact. Orbit to Belly to see the grip. In Explode, each part shows its own section, including the lids and grip; the wing sections follow the wing rise. Gold pins show the 30 mm seam dowel gauges and short hinge axles. Four wing sections stand on their joint faces for printing.</p>
+<canvas id="cv" width=1250 height=603 tabindex="0" aria-label="Interactive 3D model"></canvas>
+<nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;explosion=0;view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;panX=panY=0;kitOn=true;draw()">Motor</button></div><div><button id="spin" aria-pressed="true" onclick="toggleProp()">Pause prop</button> <button id="kit" aria-pressed="true" onclick="kitOn=!kitOn;draw()">Hardware</button> <button id="lids" onclick="toggleLids()">Lift lids</button> <button id="explode" onclick="toggleExplode()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div><div><button id="pan" aria-pressed="false" onclick="togglePan()">Pan</button><button onclick="view(.45,.82)">Fit view</button><button id="pins" aria-pressed="true" onclick="pinsOn=!pinsOn;draw()">Pins</button><button onclick="saveView()">Snapshot</button></div></nav>
+<footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ORBIT · SHIFT/RIGHT-DRAG TO PAN · SCROLL TO ZOOM</small></footer>
+<p><strong>Cutaway</strong> cuts the assembled aircraft on one horizontal plane: the lids disappear and the underside grip stays intact. Orbit to Belly to see the grip. In Explode, each part shows its own section, including the lids and grip; the wing sections follow the wing rise. The Pins toggle shows gold outlines of concealed pins in solid view. Gold pins show the 30 mm seam dowel gauges and short hinge axles. Four wing sections stand on their joint faces for printing.</p>
 <p><strong>Hardware</strong> shows the blue 2S pack, dark electronics, amber servo bodies and cable paths, lens, motor and a slowly rotating two-blade propeller. The battery, ESC, receiver, camera and optional flight controller are illustrative 3D models, not verified installation or clearance gauges. Lift the hatch or open the cutaway for a clear view. Choose Motor and Explode to see the round carrier and four red corner screws. Select Linkage and drag the slider to follow the servo and ball ends. Explode disconnects the rods. Travel is a clearance study. This prototype has no flight clearance.</p>
 <details><summary>Elevon hinge cross-section</summary>
 <svg viewBox="0 0 760 145" style="width:100%;margin-top:12px;background:#e4ecec;border-radius:12px">
@@ -20,8 +20,8 @@ nav>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 <p>Section schematic, enlarged for clarity. The spanwise end gaps are 1.5 mm. Two short pin segments per elevon share one straight axis through the rounded nose. The fixed wing has matching recesses and bearing sockets. Socket ends follow the existing diagonal lattice. The underside access openings allow the pins to be retracted for fitting. The pins are provisional wooden gauges, not validated flight hardware.</p></details><script>
 const geom=DESIGN_DATA; const [origin,endpoint]=geom.hinge;
 const parts=MESH_DATA,ctx=cv.getContext('2d'),W=cv.width,H=cv.height,buf=ctx.createImageData(W,H),pix=buf.data,zbuf=new Float32Array(W*H);
-let mountView=false,kitOn=false,az=.45,el=.82,lid=false,exp=false,zoom=1,detail=false;
-function view(a,e,k=1){mountView=false;az=a;el=e;zoom=k;detail=k>1;draw()}
+let mountView=false,kitOn=true,az=.45,el=.82,lid=false,exp=false,zoom=1,detail=false,panX=0,panY=0,panMode=false,pinsOn=true,explosion=0,lift=0,transitionRequest=0,drawRequest=0;
+function view(a,e,k=1){mountView=false;az=a;el=e;zoom=k;detail=k>1;panX=panY=0;draw()}
 // Cache angle-weighted normals per triangle corner. Exclude adjacent
 // faces beyond 32 degrees to preserve cut edges, bores and mating planes.
 const shadeCache=new Map();
@@ -61,6 +61,8 @@ function lighting(key,verts,faces,light) {
    shadeCache.set(key,cache);
  }
  const {corners,values}=cache;
+ if(cache.light&&light.every((x,i)=>x===cache.light[i]))return values;
+ cache.light=light.slice();
  for(let i=0;i<values.length;i++)values[i]=.59+.43*Math.max(0,corners[3*i]*light[0]+corners[3*i+1]*light[1]+corners[3*i+2]*light[2]);
  return values;
 }
@@ -119,7 +121,7 @@ function syncProp(){
  spinButton.textContent=propRunning?'Pause prop':'Spin prop';
  spinButton.setAttribute('aria-pressed',String(propRunning));
  spinButton.disabled=!kitOn||surface.value!=='solid';
- const run=propRunning&&viewerVisible&&!document.hidden&&!spinButton.disabled;
+ const run=propRunning&&!transitionRequest&&!drawRequest&&viewerVisible&&!document.hidden&&!spinButton.disabled;
  if(run&&!frameRequest)frameRequest=requestAnimationFrame(tickProp);
  else if(!run&&frameRequest){cancelAnimationFrame(frameRequest);frameRequest=0;}
  if(!run)lastPropFrame=0;
@@ -141,6 +143,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{
 }).observe(cv);
 
 const idlePixels=new Uint8ClampedArray(pix.length), idleDepth=new Float32Array(zbuf.length);
+let idleOverlay=[];
 function sliceTriangle(a,b,c,height,project,segments){
  const face=[a,b,c], polygon=[], crossing=[];
  for(let i=0;i<3;i++){
@@ -188,10 +191,14 @@ const display=surface.value, localCut=display==='cut'&&exp, assembledCut=display
 if(!rotorOnly){
  kitButton.classList.toggle('active',kitOn);
  kitButton.setAttribute('aria-pressed',String(kitOn));
+ document.getElementById('explode').classList.toggle('active',exp);
+ lidButton.classList.toggle('active',lid);
+ document.getElementById('pins').setAttribute('aria-pressed',String(pinsOn));
+ document.getElementById('pins').classList.toggle('active',pinsOn);
  lidButton.disabled=display==='cut';
  syncProp();
 }
-if(rotorOnly){pix.set(idlePixels);zbuf.set(idleDepth);}else{zbuf.fill(-1e9);pix.fill(0);}let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),s=zoom*(exp?1.66:2.25);val.textContent=ang.value+'°';foil.setAttribute('transform','rotate('+ang.value+')');
+if(rotorOnly){pix.set(idlePixels);zbuf.set(idleDepth);}else{zbuf.fill(-1e9);pix.fill(0);}let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),s=zoom*(2.25-.59*explosion)*W/1700;val.textContent=ang.value+'°';foil.setAttribute('transform','rotate('+ang.value+')');
 const meshes=rotorOnly?propMeshes:localCut?[...sectionMeshes,...visualMeshes.filter(([name])=>/^show_(motor|prop)_/.test(name))]:[...baseMeshes,...visualMeshes];
 const cp=Math.cos(propAngle),sp=Math.sin(propAngle);
 for(let [n,[verts,faces]] of meshes){
@@ -208,7 +215,7 @@ if(display==='solid'&&!rotorOnly&&rotating)continue;
 const accessory=visual||!/center|panel|hatch|cover|grip|03_motor|elevon|dowel|hinge_axle/.test(n);
 if(accessory&&(!kitOn||(exp&&n.endsWith('_rod'))))continue;
 const side=n.startsWith('left')?1:n.startsWith('right')?-1:0;
-const axle=n.includes('_hinge_axle_');const dowel=n.includes('_dowel_')||axle;if(dowel&&!exp&&display==='solid')continue;
+const axle=n.includes('_hinge_axle_');const dowel=n.includes('_dowel_')||axle;if(dowel&&(!pinsOn||!kitOn))continue;
 let moving=/elevon|_pin$/.test(n)&&side!==0,col=dowel?[233,165,73]:/elevon/.test(n)?[39,169,160]:/motor/.test(n)?[244,170,58]:/hatch|cover/.test(n)?[187,210,215]:[251,252,254];
 if(accessory)col=n==='pack'?[63,139,220]:/servo|arm|lead/.test(n)?[241,151,55]:n==='prop_disc'?[132,165,183]:[55,78,95];
 if(/_arm$/.test(n))col=[39,59,76];
@@ -217,7 +224,7 @@ if(/_stud$|_pin$/.test(n))col=[201,146,59];
 if(n.startsWith('corner_'))col=[232,75,47];
 if(visual)col=detailColors[n];
 const angle=-ang.value*Math.PI/180*(mode.selectedIndex?side:1);
-const joint=linkage(angle);
+const joint=(moving||n.endsWith('_rod')||/_arm$|_stud$/.test(n))?linkage(angle):null;
 const motion=moving?joint.rotate:n.endsWith('_rod')?joint.rod:/_arm$|_stud$/.test(n)?joint.arm:null;
 const world=verts.map(([x,y,z])=>{
 if(drive)x-=1;
@@ -225,14 +232,14 @@ if(n.startsWith("show_pack_")){x+=3.87;y-=.55}
 if(n.startsWith("show_receiver")||n.startsWith("show_fc"))x+=1.8;
 if(rotating)[y,z]=[y*cp-z*sp,y*sp+z*cp];
 if(motion){[x,y,z]=motion([x,y*side,z]);y*=side}
-if(exp){if(n.endsWith("_center"))y+=side*24;if(moving||/panel/.test(n))y+=side*70;if(dowel)y+=side*47;if(axle)x+=14;if(moving)x+=28;if(n.startsWith("bolt_")||n==='03_motor'||n==='prop_disc'||n==='motor_can'||drive)x+=32;if(n.includes('grip'))z-=30}
-if(n.includes('hatch')&&(exp||lid))z+=63;
-if(n.includes('cover')&&(exp||lid))z+=28;
-if(n.startsWith('corner_')&&exp)x+=52;
+if(explosion){if(n.endsWith("_center"))y+=side*24*explosion;if(moving||/panel/.test(n))y+=side*70*explosion;if(dowel)y+=side*47*explosion;if(axle)x+=14*explosion;if(moving)x+=28*explosion;if(n.startsWith("bolt_")||n==='03_motor'||n==='prop_disc'||n==='motor_can'||drive)x+=32*explosion;if(n.includes('grip'))z-=30*explosion}
+if(n.includes('hatch'))z+=63*Math.max(explosion,lift);
+if(n.includes('cover'))z+=28*Math.max(explosion,lift);
+if(n.startsWith('corner_'))x+=52*explosion;
 return [x,y,z]});
 const project=([x,y,z])=>{
-x-=mountView?(exp?166:150):detail?(zoom>4.5?123:151):119;y-=detail?(zoom>4.5?85:105):0;z-=detail?6:5;
-let a=x*ca+y*sa,b=x*sa-y*ca;return [W/2+s*b,H/2+s*(a*se-z*ce),s*(a*ce+z*se)]};
+x-=mountView?(150+16*explosion):detail?(zoom>4.5?123:151):119;y-=detail?(zoom>4.5?85:105):0;z-=detail?6:5;
+let a=x*ca+y*sa,b=x*sa-y*ca;return [W/2+panX+s*b,H/2+panY+s*(a*se-z*ce),s*(a*ce+z*se)]};
 const pts=world.map(project);
 {
 const onPlane=([x,y,z])=>{
@@ -267,17 +274,56 @@ for(const [i,j,k] of faces){
 }
 if(segments.length)drawSliceCap(segments,accessory?col.map(c=>c*.78):cutFace,se);
 }
-if(display==='xray')overlay.push({pts,edges:edgesFor(key,faces),dowel,col});}
-if(display==='solid'&&kitOn&&!rotorOnly){idlePixels.set(pix);idleDepth.set(zbuf);draw(true);return;}
+if(display==='xray'||(dowel&&display==='solid'&&!exp))overlay.push({pts,edges:edgesFor(key,faces),dowel,col});}
+if(display==='solid'&&kitOn&&!rotorOnly){idlePixels.set(pix);idleDepth.set(zbuf);idleOverlay=overlay;draw(true);return;}
 if(display==='xray')for(let i=3;i<pix.length;i+=4)if(pix[i])pix[i]=85;
 ctx.putImageData(buf,0,0);
-for(const {pts,edges,dowel,col} of overlay.sort((a,b)=>a.dowel-b.dowel)){
+for(const {pts,edges,dowel,col} of (rotorOnly?idleOverlay:overlay).sort((a,b)=>a.dowel-b.dowel)){
  ctx.beginPath();
- ctx.lineWidth=dowel?1.8:1;
- ctx.strokeStyle=dowel?'rgba(181,108,27,.66)':'rgba(23,65,74,.18)';
+ ctx.lineWidth=dowel?(display==='solid'?.8:1.8):1;
+ ctx.strokeStyle=dowel?(display==='solid'?'rgba(181,108,27,.48)':'rgba(181,108,27,.66)'):'rgba(23,65,74,.18)';
  for(const [i,j] of edges){ctx.moveTo(pts[i][0],pts[i][1]);ctx.lineTo(pts[j][0],pts[j][1]);}
  ctx.stroke();
 }
 }
-cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){az+=e.movementX*.01;el=Math.max(-1.571,Math.min(1.571,el+e.movementY*.01));draw()}};cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.45,Math.min(6,zoom*Math.exp(-e.deltaY*.002)));draw()};ang.oninput=mode.onchange=draw;surface.onchange=()=>{surface.value==='cut'?view(0,1.46):draw();syncProp()};draw();syncProp();
+function requestDraw(){
+ if(drawRequest)return;
+ drawRequest=requestAnimationFrame(()=>{drawRequest=0;draw();});
+ syncProp();
+}
+function animateParts(){
+ if(transitionRequest)cancelAnimationFrame(transitionRequest);
+ const start=performance.now(),fromE=explosion,fromL=lift,toE=Number(exp),toL=Number(lid);
+ if(reduceMotion.matches){explosion=toE;lift=toL;transitionRequest=0;draw();return;}
+ function frame(now){
+  const t=Math.min(1,(now-start)/420),e=t*t*(3-2*t);
+  explosion=fromE+(toE-fromE)*e;lift=fromL+(toL-fromL)*e;
+  transitionRequest=t<1?requestAnimationFrame(frame):0;draw();
+ }
+ transitionRequest=requestAnimationFrame(frame);syncProp();
+}
+function toggleExplode(){exp=!exp;animateParts()}
+function toggleLids(){lid=!lid;animateParts()}
+function togglePan(){panMode=!panMode;document.getElementById('pan').setAttribute('aria-pressed',String(panMode));document.getElementById('pan').classList.toggle('active',panMode);cv.style.cursor=panMode?'move':'grab'}
+function saveView(){const a=document.createElement('a');a.download='Kestrel-view.png';a.href=cv.toDataURL();a.click()}
+const pointers=new Map();
+cv.oncontextmenu=e=>e.preventDefault();
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{
+ const p=pointers.get(e.pointerId);if(!p)return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y,ratio=W/cv.getBoundingClientRect().width;
+ if(pointers.size===2){
+  const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];
+  const before=Math.hypot(p.x-other.x,p.y-other.y),after=Math.hypot(e.clientX-other.x,e.clientY-other.y);
+  if(before>2)zoom=Math.max(.45,Math.min(6,zoom*after/before));
+  panX+=dx*ratio/2;panY+=dy*ratio/2;
+ }else if(panMode||e.shiftKey||(e.buttons&6)){panX+=dx*ratio;panY+=dy*ratio;}
+ else{az+=dx*.01;el=Math.max(-1.571,Math.min(1.571,el+dy*.01));}
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});requestDraw();
+};
+function releasePointer(e){pointers.delete(e.pointerId);if(!pointers.size)cv.style.cursor=panMode?'move':'grab'}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=releasePointer;
+cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.45,Math.min(6,zoom*Math.exp(-e.deltaY*.002)));requestDraw()};
+cv.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key))return;e.preventDefault();if(e.key==='+'||e.key==='-')zoom=Math.max(.45,Math.min(6,zoom*(e.key==='+'?1.1:1/1.1)));else{panX+=(e.key==='ArrowRight'?18:e.key==='ArrowLeft'?-18:0);panY+=(e.key==='ArrowDown'?18:e.key==='ArrowUp'?-18:0)}requestDraw()};
+ang.oninput=mode.onchange=requestDraw;surface.onchange=()=>{draw();syncProp()};draw();syncProp();
 </script>

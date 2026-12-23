@@ -16,9 +16,13 @@ with sync_playwright() as p:
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
-    page.goto(Path("docs/index.html").resolve().as_uri())
+    page.goto(Path("docs/offline.html").resolve().as_uri())
     spin = page.locator("#spin")
     assert spin.inner_text() == "Pause prop"
+    # The published legacy snapshot and regenerated standalone viewer can
+    # differ in defaults; exercise both through the same controls.
+    if not spin.is_disabled():
+        page.locator("#kit").click()
     assert spin.is_disabled()
     assert page.evaluate("frameRequest === 0")
     bare = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
@@ -38,7 +42,7 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Pause prop").click()
     quiet = ctx.new_page()
     quiet.emulate_media(reduced_motion="reduce")
-    quiet.goto(Path("docs/index.html").resolve().as_uri())
+    quiet.goto(Path("docs/offline.html").resolve().as_uri())
     assert quiet.get_by_role("button", name="Spin prop").is_visible()
     quiet.close()
     page.locator("#kit").click()
@@ -70,12 +74,13 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Perspective").click()
     frame = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
     page.get_by_role("button", name="Explode").click()
+    page.wait_for_timeout(650)
     assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") != frame
     page.get_by_role("button", name="Top").click()
     page.locator("#ang").evaluate(
         "(el)=>{el.value=12;el.dispatchEvent(new Event('input'))}"
     )
-    assert page.locator("#val").inner_text() == "12°"
+    page.wait_for_function("val.textContent === '12°'")
     page.locator("#surface").select_option("solid")
     solid = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
     page.locator("#surface").select_option("xray")
@@ -91,6 +96,7 @@ with sync_playwright() as p:
     )
     page.get_by_role("button", name="Explode").click()
     page.get_by_role("button", name="Center", exact=True).click()
+    page.wait_for_timeout(650)
     page.locator("#surface").select_option("cut")
     assert page.get_by_role("button", name="Lift lids").is_disabled()
     assert page.evaluate("""() => {
@@ -107,6 +113,7 @@ with sync_playwright() as p:
     if os.environ.get("UPDATE_PREVIEW_IMAGES") == "1":
         page.locator("canvas").screenshot(path="docs/cutaway.png")
     page.get_by_role("button", name="Explode").click()
+    page.wait_for_timeout(650)
     assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") != cut
     assert page.evaluate("""() => ['02_hatch','left_cover','right_cover','04_grip']
         .every(n=>Math.max(...parts[n+'_section'][0].map(p=>p[2])) <

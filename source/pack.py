@@ -115,10 +115,13 @@ for key in (n+suffix for n in AIRFRAME_STEMS if n.endswith("_center") for suffix
     assert len(ids), f"Missing belly surface in {key}"
     geom["separateNormals"][key] = ids.tolist()
 os.makedirs("docs", exist_ok=True)
-open("docs/index.html", "w").write(
+open("docs/offline.html", "w").write(
     open("source/template")
     .read()
     .replace("VIEWER_HARDWARE_JS", open("source/viewer_hardware.js").read())
     .replace("MESH_DATA", json.dumps(data, separators=(",", ":")))
     .replace("DESIGN_DATA", json.dumps(geom, separators=(",", ":")))
 )
+
+from refresh_viewer import refresh
+refresh()

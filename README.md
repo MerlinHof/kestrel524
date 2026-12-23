@@ -2,7 +2,7 @@
 
 **A 620 mm flying wing designed around two 21700 cells, a removable pusher and four equal A1 mini prints.** The design target is three hours of level cruise with a landing reserve. R24 replaces planar section offsets with a three-dimensional morphological erosion targeting a minimum 0.42 mm normal shell thickness. Explicit bed-parallel closure faces remain 0.25 mm. It retains the R19 leading-edge fix, terminates the pin sockets at the existing diagonal lattice instead of added transverse diaphragms, and uses centered pin hinges with rounded elevons and 1.5 mm end gaps (previously 3.5 mm). Printability, structural strength, hand launch and endurance still need physical testing.
 
-[Explore in 3D](https://merlinhof.github.io/kestrel524/) · [Offline viewer](docs/index.html) · [Print 3MF](3MF/) · [STL](STL/) · [Fit samples](fit/) · [R12 archive](https://github.com/MerlinHof/kestrel524/tree/058a9109501313987f300ae334a45385174dcbee)
+[Explore in 3D](https://merlinhof.github.io/kestrel524/) · [Offline viewer](docs/offline.html) · [Print 3MF](3MF/) · [STL](STL/) · [Fit samples](fit/) · [R12 archive](https://github.com/MerlinHof/kestrel524/tree/058a9109501313987f300ae334a45385174dcbee)
 
 ![Earlier R20 cutaway showing the transverse battery, centered motor and diagonal webs](docs/cutaway.png)
 
@@ -217,7 +217,7 @@ Individual scripts remain available under `source/` for targeted work. The entry
 
 [Mesh checks](evidence/mesh-checks.txt) · [Fixtures](evidence/fixtures.txt) · [Clearances](evidence/clearances.txt) · [Aerodynamics and balance](evidence/aero.txt) · [Viewer test](evidence/preview-check.txt)
 
-The clearance script checks 52 static solids, pack and servo insertion, lattice-terminated bores and closed web stops and 101 linkage positions per side. It also checks the actual exported STL envelope and an independent circle/sphere linkage calculation. [Shared design inputs](source/design.py) supply the production geometry, reference equipment, print envelope and viewer surface metadata. 3MF ZIP timestamps are fixed so an identical build can produce identical archives. The static overlap threshold is 0.00001 mm³. Nominal gauges omit manufacturing tolerances, solder joints, moving wire loops, actual retaining clips and detailed clevis shapes. The viewer solves the arm angle at fixed pushrod length as the elevon moves. Explode hides the disconnected rods.
+The clearance script checks 52 static solids, pack and servo insertion, lattice-terminated bores and closed web stops and 101 linkage positions per side. It also checks the actual exported STL envelope and an independent circle/sphere linkage calculation. [Shared design inputs](source/design.py) supply the production geometry, reference equipment, print envelope and viewer surface metadata. 3MF ZIP timestamps are fixed so an identical build can produce identical archives. The static overlap threshold is 0.00001 mm³. Nominal gauges omit manufacturing tolerances, solder joints, moving wire loops, actual retaining clips and detailed clevis shapes. The online viewer supports Shift/right-drag panning, a Pan button, two-finger pinch and pan, smooth exploded/lid transitions, and snapshot export. Gold pin outlines are available without exploding the model. The viewer solves the arm angle at fixed pushrod length as the elevon moves. Explode hides the disconnected rods.
 
 Set `CHROMIUM_EXECUTABLE` for a local browser. The included GitHub Actions
 workflow runs the checks, repeats packaging and runs the offline viewer test.
