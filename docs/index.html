@@ -358,11 +358,13 @@ if(segments.length)drawSliceCap(segments,accessory?col.map(c=>c*.78):cutFace,se)
 }
 if(display==='xray')overlay.push({pts,edges:edgesFor(key,faces),dowel,col});}
 if(display==='solid'&&kitOn&&!rotorOnly){idlePixels.set(pix);idleDepth.set(zbuf);draw(true);return;}
-if(display==='xray')for(let i=3;i<pix.length;i+=4)if(pix[i])pix[i]=85;
+// Preserve the original translucent CAD-wireframe appearance. At the
+// smaller backing resolution, reduce line width proportionally.
+if(display==='xray')for(let i=3;i<pix.length;i+=4)if(pix[i])pix[i]=55;
 ctx.putImageData(buf,0,0);
 for(const {pts,edges,dowel,col} of overlay.sort((a,b)=>a.dowel-b.dowel)){
  ctx.beginPath();
- ctx.lineWidth=dowel?1.8:1;
+ ctx.lineWidth=(dowel?1.8:1)*W/1700;
  ctx.strokeStyle=dowel?'rgba(181,108,27,.66)':'rgba(23,65,74,.18)';
  for(const [i,j] of edges){ctx.moveTo(pts[i][0],pts[i][1]);ctx.lineTo(pts[j][0],pts[j][1]);}
  ctx.stroke();
