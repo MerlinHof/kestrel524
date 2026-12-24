@@ -10,7 +10,7 @@
 |---|---|---|
 | Fit a 180 mm cube | 11 parts and 7 samples fit individually. Tallest print 174 mm | Check brim, purge, supports and exclusion zones in the actual slicer profile |
 | Carry a finished 2S pack | 46 × 76 × 23.5 mm gauge, 160 g budget | Check insulation, strain relief, connectors and positive retention |
-| Keep the shell light | 132.43 g modeled PLA including hatch, controls, grip and carrier | Weigh the sliced and finished parts. The complete reference build is **354.63 g**, above 250 g |
+| Keep the shell light | 132.78 g modeled PLA including hatch, controls, grip and carrier | Weigh the sliced and finished parts. The complete reference build is **354.98 g**, above 250 g |
 | Tolerate a removable motor | Round plate with four rear corner screws | Prove thread retention, vibration resistance, temperature and thrust |
 | Cruise for three hours | 11.81 W maximum average cruise draw under the stated assumptions | Log battery-side Wh and all auxiliary loads. The [energy model](#flight-and-energy-budget) spans both sides of the target |
 
@@ -48,7 +48,7 @@ The center check includes every layer. At the lens it checks only the foremost e
 
 Measure X aft from the nose. The [aerodynamic solver](source/aero.py) calculates the controls-fixed neutral point from the pitching-moment and lift slopes before solving trim. On the 42 × 8 grid it gives X = 90.599 mm and mean aerodynamic chord 116.947 mm. A 5% static margin places the CG at 84.751 mm. Rounding toward the nose to the next half millimetre gives **84.50 mm**, a 5.21% margin. This independent [geometry check](source/test_aero.py) confirms the existing marks. The design margin is a prototype assumption and needs glide testing.
 
-Support the aircraft at the two dimples **X = 84.5, Y = ±26 mm**. The centerline marks are for alignment. The [mass ledger](evidence/reference-mass.csv) uses the sum of mass × station divided by total mass. The 160 g reference pack is still modeled at X = 48.87 mm. The resulting CG is X = 84.82 mm. The mass model calls for a pack center at X = 48.16 mm, 0.71 mm forward of the displayed position. Clearance must be measured with the actual pack. The actual installation must be balanced against the existing target before use. Its center is 0.55 mm to starboard to offset the receiver under the symmetric wiring assumption. The receiver gauge begins at X = 73.8, leaving 1.93 mm behind the pack. Confirm the finished installation with all connectors, restraints, propeller and wiring. The geometry of the equipment bay and all hardware gauges is unchanged.
+Support the aircraft at the two dimples **X = 84.5, Y = ±26 mm**. The centerline marks are for alignment. The [mass ledger](evidence/reference-mass.csv) uses the sum of mass × station divided by total mass. The 160 g reference pack is still modeled at X = 48.87 mm. The resulting CG is X = 84.77 mm. The mass model calls for a pack center at X = 48.27 mm, 0.60 mm forward of the displayed position. Clearance must be measured with the actual pack. The actual installation must be balanced against the existing target before use. Its center is 0.55 mm to starboard to offset the receiver under the symmetric wiring assumption. The receiver gauge begins at X = 73.8, leaving 1.93 mm behind the pack. Confirm the finished installation with all connectors, restraints, propeller and wiring. The geometry of the equipment bay and all hardware gauges is unchanged.
 
 ## Geometry and trade-offs
 
@@ -65,7 +65,7 @@ The center blends a thick equipment section into a swept, reflexed wing. The ele
 | Static pitch margin at X = 84.5 mm | ~4.7% | 5.21% |
 | Induced drag coefficient at CL 0.52 | ~0.0154 | 0.01525 |
 | Hatch opening in plan | 80.18 cm² | 89.55 cm² |
-| Printed mass at 1.24 g/cm³ | 138.86 g | 132.43 g |
+| Printed mass at 1.24 g/cm³ | 138.86 g | 132.78 g |
 
 The [54-case screen](evidence/r13-screen.csv) varied sweep, tip rise, washout and reflex around R12. It retained the chord taper and 1.5° dihedral from the [wider study](evidence/kestrel620-coarse.csv). The [ranking](source/study_620.py) screens pitch margin, trim, area, tip load and lateral derivatives before scoring induced drag with trim and tip-load penalties. The winning geometry gives up 0.67% of area. Its small calculated drag advantage is within modeling uncertainty. The main benefits are trim and margin. The [42 × 8 lattice](evidence/aero.txt) gives a neutral point of 90.60 mm, mean aerodynamic chord of 116.95 mm and 0.15° up trim at CL 0.52.
 
@@ -73,7 +73,7 @@ The [54-case screen](evidence/r13-screen.csv) varied sweep, tip rise, washout an
 
 ## Equipment bay
 
-The forward outline samples the actual leading edge plus 9.4 mm through Y = ±40 mm. A periodic spline rounds the shoulders and narrows toward the motor tunnel. The opening gains **11.7%** while retaining the camera surround, floor, joint collars and servo cradles. A 0.42 mm perimeter web ties the upper lip to the skin. The hatch follows the loft with 0.30 mm nominal side clearance and a short flat printing edge at the rear. Opening area measures access, not empty usable volume.
+The forward outline samples the actual leading edge plus 9.4 mm through Y = ±40 mm. A periodic spline rounds the shoulders and narrows toward the motor tunnel. The opening gains **11.7%** while retaining the camera surround, floor, joint collars and servo cradles. A 0.42 mm perimeter web ties the upper lip to the skin. The hatch follows the loft with 0.30 mm nominal side clearance and a short flat printing edge at the rear. The common cover extraction now retains a 1.5 mm shallow upper slice of the existing diagonal lattice from the pre-cut airframe, rather than adding separate ribs. The outer skin and opening are unchanged; the modeled hatch adds 0.46 g and retains at least 2.31 mm sampled vertical clearance above the nominal battery gauge. Physical stiffness and printability remain untested. Opening area measures access, not empty usable volume.
 
 The pack sits across the wing close to the nose to counter the pusher and aft shell. The ESC sits on the centerline behind it. The receiver sits to port. Check lateral balance with the real wiring and aerials. The modeled underside dimples identify the balance station. The 0.55 mm gap below the battery gauge leaves very little room for retention material. Recheck lid and battery clearance with any added liner.
 
@@ -93,7 +93,7 @@ Dimensions below follow X × Y × Z in the assembled aircraft unless specified. 
 
 | Qty | Item | Interface and retention | Budget |
 |---:|---|---|---:|
-| 1 set | Eleven printed pieces | PLA reference at 1.24 g/cm³, modeled volume | 132.43 g |
+| 1 set | Eleven printed pieces | PLA reference at 1.24 g/cm³, modeled volume | 132.78 g |
 | 1 | Professionally assembled 2S1P Li-ion pack | Two transverse Molicel M65A 21700 cells, insulated pack ≤46 × 76 × 23.5 mm, leads routed separately. Thin bonded retention patches and fitted foam stops | 160 g |
 | 1 | Brushless pusher and propeller | 2S-compatible 1404-class candidate, Ø20 × 17.8 mm motor gauge, four M2 holes on a **9 × 9 mm square**. Propeller clearance gauge Ø127 mm | 17 g |
 | 1 | ESC with regulated BEC | 2S, ≤18 × 30 × 9 mm, insulated floor mounting, adequately rated for measured peak current and simultaneous servo load | 8 g |
@@ -132,7 +132,7 @@ The modest pitch and diameter make this a useful first candidate for comparing c
 3. **Joints.** R24 removes the separate transverse socket-end diaphragms. A socket terminates at the nearest compatible existing diagonal web that provides its full minimum depth; its tube is clipped at the distal web face and its bore at the near face. The two forward center socket positions changed to match existing webs. The [generated socket ledger](evidence/socket-geometry.json) records the local planes and minimum clear depths (16.37–44.12 mm for the seam sockets). The 30 mm reference pin gauges engage each mating side by 15 mm. The ordinary flat seam closure faces remain. Use matching R24 parts; these new joints are not physically strength-tested.
 4. **Controls.** R24 retains the centered pivot, rounded nose and 1.5 mm neutral end gaps. The hinge socket ends now follow the same lattice termination method; the fixed tip web has a local dogleg. Minimum clear bore depths are 5.97–23.61 mm, including the longer retractable channels in the moving parts. The underside loading openings remain. These provisional wooden pin gauges have not been qualified for flight, and retention, wear and durability remain unverified. The CAD checks are geometric only.
 5. **Motor carrier.** Fit the motor to the plate before docking. The four inner holes are on a 9 × 9 mm square. Seat the inner heads in the four recesses facing the aircraft. Check actual head diameter, driver clearance and winding depth. Clock the radial exit upward. Thread the unterminated leads through the carrier relief into the enclosed 4.8 × 4.5 mm tunnel on the upper centerline. The gauge represents a 3.9 mm bundle. The tunnel exits inside the electronics bay, beneath the continuous hatch. Protect the entry and check actual wire bend radius and bell clearance. Seat the round plate against the rear face. Secure the carrier **from the rear at all four corners**, parallel to X at Y = ±10 and Z = ±8.5 mm. There is no underside pin. Each recessed corner has a Ø2.20 clearance hole over a Ø1.90 × 7.6 mm blind pilot. M2 × 10 gives 6.85 mm nominal engagement and 0.75 mm bottom clearance. The modeled head is Ø3.8 × 2.0 mm. The pilot gauge represents the screw core. Check head, driver, point length and thread pullout with the socket coupon. Tighten diagonally and inspect for splitting or loosening. Remove the prop before servicing.
-6. **Propulsion and balance.** The propeller disk begins at X = 181. Confirm the real swept volume under flex. Select pitch, KV and current limits from a matched 2S test curve. Verify thrust, current, temperatures and loaded voltage on a restrained stand. Half the reference weight corresponds to about 1.72 N static thrust. No drive combination has demonstrated that here. Align the four corners of the grip base with the shallow belly crosses at X = 42 and 80, Y = ±6. Dry-fit, then bond and allow to cure. Balance at X = 84.5 and Y = ±26. The other dimples indicate the centerline. The reference mass model gives 354.63 g at the unchanged hardware placement; it is not balanced at the target. Recheck with the actual installation.
+6. **Propulsion and balance.** The propeller disk begins at X = 181. Confirm the real swept volume under flex. Select pitch, KV and current limits from a matched 2S test curve. Verify thrust, current, temperatures and loaded voltage on a restrained stand. Half the reference weight corresponds to about 1.72 N static thrust. No drive combination has demonstrated that here. Align the four corners of the grip base with the shallow belly crosses at X = 42 and 80, Y = ±6. Dry-fit, then bond and allow to cure. Balance at X = 84.5 and Y = ±26. The other dimples indicate the centerline. The reference mass model gives 354.98 g at the unchanged hardware placement; it is not balanced at the target. Recheck with the actual installation.
 
 **Rounded elevons.** The curved nose is generated about a line between the vertical midpoints of the hinge end sections. The fixed recess uses the same axis. The trailing edge and overall wing outline are retained, but the hinge gap and local section shape have changed. The previous R20 aerodynamic and structural results do not validate the new hinge assembly.
 
@@ -149,7 +149,7 @@ The [nominal build volume](https://cdn1.bambulab.com/documentation/quick-start-f
 | Inner wing half | 31.25 × 167.30 × 155 | 33.56 g |
 | Outer panel | 34.01 × 135.00 × 155 | 20.34 g |
 | Elevon | 17.15 × 65.14 × 174 | 6.21 g |
-| Hatch | 4.50 × 103.44 × 103.65 | 4.90 g |
+| Hatch | 5.33 × 103.44 × 103.65 | 5.36 g |
 | Servo cover | 9.10 × 33.80 × 27.00 | 0.84 g |
 | Motor carrier | 23.40 × 26.40 × 5.40 | 2.71 g |
 | Grip | 38 × 12 × 12.72 | 2.93 g |

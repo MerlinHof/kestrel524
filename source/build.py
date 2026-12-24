@@ -694,12 +694,19 @@ def aircraft(solid_webs=False):
     lining = hinge_cavity(HINGE_FACE_MM,CAP) - recess
     lined = skin + (outer ^ (grid + both(lining)))
 
-    def cover(poly, lower):
+    def cover(poly, lower, structural_depth=0.0):
+        # Partition removable covers from the common pre-cut shell/lattice.
+        # A shallow surface-following slice retains only the upper ends of
+        # existing webs; a zero depth preserves the original plain skin.
         cap = mask(poly.buffer(-0.30), lower)
-        return cap ^ skin
+        material = skin
+        if structural_depth:
+            upper_slice = outer - outer.translate((0, 0, -structural_depth))
+            material = skin + (lined ^ upper_slice)
+        return cap ^ material
 
     # A short aft landing provides a printable edge without clipping the nose.
-    hatch = mask(bay.buffer(-.30), 6) ^ skin
+    hatch = cover(bay, 6, structural_depth=1.5)
     hatch -= box(113.35, 120, -50, 50, 0, 25)
     lid = cover(pocket, 3) - box(97, 107.2, 73.96, 78.9, 0, 20)
     rim = mask(bay.buffer(PRINT_WALL_MM), 10) - mask(bay)

@@ -4,7 +4,7 @@ hinge_moving_inner axis 24.11 minimum 22.13 attachment 1.00
 hinge_fixed_outer axis 7.96 minimum 5.97 attachment 0.99
 hinge_moving_outer axis 24.36 minimum 23.61 attachment 1.00
 whole airframe No error 80686.38238380669
-02_hatch [  4.5  103.44 103.65] bed mm2 5.9 watertight True PLA g 4.9
+02_hatch [  5.33 103.44 103.65] bed mm2 5.9 watertight True PLA g 5.36
 left_cover [ 9.1 33.8 27. ] bed mm2 13.0 watertight True PLA g 0.84
 right_cover [ 9.1 33.8 27. ] bed mm2 13.0 watertight True PLA g 0.84
 03_motor [23.4 26.4  5.4] bed mm2 398.6 watertight True PLA g 2.71
