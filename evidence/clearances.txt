@@ -32,7 +32,7 @@ Planar grid aft of leading edge: 806 closed cells, maximum 30.2680 mm
 Rib window tools 110
 108 through windows with upper and lower web material at midspan
 Reference placement deliberately unchanged; required balance position is an estimate, not a fit claim.
-Belly dimples at X 84.50 and Y ±26. Budget 354.98 g, CG 84.770, pack X 48.270
+Belly dimples at X 84.50 and Y ±26. Budget 354.63 g, CG 84.821, pack X 48.158
 Bay projection 8955.47 mm2, missing floor 0.000000 mm2
 All eight lid holes and pilot bosses checked.
 Station 93 mm. Thickness at 82, 90, 98 and 100 percent chord 6.316 4.104 1.653 1.0
