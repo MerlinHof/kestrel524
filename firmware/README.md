@@ -1,10 +1,10 @@
-# Kestrel Ground Station // R03
+# Kestrel Ground Station // R04
 
 A dedicated, local-first ESP32 ground computer separated from the aircraft CAD project. It hosts a responsive diagnostic dashboard, keeps a device archive, and presents editable hardware profiles plus offline waypoint drafts. It is not a flight controller and must not be used to command a flying aircraft.
 
 ## What is actually implemented
 
-| Capability | R03 status |
+| Capability | R04 status |
 |---|---|
 | WPA2 Wi-Fi hotspot and captive portal | ESP-IDF AP, captive DNS and HTTP redirect. The device prints the SSID and generated per-device password to its USB serial console. |
 | Configuration | Save a hardware profile locally and in NVS on the device; configure pins, bus addresses, GPS baud and calibration metadata. Duplicate and invalid GPIOs rejected. Restart to apply diagnostic bus settings. |
@@ -66,3 +66,10 @@ The browser provides live controller-supervision diagnostics, and records the st
 The monitor is not tied to Kestrel geometry. Compatible diagnostic recorders can export an object with `schema: 1` and a `samples` array. Each sample has an opaque, nonempty recording-session identifier (at most 64 characters) and a nonnegative finite elapsed time `t` in seconds. Voltage, current, power, heap and diagnostic fields are optional; unknown measurements remain null. The previous unversioned JSON format and raw sample arrays remain importable.
 
 Records are merged by session and elapsed time, not by uptime alone. Select a recording session to inspect its data chronologically; the chart does not connect distinct sessions or interpolate missing readings. Archive capacity remains 20,000 browser samples. This is diagnostic data portability only: no controller, actuator output, navigation or command interface has been added.
+
+
+## R04 offline app shell
+
+The HTTPS service worker installs a complete versioned snapshot of the six application assets. It serves only those assets from its own cache, never device API responses or unrelated websites. A replacement worker waits for older tabs to close before switching the cached release. If a replacement cannot download every asset, the previous release remains installed. Close all open ground-station tabs (including the installed app) and reopen after an online update to activate the new release. Local archive and profile storage is independent of the app shell cache.
+
+This is a ground-station reliability change, not a flight-control change.
