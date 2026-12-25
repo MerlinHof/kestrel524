@@ -244,3 +244,7 @@ python -m unittest discover -s source -p 'test_balance.py'
 ```
 
 The corrected linkage sweep reads neutral ball centers from the same generated geometry as the offline viewer. **42.67 mm is ball center to ball center, not bare rod cut length.** Verify the final length with the real articulated ends installed.
+
+## Ground station (ESP32)
+
+The separate [ground-station firmware](firmware/README.md) provides the local Wi-Fi portal, hardware profiles, read-only diagnostics, archived telemetry and offline waypoint planning. [Open the web app](https://merlinhof.github.io/kestrel524/ground-station/). It is not a flight controller and does not execute missions or energize flight controls.

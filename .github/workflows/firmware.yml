@@ -1,0 +1,24 @@
+name: Ground station firmware
+on:
+  push:
+    paths: ['firmware/**', 'docs/ground-station/**', '.github/workflows/firmware.yml']
+  pull_request:
+    paths: ['firmware/**', 'docs/ground-station/**', '.github/workflows/firmware.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test firmware/tests/model.test.cjs
+      - name: Compile ground firmware
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5.4
+          target: esp32
+          path: firmware
