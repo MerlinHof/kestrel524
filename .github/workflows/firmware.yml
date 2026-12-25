@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test firmware/tests/model.test.cjs
+      - run: sh firmware/tests/test_core.sh
       - name: Compile ground firmware
         uses: espressif/esp-idf-ci-action@v1
         with:

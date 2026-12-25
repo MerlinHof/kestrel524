@@ -27,6 +27,9 @@
 #include "nvs.h"
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
+#include "driver/uart.h"
+#include "core/flight_computer.h"
+#include "core/receiver_diag.h"
 #include "lwip/sockets.h"
 #include "lwip/inet.h"
 #include "cJSON.h"
@@ -40,11 +43,13 @@ static nvs_handle_t nvs;
 static char profile_json[PROFILE_LIMIT];
 static char session[24];
 static i2c_master_bus_handle_t bus;
-static i2c_master_dev_handle_t ina;
+static i2c_master_dev_handle_t ina, imu;
+static bool receiver_configured=false, receiver_uart_ready=false, imu_configured=false;
+static krc_diag_t rc_diag;
 static bool filesystem_ok=false;
 static double shunt=0.1;
-static const char *const pins[]={"servo_left","servo_right","esc","gps_rx","gps_tx","i2c_sda","i2c_scl"};
-static const char *default_profile="{\"servo_left\":-1,\"servo_right\":-1,\"esc\":-1,\"gps_rx\":-1,\"gps_tx\":-1,\"i2c_sda\":-1,\"i2c_scl\":-1,\"gps_baud\":9600,\"imu_address\":104,\"ina_address\":64,\"shunt_ohms\":0.1,\"left_center_us\":1500,\"right_center_us\":1500,\"esc_idle_us\":1000}";
+static const char *const pins[]={"servo_left","servo_right","esc","gps_rx","gps_tx","i2c_sda","i2c_scl","receiver_rx"};
+static const char *default_profile="{\"servo_left\":-1,\"servo_right\":-1,\"esc\":-1,\"gps_rx\":-1,\"gps_tx\":-1,\"i2c_sda\":-1,\"i2c_scl\":-1,\"receiver_rx\":-1,\"gps_baud\":9600,\"imu_address\":104,\"ina_address\":64,\"shunt_ohms\":0.1,\"left_center_us\":1500,\"right_center_us\":1500,\"esc_idle_us\":1000}";
 static int getint(cJSON *j,const char *name,int def) {cJSON *v=cJSON_GetObjectItemCaseSensitive(j,name);return cJSON_IsNumber(v)?v->valueint:def;}
 static bool valid_gpio(int i,bool output) {
     if(i==-1)return true;
@@ -60,15 +65,19 @@ static bool num(cJSON *j,const char *name,double lo,double hi,bool integer){
 }
 static bool profile_valid(cJSON *j){
     if(!cJSON_IsObject(j))return false;
-    int seen[7];
-    for(int k=0;k<7;k++){
-        if(!num(j,pins[k],-1,48,true))return false;
+    int seen[8];
+    for(int k=0;k<8;k++){
+        /* Older profiles omitted receiver_rx; retain their settings. */
+        if(k!=7||cJSON_GetObjectItemCaseSensitive(j,pins[k])){
+            if(!num(j,pins[k],-1,48,true))return false;
+        }
         int n=getint(j,pins[k],-1);
-        if(!valid_gpio(n,k!=3))return false;
+        if(!valid_gpio(n,k!=3&&k!=7))return false;
         for(int p=0;p<k;p++)if(n>=0&&seen[p]==n)return false;
         seen[k]=n;
     }
     if((seen[5]<0)!=(seen[6]<0))return false;
+    if(getint(j,"imu_address",104)==getint(j,"ina_address",64))return false;
     return num(j,"gps_baud",1200,115200,true)&&num(j,"imu_address",8,119,true)&&num(j,"ina_address",8,119,true)&&num(j,"shunt_ohms",0.001,1,false)&&num(j,"left_center_us",1000,2000,true)&&num(j,"right_center_us",1000,2000,true)&&num(j,"esc_idle_us",900,1200,true);
 }
 static void load_profile(void){
@@ -85,13 +94,41 @@ static void sensor_init(void){
     cJSON *v=cJSON_GetObjectItemCaseSensitive(j,"shunt_ohms");
     if(cJSON_IsNumber(v))shunt=v->valuedouble;
     if(sda>=0&&scl>=0){
+        imu_configured=true;
         i2c_master_bus_config_t b={.i2c_port=I2C_NUM_0,.sda_io_num=sda,.scl_io_num=scl,.clk_source=I2C_CLK_SRC_DEFAULT,.glitch_ignore_cnt=7,.flags.enable_internal_pullup=true};
         if(i2c_new_master_bus(&b,&bus)==ESP_OK){
             i2c_device_config_t dev={.dev_addr_length=I2C_ADDR_BIT_LEN_7,.device_address=getint(j,"ina_address",64),.scl_speed_hz=100000};
             if(i2c_master_bus_add_device(bus,&dev,&ina)!=ESP_OK)ina=NULL;
+            dev.device_address=getint(j,"imu_address",104);
+            if(i2c_master_bus_add_device(bus,&dev,&imu)!=ESP_OK)imu=NULL;
         }else bus=NULL;
     }
+    int rx=getint(j,"receiver_rx",-1);
+    receiver_configured=rx>=0;
+    if(receiver_configured){
+        /* Dedicated receive-only diagnostic UART. No TX pin is configured. */
+        const uart_config_t cfg={.baud_rate=115200,.data_bits=UART_DATA_8_BITS,
+            .parity=UART_PARITY_DISABLE,.stop_bits=UART_STOP_BITS_1,
+            .flow_ctrl=UART_HW_FLOWCTRL_DISABLE,.source_clk=UART_SCLK_DEFAULT};
+        if(uart_param_config(UART_NUM_1,&cfg)==ESP_OK&&
+           uart_set_pin(UART_NUM_1,UART_PIN_NO_CHANGE,rx,UART_PIN_NO_CHANGE,UART_PIN_NO_CHANGE)==ESP_OK&&
+           uart_driver_install(UART_NUM_1,256,0,0,NULL,0)==ESP_OK)receiver_uart_ready=true;
+    }
     cJSON_Delete(j);
+}
+static void receiver_task(void *arg){
+    (void)arg;
+    uint8_t bytes[128];
+    while(receiver_uart_ready){
+        int n=uart_read_bytes(UART_NUM_1,bytes,sizeof(bytes),pdMS_TO_TICKS(40));
+        if(n>0){
+            xSemaphoreTake(lock,portMAX_DELAY);
+            krc_observe(&rc_diag,bytes,(size_t)n,(uint64_t)(esp_timer_get_time()/1000));
+            xSemaphoreGive(lock);
+        }
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+    vTaskDelete(NULL);
 }
 static bool read_reg(uint8_t reg,uint16_t *value){
     uint8_t bytes[2];
@@ -117,6 +154,26 @@ static cJSON *sample(void){
         cJSON_AddNullToObject(j,"voltage");cJSON_AddNullToObject(j,"current");cJSON_AddNullToObject(j,"power");
         cJSON_AddStringToObject(j,"status",bus?"Sensor unavailable":"I2C not configured");
     }
+    ks_observation_t observation={
+        .receiver_configured=receiver_configured,.receiver_seen=rc_diag.seen,
+        .receiver_last_ms=rc_diag.last_valid_ms,.receiver_frames=rc_diag.valid_frames,
+        .receiver_errors=rc_diag.invalid_frames,.imu_configured=imu_configured};
+    uint8_t reg=0x75,identity=0;
+    /* Identity register only; do not wake, configure or calibrate the IMU. */
+    if(imu&&i2c_master_transmit_receive(imu,&reg,1,&identity,1,50)==ESP_OK){
+        observation.imu_responded=true;observation.imu_identity=identity;
+    }
+    kfc_snapshot_t snap=kfc_snapshot(&observation,(uint64_t)(esp_timer_get_time()/1000));
+    cJSON_AddStringToObject(j,"receiver",ks_receiver_name(snap.status.receiver));
+    cJSON_AddStringToObject(j,"imu",ks_imu_name(snap.status.imu));
+    cJSON_AddNumberToObject(j,"receiver_frames",snap.receiver_frames);
+    cJSON_AddNumberToObject(j,"receiver_errors",snap.receiver_errors);
+    if(snap.status.receiver_age_known)cJSON_AddNumberToObject(j,"receiver_age_ms",(double)snap.status.receiver_age_ms);
+    else cJSON_AddNullToObject(j,"receiver_age_ms");
+    if(observation.imu_responded)cJSON_AddNumberToObject(j,"imu_identity",snap.imu_identity);
+    else cJSON_AddNullToObject(j,"imu_identity");
+    cJSON_AddBoolToObject(j,"pilot_override_verified",false);
+    cJSON_AddBoolToObject(j,"actuation_supported",false);
     return j;
 }
 static void logger_task(void *arg){
@@ -185,7 +242,7 @@ static esp_err_t i2c_get(httpd_req_t *r){
 }
 static esp_err_t stream_file(httpd_req_t *r,const char *path,bool *first){
     FILE *f=fopen(path,"r");if(!f)return ESP_OK;
-    char line[384];esp_err_t e=ESP_OK;
+    char line[768];esp_err_t e=ESP_OK;
     while(fgets(line,sizeof(line),f)){
         cJSON *j=cJSON_Parse(line);if(!j)continue;char *s=cJSON_PrintUnformatted(j);cJSON_Delete(j);if(!s)continue;
         if(!*first)e=httpd_resp_sendstr_chunk(r,",");
@@ -284,6 +341,7 @@ void app_main(void){
     lock=xSemaphoreCreateMutex();configASSERT(lock);
     snprintf(session,sizeof(session),"%08lx%08lx",(unsigned long)esp_random(),(unsigned long)esp_random());
     load_profile();sensor_init();
+    if(receiver_uart_ready)xTaskCreate(receiver_task,"receiver_diag",3072,NULL,3,NULL);
     esp_vfs_spiffs_conf_t fs={.base_path="/data",.partition_label="storage",.max_files=4,.format_if_mount_failed=false};
     /* First-time blank partition is formatted only when explicitly provisioned. */
     filesystem_ok=esp_vfs_spiffs_register(&fs)==ESP_OK;
