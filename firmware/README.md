@@ -1,10 +1,10 @@
-# Kestrel Ground Station // R02
+# Kestrel Ground Station // R03
 
 A dedicated, local-first ESP32 ground computer separated from the aircraft CAD project. It hosts a responsive diagnostic dashboard, keeps a device archive, and presents editable hardware profiles plus offline waypoint drafts. It is not a flight controller and must not be used to command a flying aircraft.
 
 ## What is actually implemented
 
-| Capability | R02 status |
+| Capability | R03 status |
 |---|---|
 | WPA2 Wi-Fi hotspot and captive portal | ESP-IDF AP, captive DNS and HTTP redirect. The device prints the SSID and generated per-device password to its USB serial console. |
 | Configuration | Save a hardware profile locally and in NVS on the device; configure pins, bus addresses, GPS baud and calibration metadata. Duplicate and invalid GPIOs rejected. Restart to apply diagnostic bus settings. |
@@ -12,7 +12,7 @@ A dedicated, local-first ESP32 ground computer separated from the aircraft CAD p
 | Servo/ESC/GPS | Profile entries only. No actuation, active calibration or automatic output tests. |
 | GY-9250 / FlySky | Read-only MPU-9250 identity and iBUS framing diagnostics. Neither proves a healthy IMU or independent pilot override. |
 | Route | Local waypoint drafts; import JSON, CSV, GPX or KML, edit coordinates, export JSON, view a schematic. Not an airspace map. No mission transfer or execution. |
-| Monitor | Live uptime, free heap and read-only INA219 data; device JSONL archive (15 s interval, bounded rotation); import/export and browser archive. Missing sensors are shown as missing, not simulated. |
+| Monitor | Live uptime, free heap and read-only INA219 data; device JSONL archive (15 s interval, bounded rotation); versioned import/export and session-separated browser archive. Missing sensors are shown as missing, not simulated. |
 | Offline app | HTTPS PWA with cached assets, local data and an explicit disconnected state. |
 
 ## Build on Mac or Linux
@@ -60,3 +60,9 @@ CI builds the firmware for the reference target. This verifies compilation, not 
 The declared board is a classic ESP32 NodeMCU and the sensor is sold as GY-9250. Board pin availability and the actual sensor chip must still be verified. The identity probe reads the MPU-9250 WHO_AM_I register (see the [manufacturer register map](https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-9250-Register-Map.pdf)); an identity response is not a calibration, sensor-fusion result, or flight-health determination. FlySky receivers come in multiple output variants. The optional RX diagnostic profile accepts iBUS frame observations only, never commands; the specific receiver model is not yet confirmed. A receiver must not be considered an independent override solely on the basis of data appearing on UART.
 
 The browser provides live controller-supervision diagnostics, and records the statuses with power/uptime samples. Old profile and archive files remain compatible. Offline displays never invent data or indicate pilot authority.
+
+## R03 portable archives
+
+The monitor is not tied to Kestrel geometry. Compatible diagnostic recorders can export an object with `schema: 1` and a `samples` array. Each sample has an opaque, nonempty recording-session identifier (at most 64 characters) and a nonnegative finite elapsed time `t` in seconds. Voltage, current, power, heap and diagnostic fields are optional; unknown measurements remain null. The previous unversioned JSON format and raw sample arrays remain importable.
+
+Records are merged by session and elapsed time, not by uptime alone. Select a recording session to inspect its data chronologically; the chart does not connect distinct sessions or interpolate missing readings. Archive capacity remains 20,000 browser samples. This is diagnostic data portability only: no controller, actuator output, navigation or command interface has been added.
