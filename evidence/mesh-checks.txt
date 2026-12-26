@@ -3,7 +3,7 @@ hinge_fixed_inner axis 14.06 minimum 12.08 attachment 1.00
 hinge_moving_inner axis 24.11 minimum 22.13 attachment 1.00
 hinge_fixed_outer axis 7.96 minimum 5.97 attachment 0.99
 hinge_moving_outer axis 24.36 minimum 23.61 attachment 1.00
-whole airframe No error 80686.38238380669
+whole airframe No error 80686.63235063228
 02_hatch [  4.5  103.44 103.65] bed mm2 5.9 watertight True PLA g 4.9
 left_cover [ 9.1 33.8 27. ] bed mm2 13.0 watertight True PLA g 0.84
 right_cover [ 9.1 33.8 27. ] bed mm2 13.0 watertight True PLA g 0.84
@@ -26,7 +26,7 @@ left_dowel_2_-1 axis 32.45 minimum 31.23 attachment 1.00
 left_dowel_2_+1 axis 22.45 minimum 21.23 attachment 0.75
 left_dowel_3_-1 axis 17.59 minimum 16.37 attachment 0.69
 left_dowel_3_+1 axis 37.59 minimum 36.37 attachment 0.78
-Pre-cut volume 80686.38238380669 jointed 86934.57699464778 split delta -1.4551915228366852e-11
+Pre-cut volume 80686.63235063228 jointed 86934.82696147336 split delta 0.0
 right_panel [ 34.01 135.   155.  ] bed mm2 855.2 watertight True PLA g 20.34
 right_center [ 31.25 167.3  155.  ] bed mm2 1229.3 watertight True PLA g 33.56
 left_center [ 31.25 167.3  155.  ] bed mm2 1229.3 watertight True PLA g 33.56
@@ -35,6 +35,6 @@ left_root_fit [13.93 96.31 50.34] bed mm2 855.2 watertight True PLA g 7.54
 center_root_fit [14.08 95.55 37.45] bed mm2 855.2 watertight True PLA g 6.01
 mid_left_fit [ 31.23 159.19  43.97] bed mm2 1211.9 watertight True PLA g 11.86
 mid_right_fit [ 31.23 159.19  43.97] bed mm2 1211.9 watertight True PLA g 11.86
-04_grip [38.   12.   12.72] bed mm2 456.0 watertight True PLA g 2.93
-left_elevon [ 17.15  65.14 174.  ] bed mm2 159.8 watertight True PLA g 6.21
-right_elevon [ 17.15  65.14 174.  ] bed mm2 159.8 watertight True PLA g 6.21
+04_grip [52.   26.   16.94] bed mm2 520.0 watertight True PLA g 2.61
+left_elevon [ 17.05  65.14 174.  ] bed mm2 138.7 watertight True PLA g 6.15
+right_elevon [ 17.05  65.14 174.  ] bed mm2 138.7 watertight True PLA g 6.15

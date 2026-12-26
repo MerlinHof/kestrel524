@@ -1,0 +1,8 @@
+Grip/stand revision compared to original hardware-only tree (34404bd).
+Production grip: one watertight solid, 52 x 26 x 16.94 mm, 520 mm2 print-bed contact.
+Modelled PLA: old 2.93 g, new 2.61 g (approximately 11% lighter).
+No changes to eight other production STL or 3MF files; only center halves and their marker-containing fit coupons are regenerated.
+The original and updated center assembly meshes have the same bounds; marker-local symmetric-difference volumes 4.42 and 4.71 mm3 total, of which below 0.32 mm3 lies outside the marker boxes (numeric triangulation/simplification tolerance).
+Two level transverse soles bracket the existing target CG and the printed airframe is above the display plane.
+Full pinned build completed 8/8 steps, including mesh verification and package audit.
+Propeller clearance needs a stationary, disconnected horizontal two-blade propeller. Strength and slicer support remain untested.

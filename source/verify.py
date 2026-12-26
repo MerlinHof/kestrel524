@@ -226,6 +226,21 @@ for y in (-26,26):
     for side in (-1,1):
         edge = center.ray_cast((CG+side*1.1,y,-16),(CG+side*1.1,y,-11))
         assert abs(edge[0].position[2]+13)<.01
+# The separate grip now doubles as a two-foot stationary display stand.
+# Confirm the actually exported feet share a plane and bracket the CG.
+grip = S["04_grip"]
+z0 = grip.bounds[0,2]
+sole = grip.triangles[(abs(grip.triangles[:,:,2]-z0)<.0001).all(axis=1)]
+assert len(sole) and abs(z0+30)<.001
+front,rear = sole[sole[:,:,0].mean(1)<CG],sole[sole[:,:,0].mean(1)>CG]
+for patch in (front,rear):
+    assert len(patch)
+    assert np.ptp(patch[:,:,1])>=25.99
+    assert np.ptp(patch[:,:,0])>=3.59
+assert front[:,:,0].max()<CG<rear[:,:,0].min()
+# All printed pieces except the grip clear a flat display surface.
+assert all(m.bounds[0,2]>z0 for n,m in layout.items() if n!="04_grip")
+print("Grip stand: two coplanar transverse soles, CG between feet, printed body clear; propeller excluded.")
 frame = tr.util.concatenate(list(layout.values()))
 ledger = [("frame",frame.volume*.00124,frame.center_mass[0])]
 ledger += [("battery" if name=="2S" else name,m,x) for name,(m,x) in HARDWARE_BUDGET.items()]

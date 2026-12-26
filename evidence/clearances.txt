@@ -31,8 +31,9 @@ Plan-view theoretical clear diagonal 29.4060 mm
 Planar grid aft of leading edge: 806 closed cells, maximum 30.2680 mm
 Rib window tools 110
 108 through windows with upper and lower web material at midspan
+Grip stand: two coplanar transverse soles, CG between feet, printed body clear; propeller excluded.
 Reference placement deliberately unchanged; required balance position is an estimate, not a fit claim.
-Belly dimples at X 84.50 and Y ±26. Budget 354.63 g, CG 84.821, pack X 48.158
+Belly dimples at X 84.50 and Y ±26. Budget 354.20 g, CG 84.922, pack X 47.935
 Bay projection 8955.47 mm2, missing floor 0.000000 mm2
 All eight lid holes and pilot bosses checked.
 Station 93 mm. Thickness at 82, 90, 98 and 100 percent chord 6.316 4.104 1.653 1.0
@@ -51,12 +52,12 @@ left_center face 155.0 area 855.2
   cross-section mm2 before/after cap 855.5 135.01
 left_panel face 0 area 855.2
   cross-section mm2 before/after cap 854.91 134.97
-left_elevon face 0 area 159.8
-  cross-section mm2 before/after cap 159.71 146.98
+left_elevon face 0 area 138.7
+  cross-section mm2 before/after cap 140.02 127.64
 left_elevon face 174.0 area 70.88
   cross-section mm2 before/after cap 70.89 30.17
-right_elevon face 0 area 159.8
-  cross-section mm2 before/after cap 159.71 146.98
+right_elevon face 0 area 138.7
+  cross-section mm2 before/after cap 140.02 127.64
 right_elevon face 174.0 area 70.88
   cross-section mm2 before/after cap 70.89 30.17
 left_panel 91.5 recess before/after cap mm2 106.85 35.1
@@ -70,4 +71,4 @@ right 1000 probe paths confirm a closed circular hinge lining
 right two coaxial hinge gauges checked
 left_panel 40884 triangles, one apex, no flat terminal face
 right_panel 42828 triangles, one apex, no flat terminal face
-center 118878 triangles
+center 118936 triangles
