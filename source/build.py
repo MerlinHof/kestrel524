@@ -12,7 +12,7 @@ from design import (
     DOWEL_MIN_DEPTH_MM, DOWEL_PIN_MIN_ENGAGEMENT_MM, HINGE_MIN_DEPTH_MM, HINGE_PIN_INSERT_MM, HINGE_PIN_RADIUS_MM, HINGE_BORE_RADIUS_MM, HINGE_NOSE_RADIUS_MM, HINGE_CLEARANCE_MM, SERVO_BASE_Y, SERVO_CASE_LOW_Z_MM, SERVO_CASE_MM,
     SERVO_CENTER_X, SERVO_EAR_WIDTH_MM, SERVO_EAR_Y_MM, SERVO_OUTPUT_X,
     SERVO_EAR_HOLE_PITCH_MM, SERVO_SHAFT_TIP_FROM_BASE_MM,
-    TARGET_CG_MM, GRIP_X_MM, GRIP_HALF_WIDTH_MM, AIRFRAME_STEMS, current_wing, print_seams,
+    TARGET_CG_MM, AIRFRAME_STEMS, current_wing, print_seams,
 )
 from shapely import LineString, Polygon, constrained_delaunay_triangles
 
@@ -761,8 +761,8 @@ def aircraft(solid_webs=False):
     body -= both(box(89, 98.5, 19, SY, -1.3, 3.55))
     body -= box(109, 158, -2.4, 2.4, 6.7, 11.2)
     # Shallow footprint ticks locate all four grip corners without piercing the belly.
-    for x in GRIP_X_MM:
-        for y in (-GRIP_HALF_WIDTH_MM, GRIP_HALF_WIDTH_MM):
+    for x in (42, 80):
+        for y in (-6, 6):
             body -= box(x - 0.34, x + 0.34, y - 1.9, y + 1.9, -14, -12.76)
             body -= box(x - 1.9, x + 1.9, y - 0.34, y + 0.34, -14, -12.76)
     body -= box(4, 21, -8.1, 8.1, -7.1, 9.1)
@@ -852,45 +852,6 @@ def split_and_socket(body, outer, keepout):
         add(name, part ^ box(0, 350, lo, hi, -40, 70), axis, True)
 
 
-def grip_stand():
-    """One-piece, two-foot display stand; bonding face stays planar."""
-    xa, xb = GRIP_X_MM
-    w = GRIP_HALF_WIDTH_MM
-    root, bottom = BELLY_Z_MM - .06, -30.
-    # Continuous glue flange and longitudinal web. The two triangular
-    # cutouts leave a central solid rib at the marked CG and bottom rail.
-    flange = box(xa, xb, -w, w, root-.9, root)
-    web = prism([(xa,root-.8),(xb,root-.8),(xb-1,bottom+1.15),
-                 (xa+2,bottom+1.15),(xa,root-4)], -.85, .85)
-    windows = [
-        [(xa+5,root-3),(CG-3,root-3),(CG-12,bottom+3.1)],
-        [(CG+3,root-3),(xb-3,root-3),(CG+9,bottom+4.0)],
-    ]
-    for outline in windows:
-        web -= prism(outline,-2,2)
-    # Two equal transverse feet, each supported by shallow diagonal ribs.
-    # In the existing glue-face-down print orientation their ribs expand
-    # gradually outward with height; no detachable pieces.
-    feet = []
-    for x in (xa+5, xb-4):
-        sole = box(x-1.8,x+1.8,-13,13,bottom,bottom+1.25)
-        ribs = []
-        for sign in (-1,1):
-            # Cross-section in Y,Z; rotate a longitudinal prism into place.
-            profile = [(sign*y,z) for y,z in
-                       [(0,root-.8),(2.3,root-.8),(13,bottom+1.25),
-                        (13,bottom+.75),(10.1,bottom+.75),(0,root-3.1)]]
-            ribs.append(prism(profile,-(x+1.15),-(x-1.15)).rotate((0,0,90)))
-        feet.extend([sole,*ribs])
-    stand = union([flange, web, *feet])
-    # Engraved vertical index on both grip faces, using the existing CG
-    # datum; leave over 1.2 mm of web intact behind the two shallow marks.
-    for sign in (-1,1):
-        ya,yb = sorted((sign*.62,sign*1.0))
-        stand -= box(CG-.35,CG+.35,ya,yb,root-10.0,root-2.0)
-    return stand
-
-
 if __name__ == "__main__":
     import sys
     body, outer, hatch, lid, elevon, keepout = aircraft("--solid-webs" in sys.argv)
@@ -901,7 +862,17 @@ if __name__ == "__main__":
     plate = carrier()
     add("03_motor", plate, "X")
     split_and_socket(body, outer, keepout)
-    add("04_grip", grip_stand(), "Z")
+    outline = np.array(
+        [(43, -13.3), (79, -13.3), (78, -18), (72, -25.5), (55, -26), (47, -21)]
+    )
+    for _ in range(4):
+        following = np.roll(outline, -1, axis=0)
+        outline = np.stack(
+            (0.75 * outline + 0.25 * following, 0.25 * outline + 0.75 * following),
+            axis=1,
+        ).reshape(-1, 2)
+    grip = prism(outline, -2.8, 2.8) + box(42, 80, -6, 6, -14.5, -13.06)
+    add("04_grip", grip, "Z")
     x, y, z = hinge(HORN_Y)
     horn_top = (surf(x,y,1)+surf(x+.95,y,1))/2
     horn_x = hx(y)+.475

@@ -2,9 +2,6 @@
 
 TARGET_CG_MM = 84.5
 BELLY_Z_MM = -13.0
-# Grip attachment footprint shared by the stand and the belly locator marks.
-GRIP_X_MM = (49.0, 101.0)
-GRIP_HALF_WIDTH_MM = 5.0
 PRINT_ENVELOPE_MM = (180, 180, 180)
 # Manufacturing only; never used by the aerodynamic model.
 PRINT_WALL_MM = 0.42
