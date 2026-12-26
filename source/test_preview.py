@@ -121,6 +121,20 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Explode").click()
     page.locator("#surface").select_option("solid")
     page.locator("#link").click()
+    # Viewer substitutes only the two wire illustrations; reference CAD stays intact.
+    assert page.evaluate("""() => {
+        const rendered=Object.fromEntries(baseMeshes);
+        return ['left','right'].every(side =>
+            rendered[side+'_rod']===paperclipMeshes[side+'_rod'] &&
+            rendered[side+'_rod']!==parts[side+'_rod'] &&
+            rendered[side+'_arm']===parts[side+'_arm'] &&
+            !(side+'_stud' in rendered) && !(side+'_pin' in rendered));
+    }""")
+    neutral = page.locator("canvas").evaluate("(c)=>c.toDataURL()")
+    page.locator("#ang").evaluate("(el)=>{el.value=18;el.dispatchEvent(new Event('input'))}")
+    page.wait_for_function("val.textContent === '18°'")
+    assert page.locator("canvas").evaluate("(c)=>c.toDataURL()") != neutral
+    page.get_by_role("button", name="Center", exact=True).click()
     for deg in [-25, 0, 25]:
         assert page.evaluate(
             """d=>{const k=linkage(d*Math.PI/180),a=geom.armBall,b=geom.hornBall;
@@ -160,5 +174,5 @@ with sync_playwright() as p:
         page.locator("canvas").screenshot(path="docs/mount.png")
     assert not errors, errors
     print(
-        "Local offline preview rendered; prop animation, pause, reduced motion, explode, top view, elevon, cutaway, motor, articulated linkage and hardware controls passed."
+        "Local offline preview rendered; prop animation, pause, reduced motion, explode, top view, elevon, cutaway, motor, paperclip-wire linkage and hardware controls passed."
     )

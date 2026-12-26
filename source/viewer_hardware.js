@@ -4,6 +4,41 @@ const detailColors = {};
 function addDetail(name,v,f,color){
   detailParts[name]=[v,f]; detailColors[name]=color;
 }
+// Display-only paperclip linkage. Keep the original CAD reference gauges and
+// their clearance study intact; the preview uses one continuous bent wire.
+function paperclipWire(side){
+  const a=geom.armBall,b=geom.hornBall;
+  const path=[plus(a,[0,-4,0]),a,b,plus(b,[0,4.8,0])];
+  // Round the illustrated bends with short quadratic transitions.
+  const points=[path[0]];
+  for(let i=1;i<path.length-1;i++){
+    const p=path[i], before=plus(p,times(unit(minus(path[i-1],p)),.7)),
+      after=plus(p,times(unit(minus(path[i+1],p)),.7));
+    for(let j=0;j<=6;j++){
+      const t=j/6,u=1-t;
+      points.push(plus(plus(times(before,u*u),times(p,2*u*t)),times(after,t*t)));
+    }
+  }
+  points.push(path[path.length-1]);
+  const normal=unit(cross([0,1,0],minus(b,a))),n=12,v=[],f=[];
+  for(let i=0;i<points.length;i++){
+    const tangent=unit(minus(points[Math.min(i+1,points.length-1)],points[Math.max(0,i-1)]));
+    const across=unit(cross(tangent,normal));
+    for(let j=0;j<n;j++){
+      const angle=2*Math.PI*j/n;
+      const p=plus(points[i],times(plus(times(normal,Math.cos(angle)),times(across,Math.sin(angle))),.45));
+      v.push([p[0],side*p[1],p[2]]);
+    }
+  }
+  for(let i=0;i<points.length-1;i++)for(let j=0;j<n;j++){
+    const a=i*n+j,b=i*n+(j+1)%n,c=b+n,d=a+n;
+    f.push([a,b,c],[a,c,d]);
+  }
+  for(let j=1;j<n-1;j++)f.push([0,j+1,j],[(points.length-1)*n,(points.length-1)*n+j,(points.length-1)*n+j+1]);
+  return [v,side===1?f:f.map(tri=>tri.slice().reverse())];
+}
+const paperclipMeshes={left_rod:paperclipWire(1),right_rod:paperclipWire(-1)};
+const legacyLinkagePart=n=>/^(left|right)_(stud|pin)(?:_section)?$/.test(n);
 // Rings have outward winding and are ordered along the positive extrusion axis.
 function rings(name, rows, color){
   const n=rows[0].length, v=rows.flat(), f=[];

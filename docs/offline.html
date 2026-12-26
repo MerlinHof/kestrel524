@@ -9,7 +9,7 @@ nav>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 <nav><div><button onclick="view(.45,.82)">Perspective</button> <button onclick="view(2.76,.46)">Front</button> <button onclick="view(0,Math.PI/2)">Top</button> <button onclick="view(1.57,.14)">Side</button> <button onclick="view(.22,-.62)">Belly</button> <button onclick="view(.16,.42,3.8)">Hinge</button> <button id="link" onclick="kitOn=true;exp=false;explosion=0;view(.55,.38,5.2)">Linkage</button> <button id="mount" onclick="mountView=true;detail=false;az=2.28;el=.63;zoom=3.7;panX=panY=0;kitOn=true;draw()">Motor</button></div><div><button id="spin" aria-pressed="true" onclick="toggleProp()">Pause prop</button> <button id="kit" aria-pressed="true" onclick="kitOn=!kitOn;draw()">Hardware</button> <button id="lids" onclick="toggleLids()">Lift lids</button> <button id="explode" onclick="toggleExplode()">Explode</button></div> <div role="group" aria-label="Surface display"><label for="surface">Surface</label> <select id="surface"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="cut">Cutaway</option></select></div><div><button id="pan" aria-pressed="false" onclick="togglePan()">Pan</button><button onclick="view(.45,.82)">Fit view</button><button onclick="saveView()">Snapshot</button></div></nav>
 <footer><div><select id="mode"><option>Pitch</option><option>Roll</option></select> <input id="ang" type="range" min="-25" max="25" value="0"><b id="val">0°</b> <button onclick="ang.value=0;draw()">Center</button></div><small>DRAG TO ORBIT · SHIFT/RIGHT-DRAG TO PAN · SCROLL TO ZOOM AT CURSOR</small></footer>
 <p><strong>Cutaway</strong> cuts the assembled aircraft on one horizontal plane: the lids disappear and the underside grip stays intact. Orbit to Belly to see the grip. In Explode, each part shows its own section, including the lids and grip; the wing sections follow the wing rise. Pins are depth-tested in Solid and Cutaway; use X-ray to see concealed pins. Gold pins show the 30 mm seam dowel gauges and short hinge axles. Four wing sections stand on their joint faces for printing.</p>
-<p><strong>Hardware</strong> shows the blue 2S pack, dark electronics, amber servo bodies and cable paths, lens, motor and a slowly rotating two-blade propeller. The battery, ESC, receiver, camera and optional flight controller are illustrative 3D models, not verified installation or clearance gauges. Lift the hatch or open the cutaway for a clear view. Choose Motor and Explode to see the round carrier and four red corner screws. Select Linkage and drag the slider to follow the servo and ball ends. Explode disconnects the rods. Travel is a clearance study. This prototype has no flight clearance.</p>
+<p><strong>Hardware</strong> shows the blue 2S pack, dark electronics, amber servo bodies and cable paths, lens, motor and a slowly rotating two-blade propeller. The battery, ESC, receiver, camera and optional flight controller are illustrative 3D models, not verified installation or clearance gauges. Lift the hatch or open the cutaway for a clear view. Choose Motor and Explode to see the round carrier and four red corner screws. Select Linkage and drag the slider to see the servo arm and one-piece bent paperclip wire. Explode hides the disconnected wires. The wire is illustrative; the existing articulated-link clearance study does not validate it. This prototype has no flight clearance.</p>
 <details><summary>Elevon hinge cross-section</summary>
 <svg viewBox="0 0 760 145" style="width:100%;margin-top:12px;background:#e4ecec;border-radius:12px">
 <g transform="translate(347 72) scale(10 -10)">
@@ -121,6 +121,41 @@ const detailColors = {};
 function addDetail(name,v,f,color){
   detailParts[name]=[v,f]; detailColors[name]=color;
 }
+// Display-only paperclip linkage. Keep the original CAD reference gauges and
+// their clearance study intact; the preview uses one continuous bent wire.
+function paperclipWire(side){
+  const a=geom.armBall,b=geom.hornBall;
+  const path=[plus(a,[0,-4,0]),a,b,plus(b,[0,4.8,0])];
+  // Round the illustrated bends with short quadratic transitions.
+  const points=[path[0]];
+  for(let i=1;i<path.length-1;i++){
+    const p=path[i], before=plus(p,times(unit(minus(path[i-1],p)),.7)),
+      after=plus(p,times(unit(minus(path[i+1],p)),.7));
+    for(let j=0;j<=6;j++){
+      const t=j/6,u=1-t;
+      points.push(plus(plus(times(before,u*u),times(p,2*u*t)),times(after,t*t)));
+    }
+  }
+  points.push(path[path.length-1]);
+  const normal=unit(cross([0,1,0],minus(b,a))),n=12,v=[],f=[];
+  for(let i=0;i<points.length;i++){
+    const tangent=unit(minus(points[Math.min(i+1,points.length-1)],points[Math.max(0,i-1)]));
+    const across=unit(cross(tangent,normal));
+    for(let j=0;j<n;j++){
+      const angle=2*Math.PI*j/n;
+      const p=plus(points[i],times(plus(times(normal,Math.cos(angle)),times(across,Math.sin(angle))),.45));
+      v.push([p[0],side*p[1],p[2]]);
+    }
+  }
+  for(let i=0;i<points.length-1;i++)for(let j=0;j<n;j++){
+    const a=i*n+j,b=i*n+(j+1)%n,c=b+n,d=a+n;
+    f.push([a,b,c],[a,c,d]);
+  }
+  for(let j=1;j<n-1;j++)f.push([0,j+1,j],[(points.length-1)*n,(points.length-1)*n+j,(points.length-1)*n+j+1]);
+  return [v,side===1?f:f.map(tri=>tri.slice().reverse())];
+}
+const paperclipMeshes={left_rod:paperclipWire(1),right_rod:paperclipWire(-1)};
+const legacyLinkagePart=n=>/^(left|right)_(stud|pin)(?:_section)?$/.test(n);
 // Rings have outward winding and are ordered along the positive extrusion axis.
 function rings(name, rows, color){
   const n=rows[0].length, v=rows.flat(), f=[];
@@ -266,8 +301,8 @@ function drawSliceCap(segments,color,se){
   }
  }
 }
-const baseMeshes=Object.entries(parts).filter(([n])=>!n.endsWith('_section'));
-const sectionMeshes=Object.entries(parts).filter(([n])=>n.endsWith('_section'));
+const baseMeshes=Object.entries(parts).filter(([n])=>!n.endsWith('_section')&&!legacyLinkagePart(n)).map(([n,m])=>[n,paperclipMeshes[n]||m]);
+const sectionMeshes=Object.entries(parts).filter(([n])=>n.endsWith('_section')&&!legacyLinkagePart(n));
 const visualMeshes=Object.entries(detailParts);
 const propMeshes=visualMeshes.filter(([n])=>n.startsWith('show_prop_'));
 const replacements=new Set(['motor_can','prop_disc','esc','pack','receiver','camera','lens']);
